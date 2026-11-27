@@ -35,3 +35,34 @@ export function imageSize(buffer) {
   }
   return null;
 }
+
+/**
+ * Width and height of an SVG drawing, from the viewBox of its first <svg> tag
+ * (or, without one, from its width and height). Null when it states neither.
+ */
+export function svgSize(text) {
+  const tag = /<svg\b[^>]*>/i.exec(text)?.[0];
+  if (!tag) return null;
+  const box = /\sviewBox\s*=\s*["']\s*-?[\d.]+[\s,]+-?[\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*["']/i.exec(tag);
+  const side = (name) => Number(new RegExp(`\\s${name}\\s*=\\s*["']([\\d.]+)(?:px)?["']`, 'i').exec(tag)?.[1]);
+  const width = box ? Number(box[1]) : side('width');
+  const height = box ? Number(box[2]) : side('height');
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
+/**
+ * What makes an SVG more than a plain drawing, in plain Italian: code, pages
+ * embedded in it, anything fetched from another file or site. A logo must be
+ * shapes and colours only; an empty list means it is.
+ */
+export function svgProblems(text) {
+  const problems = [];
+  if (!/<svg\b/i.test(text)) problems.push('non è un file SVG');
+  if (/<script\b/i.test(text)) problems.push('contiene uno <script>');
+  if (/\son[a-z]+\s*=/i.test(text)) problems.push('contiene un gestore di eventi (onload, onclick...)');
+  if (/<(foreignObject|iframe|embed|object|image|use)\b/i.test(text)) problems.push('contiene immagini o contenuti incorporati');
+  if (/(?:href|src)\s*=\s*["']\s*(?!#)[^"'\s]/i.test(text) || /url\(\s*["']?\s*(?!#)[^)\s]/i.test(text) || /@import/i.test(text)) {
+    problems.push('carica qualcosa da un altro file o da un altro sito');
+  }
+  return problems;
+}

@@ -15,14 +15,14 @@ The site is deliberately tiny: static pages, **zero dependencies**, built by a f
 | Path | Kind | Notes |
 |---|---|---|
 | `content/site.json` | **CONTENT** | The one file to edit. Plain text only, no HTML. Keep every section. |
-| `content/images/` | **CONTENT** | Business photos. Lowercase names with hyphens, `.jpg` / `.png` / `.webp`, max 1.5 MB. |
+| `content/images/` | **CONTENT** | Business photos. Lowercase names with hyphens, `.jpg` / `.png` / `.webp`, max 1.5 MB. The logo lives here too (`logo.svg`, or a `.png` / `.webp`). |
 | `data/listings.json` | **GENERATED** | Written by `npm run sync`. Never edit by hand. |
 | `data/instagram.json`, `data/instagram/` | **GENERATED** | The three latest Instagram posts and the site's own copies of their photos. Written by `npm run sync:instagram`. Never edit by hand. |
 | `.instagram-capture/` | SCRATCH | What an assistant read on the Instagram profile, before the script checks it. Never committed. |
 | `dist/` | **GENERATED** | The built site. Never edit, never commit. |
 | `src/render.mjs` | CODE | Page markup. No business facts in here. |
 | `src/static/site.css`, `src/static/app.js` | CODE | Styles and the small browser script. Follow `DESIGN.md`. |
-| `src/lib/`, `scripts/lib/` | CODE | Helpers: escaping, formatting, parser, validator. |
+| `src/lib/`, `scripts/lib/` | CODE | Helpers: escaping, formatting, the drawn numerals (`src/lib/numerals.mjs`), parser, validator. |
 | `scripts/sync-listings.mjs` | CODE | AutoScout24 → `data/listings.json`. |
 | `scripts/sync-instagram.mjs` | CODE | A reading of the Instagram profile → `data/instagram.json` and its photos. |
 | `scripts/build.mjs`, `scripts/verify.mjs`, `scripts/dev.mjs` | CODE | Build, the one gate, local preview. |
@@ -75,11 +75,13 @@ All of these are edits to `content/site.json`, then `npm run verify`.
 
 **Change the phone or WhatsApp number.** Edit `contact.phone` and `contact.whatsapp`, with country code and no spaces: `"+393331234567"`. Every link on the site follows.
 
-**Change a text.** `business.tagline` (under the name), `texts.*` (section intros; `texts.instagramTitle` and `texts.instagramIntro` are the two lines beside the Instagram posts, and both may be left empty), `promises` (the three checks), `about` (who we are), `privacy.sections`.
+**Change a text.** `business.tagline` (beside the logo, under the name), `texts.*` (section intros; `texts.instagramTitle` and `texts.instagramIntro` are the two lines above the Instagram posts, and both may be left empty), `promises` (the three checks), `about` (who we are), `privacy.sections`.
 
 **Add the legal data.** Fill `legal.vatNumber` (11 digits; the check digit is verified), `legal.registeredOffice`, `legal.taxCode`, `legal.rea`, `legal.pec`. Empty values are simply not shown. The P.IVA is legally required on the home page.
 
-**Replace or add a photo.** Put the file in `content/images/` (for example `sede-esterno.jpg`), then point `photos` at it and describe it in `alt`. The first photo is the one shown: it fills the top of the home page, with the name written on its lower part, so pick a wide, sharp photo (2000 px or more) whose bottom third can be darkened. A phone shows a tall cut of it and a computer a wide one: `focus` says which point must stay in view, as two percentages, from the left and from the top (`"focus": "58% 0%"`; leave it out for top centre). After changing the photo, look at the top of the page at phone width and at computer width. iPhone `.heic` files do not work on the web: convert first (`sips -s format jpeg foto.heic --out foto.jpg`); shrink large files (`sips -Z 2000 foto.jpg`).
+**Replace or add a photo.** Put the file in `content/images/` (for example `sede-esterno.jpg`), then point `photos` at it and describe it in `alt`. The first photo is the one shown: it stands in the "Chi siamo" section, in a wide rectangle, so pick a sharp photo (1600 px or more). The screen cuts it to fit: `focus` says which point must stay in view, as two percentages, from the left and from the top (`"focus": "58% 0%"`; leave it out for top centre). After changing the photo, look at that section at phone width and at computer width. iPhone `.heic` files do not work on the web: convert first (`sips -s format jpeg foto.heic --out foto.jpg`); shrink large files (`sips -Z 2000 foto.jpg`).
+
+**Replace the logo.** Put the file in `content/images/` and write its name in `business.logo` (`"logo": "logo.svg"`). An SVG must be a plain drawing with a `viewBox`: shapes and colours only. The build refuses one that contains scripts, embedded images or anything loaded from another file or site; a PNG or WebP works too. The logo stands on white paper, so use the version made for a light background. Leave `business.logo` empty to show the name alone.
 
 **Something was confirmed by the business.** Remove the matching line from `_toConfirm` so the warning disappears.
 
@@ -94,13 +96,13 @@ The site keeps showing the last good list in all these cases.
 - The script says a photo address was refused or has expired → the reading is too old: read the profile again and run the script straight away.
 - The script refuses the reading (wrong profile, a date that cannot be, a photo that is not on Instagram's servers) → the reading is wrong, not the script. Read again; never loosen a guard.
 - The scheduled reading did not run → it runs on a computer with the Claude app open, not on GitHub. Open the app; a missed run starts by itself.
-The site keeps showing the last good posts in all these cases. To take the section off the page, empty `contact.instagramUrl` (the Instagram link under the address goes with it).
+The site keeps showing the last good posts in all these cases. To take the section off the page, empty `contact.instagramUrl` (the Instagram link under the phone number at the foot of the page goes with it).
 
 **Use a custom domain.** GitHub → Settings → Pages → Custom domain (and follow GitHub's DNS instructions). Nothing changes in this repository: the build takes the address from GitHub. Do not add a `CNAME` file.
 
 ## The Instagram posts
 
-The home page shows the three latest posts of the dealer's Instagram profile (`contact.instagramUrl` in `content/site.json`), before the car list. Instagram has no public feed, so the posts are read in two steps that never mix:
+The home page shows the three latest posts of the dealer's Instagram profile (`contact.instagramUrl` in `content/site.json`), after the first car of the list and before the others (the owner's choice; with no posts the car list is one piece again). Instagram has no public feed, so the posts are read in two steps that never mix:
 
 1. **An assistant with a browser reads the profile and writes a capture file.** Text only.
 2. **`npm run sync:instagram` checks the capture, downloads the photos and writes `data/instagram.json` and `data/instagram/`.** Everything the site shows comes from this script, never from the assistant's hands.
@@ -145,4 +147,4 @@ So: **edit → `npm run verify` → commit → `git pull --rebase` → push.** N
 
 ## Changing the design
 
-Read `DESIGN.md` and `.impeccable/surfaces/` first. The look is one committed idea ("Il Viale": the site is the dealer's own building. On the home page the dark band on top opens onto the photo of the place, which fills the first screen and carries the name in white on its lower part, in the lettering of the sign over the door; then a white wall with the cars seen through openings in it, each with its yellow number and its price in charcoal on the photo; square corners, green only for what is live, and the yellow and red of Catanzaro used in two places only: a two-line trim at the edge of every dark band, and the yellow tag with each car's number). Movement is of two kinds and nothing else: the cars slide to their new places when the list is sorted or filtered; and, as the page scrolls, photographs have depth (the place holds back and comes a little nearer, each car slips a little slower than the page inside its frame, never enlarged), and the two lines of the trim cross twice: once when the home page opens, and on top of the dark "Prima di comprare" band as it arrives. Text never moves at a speed of its own and nothing fades in. When there are Instagram posts, the three latest stand first on the wall, before the cars, as photographs through 4:5 openings with the day and the caption beneath: one sliding row on a phone, one row beside its heading on a computer. Extend it; do not restyle it piecemeal. Check any visual change at phone width (390 px) and desktop (1440 px) with `npm run dev`.
+Read `DESIGN.md` and `.impeccable/surfaces/` first. The look is one committed idea ("La Griglia": the lot as a specimen sheet. The whole page is squared paper. One cell is the unit of everything: a page is always a whole number of cells wide (26 on a phone, 50 on a tablet, 74 on a computer), and photos, buttons, tables and coloured planes start and end on its lines. The numbers that matter are drawn large in the stroke of the firm's logo by `src/lib/numerals.mjs`: the count of cars that opens the home page, each car's own number (with a small "N." before it), the phone number at the foot of the page. Each of them is also in the page as text. Everything written is set in Archivo. Three colours only: white paper ruled in pale blue, near-black ink, and the blue of the logo, kept for two planes cut on a diagonal (under the first car of the list and under the phone number) and for the small triangle that says the dealer is open. Ink lays one plane of its own on the same diagonal, under "Prima di comprare", and closes every page as its foot. Square corners; no shadows, gradients, rounded cards or price badges; no green, yellow or red). Movement is of two kinds and nothing else: a drawn number builds itself along its own stroke (the count when the page opens, the phone number when it comes into view), and the cars change places when the list is sorted or filtered: the one that takes the first place rises into it with its blue plane, the others slide to their new places. Nothing fades in and photographs do not move. Extend it; do not restyle it piecemeal. A new block of free height takes the attribute `data-snap`, so that whatever follows it starts on a line of the grid; sizes and spaces are written in cells (`var(--u)`), never in loose pixels. Check any visual change at phone width (390 px) and desktop (1440 px) with `npm run dev`.

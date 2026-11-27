@@ -8,9 +8,13 @@
 //  - No third-party embeds (fonts, maps, analytics, social widgets): they
 //    would require a cookie banner. Links are fine, embeds are not.
 //  - The car list is rendered here, once. The browser script only sorts and
-//    hides these cars; it never builds them.
+//    hides these cars, and puts the first of them in the first place; it
+//    never builds them.
+//  - A number drawn large (`numerals`) is a picture of a number: the same
+//    number always stands beside it as text.
 
 import { html, jsonForScript, trusted } from './lib/html.mjs';
+import { numerals } from './lib/numerals.mjs';
 import { imageUrl } from '../scripts/lib/parse-listings.mjs';
 import {
   DAYS, DAY_NAMES, SCHEMA_DAYS, bodyLabel, capitalize, carName, formatCheckedAt, formatDate, formatKm,
@@ -29,10 +33,6 @@ function whatsappUrl(site, message) {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
-function plural(count, one, many) {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
 function joinList(items) {
   if (items.length <= 1) return items.join('');
   return `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
@@ -45,6 +45,16 @@ function peopleNames(people) {
   const surnames = parts.map((words) => words.slice(1).join(' '));
   const shared = names.length > 1 && surnames[0] !== '' && surnames.every((surname) => surname === surnames[0]);
   return shared ? `${joinList(parts.map((words) => words[0]))} ${surnames[0]}` : joinList(names);
+}
+
+/** A name set so that a compound such as "Mercedes-Benz" is never broken at its hyphen. */
+function unbroken(name) {
+  return name.split(' ').map((word, index) => html`${index > 0 ? ' ' : ''}${word.includes('-') ? html`<span class="nb">${word}</span>` : word}`);
+}
+
+/** The digits of a phone number in groups a drawn number can break between: "334 597 3246" stays, a long run is cut in fours. */
+function digitGroups(phone) {
+  return formatPhone(phone).split(/\s+/).flatMap((group) => group.replace(/\D/g, '').match(/\d{1,4}/g) ?? []);
 }
 
 /* ------------------------------------------------------------------ shell */
@@ -60,7 +70,7 @@ function shell({ site, title, description, body, assets, canonical, ogImage, str
 <meta name="description" content="${description}">
 ${noindex ? html`<meta name="robots" content="noindex">` : ''}
 ${canonical ? html`<link rel="canonical" href="${canonical}">` : ''}
-<meta name="theme-color" content="#2a2b2d">
+<meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
@@ -70,37 +80,74 @@ ${canonical ? html`<link rel="canonical" href="${canonical}">` : ''}
 ${canonical ? html`<meta property="og:url" content="${canonical}">` : ''}
 ${ogImage ? html`<meta property="og:image" content="${ogImage}">` : ''}
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
-<link rel="preload" href="${base}fonts/cabin-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}fonts/archivo-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}site.css?v=${version}">
+<script src="${base}app.js?v=${version}" defer></script>
 ${structuredData ? html`<script type="application/ld+json">${jsonForScript(structuredData)}</script>` : ''}
 </head>
 <body>
 ${body}
-<script src="${base}app.js?v=${version}" defer></script>
 </body>
 </html>
 `.toString();
 }
 
-/** Call and WhatsApp: a fixed bar on a phone, part of the fascia on a desk. */
-function reach(site) {
+/**
+ * Call and WhatsApp. They stand twice in the page and show once: in the top
+ * row on a desk (`top`), in a bar fixed to the bottom of a phone (`bar`).
+ */
+function reach(site, place) {
   const phone = site.contact.phone;
   const message = `Ciao, vi scrivo dal sito di ${site.business.name}.`;
-  return html`<div class="reach" role="group" aria-label="Contatti">
+  return html`<div class="reach reach--${place}" role="group" aria-label="Contatti">
     <a class="reach__call" href="tel:${phone}"><span class="reach__verb">Chiama</span> <span>${formatPhone(phone)}</span></a>
     <a class="reach__wa" href="${whatsappUrl(site, message)}" ${NEW_TAB}>WhatsApp${NEW_TAB_NOTE}</a>
   </div>`;
 }
 
-/** `open` leaves the trim off: on the home page the dark band opens onto the photo of the place, and the trim closes that. */
-function fascia(site, menu, label, { open = false } = {}) {
-  return html`<header class="${open ? 'fascia fascia--open' : 'fascia'}">
-  <div class="fascia__in">
-    <nav class="menu" aria-label="${label}">
-      ${menu}
-    </nav>
-    ${reach(site)}
-  </div>
+/** The name: the words that stand on the real sign are marked, so they can carry the weight. */
+function businessName(site) {
+  const name = site.business.name;
+  const sign = site.business.signName;
+  return sign && name.endsWith(sign) && name.length > sign.length
+    ? html`${name.slice(0, name.length - sign.length).trim()} <span>${sign}</span>`
+    : html`${name}`;
+}
+
+/**
+ * The top of every page: the menu, the mark with the name beside it, Call and
+ * WhatsApp. On the home page the name is the page's title; elsewhere the mark
+ * and the name lead back to the home page (`homeHref`).
+ */
+function top(site, { menu, label, homeHref = '', imagesBase = 'images/' }) {
+  const mark = site.logo
+    ? html`<img class="brand__mark" src="${imagesBase}${site.logo.file}" width="${site.logo.width}" height="${site.logo.height}" alt="">`
+    : '';
+  // Who you meet there: the last line beside the mark.
+  const note = site.people.length > 0 ? `In sede trovi ${peopleNames(site.people)}.` : '';
+  const lines = html`<p class="brand__lead">${site.business.tagline}</p>
+      ${note ? html`<p class="brand__note">${note}</p>` : ''}`;
+  const brand = homeHref
+    ? html`<div class="brand">
+    ${mark ? html`<a class="brand__home" href="${homeHref}" tabindex="-1" aria-hidden="true">${mark}</a>` : ''}
+    <div class="brand__text">
+      <p class="brand__name"><a href="${homeHref}">${businessName(site)}</a></p>
+      ${lines}
+    </div>
+  </div>`
+    : html`<div class="brand">
+    ${mark}
+    <div class="brand__text">
+      <h1 class="brand__name">${businessName(site)}</h1>
+      ${lines}
+    </div>
+  </div>`;
+  return html`<header class="top" data-snap>
+  <nav class="menu" aria-label="${label}">
+    ${menu}
+  </nav>
+  ${brand}
+  ${reach(site, 'top')}
 </header>`;
 }
 
@@ -116,14 +163,21 @@ function footer(site, { homeHref, privacyHref }) {
     legal.rea ? `REA ${legal.rea}` : '',
     legal.pec ? `PEC ${legal.pec}` : '',
   ].filter(Boolean);
-  return html`<footer class="foot">
-  <div class="foot__in">
-    <ul class="foot__legal">
-      ${lines.map((line) => html`<li>${line}</li>`)}
-    </ul>
-    <p class="foot__links"><a href="${homeHref}">Auto in vendita</a> <a href="${privacyHref}">Privacy</a></p>
-  </div>
+  return html`<footer class="foot" data-snap>
+  <ul class="foot__legal">
+    ${lines.map((line) => html`<li>${line}</li>`)}
+  </ul>
+  <p class="foot__links"><a href="${homeHref}">Auto in vendita</a> <a href="${privacyHref}">Privacy</a></p>
+  <p class="foot__grid" data-grid-switch hidden><button type="button" aria-pressed="true">Griglia</button></p>
 </footer>`;
+}
+
+/** Everything a page shows stands on one sheet of ruled paper; the bar with Call and WhatsApp is fixed outside it. */
+function sheet(site, content) {
+  return html`<div class="page"><div class="sheet">
+${content}
+</div></div>
+${reach(site, 'bar')}`;
 }
 
 /* ------------------------------------------------------------------- home */
@@ -132,29 +186,30 @@ function car(site, listing, order) {
   const name = carName(listing);
   const price = formatPrice(listing);
   const message = `Ciao, vi scrivo dal sito per la n. ${listing.number}: ${name} (${price}). È ancora disponibile?`;
-  const eager = order < 2;
+  const first = order === 0;
+  // The first car stands large on a desk: it is offered a larger photo.
   const photo = listing.image
     ? html`<img src="${imageUrl(listing.image, '480x360')}"
-        srcset="${imageUrl(listing.image, '250x188')} 250w, ${imageUrl(listing.image, '480x360')} 480w, ${imageUrl(listing.image, '800x600')} 800w"
-        sizes="(min-width: 1320px) 390px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+        srcset="${imageUrl(listing.image, '250x188')} 250w, ${imageUrl(listing.image, '480x360')} 480w, ${imageUrl(listing.image, '800x600')} 800w, ${imageUrl(listing.image, '1280x960')} 1280w"
+        sizes="${first ? '(min-width: 1024px) 54vw, (min-width: 640px) 88vw, 85vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 85vw'}"
         width="480" height="360" alt="" decoding="async" referrerpolicy="no-referrer"
-        loading="${eager ? 'eager' : 'lazy'}" data-fallback="assets/foto-in-arrivo.svg">`
+        loading="${order < 2 ? 'eager' : 'lazy'}" data-fallback="assets/foto-in-arrivo.svg">`
     : html`<img src="assets/foto-in-arrivo.svg" width="480" height="360" alt="">`;
   return html`<li class="car" id="auto-${listing.number}" data-number="${listing.number}" data-order="${order}"
       data-price="${listing.price ?? ''}" data-km="${listing.km ?? ''}" data-class="${slug(bodyLabel(listing.body))}">
     <a class="car__photo" href="${listing.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true">${photo}</a>
-    <p class="car__num"><span class="sr">Numero </span><span aria-hidden="true">N. </span>${listing.number}</p>
-    <div class="car__head">
-      <h3 class="car__name"><a href="${listing.url}" ${NEW_TAB}>${name}<span class="sr">, scheda su AutoScout24</span>${NEW_TAB_NOTE}</a></h3>
-      <p class="car__price"><span class="sr">Prezzo </span>${price}</p>
+    <p class="car__num" data-snap><span class="sr">Numero ${listing.number}</span><span class="car__n" aria-hidden="true">N.</span>${numerals(listing.number)}</p>
+    <div class="car__head" data-snap>
+      <h3 class="car__name" data-snap="lead"><a href="${listing.url}" ${NEW_TAB}>${unbroken(name)}<span class="sr">, scheda su AutoScout24</span>${NEW_TAB_NOTE}</a></h3>
+      <p class="car__price" data-snap="lead"><span class="sr">Prezzo </span>${price}</p>
     </div>
-    <dl class="car__facts">
+    <dl class="car__facts" data-snap>
       <div><dt>Anno</dt><dd>${formatYear(listing)}</dd></div>
       <div><dt>Chilometri</dt><dd>${formatKm(listing.km)}</dd></div>
       <div><dt>Alimentazione</dt><dd>${listing.fuel ?? 'alimentazione non indicata'}</dd></div>
       <div><dt>Cambio</dt><dd>${listing.gearbox ?? 'cambio non indicato'}</dd></div>
     </dl>
-    ${listing.version ? html`<p class="car__version">${listing.version}</p>` : ''}
+    ${listing.version ? html`<p class="car__version" data-snap>${listing.version}</p>` : ''}
     <p class="car__actions">
       <a class="car__wa" href="${whatsappUrl(site, message)}" ${NEW_TAB}>Scrivi su WhatsApp<span class="sr"> per la numero ${listing.number}, ${name}</span>${NEW_TAB_NOTE}</a>
       <a class="car__more" href="${listing.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true">Scheda su AutoScout24</a>
@@ -162,16 +217,143 @@ function car(site, listing, order) {
   </li>`;
 }
 
-/** One Instagram post: its photo through an opening in the wall, then the day and what was written under it. */
+/**
+ * What goes with the head of the list: the line that says what the cars'
+ * numbers are for, the order and the classes, the line that counts a class.
+ * They stand twice in the page and show once: beside the count from a tablet
+ * up (`head`), under the first car on a phone (`under`), where above it they
+ * would push that car off the first screen.
+ * Each is written in the order it is seen in: on a phone the order comes
+ * first and the classes slide beside it; in the table beside the count the
+ * order is the cell after the last class.
+ * With one car alone there is nothing to sort or filter (`chips` is empty).
+ */
+function tools(site, chips, total, place) {
+  const intro = site.texts.lotIntro;
+  if (!intro && chips.length === 0) return '';
+  const sort = html`<label class="sort" data-controls hidden><span class="sort__word">Ordina</span>
+        <select data-sort>
+          <option value="recenti">Più recenti</option>
+          <option value="prezzo-su">Prezzo più basso</option>
+          <option value="prezzo-giu">Prezzo più alto</option>
+          <option value="km">Meno chilometri</option>
+          <option value="numero">Numero</option>
+        </select>
+      </label>`;
+  const classes = html`<div class="chips" role="group" aria-label="Filtra per classe" data-controls hidden>
+        <button type="button" class="chip" data-class="" data-label="" aria-pressed="true">Tutte <span>${total}</span></button>
+        ${chips.map(([label, count]) => html`<button type="button" class="chip" data-class="${slug(label)}" data-label="${label}" aria-pressed="false">${label} <span>${count}</span></button>`)}
+      </div>`;
+  return html`<div class="tools tools--${place}">
+    ${intro ? html`<p class="lot__intro" data-snap>${intro}</p>` : ''}
+    ${chips.length > 0 ? html`<div class="controls">
+      ${place === 'head' ? html`${classes}
+      ${sort}` : html`${sort}
+      ${classes}`}
+    </div>
+    <p class="lot__count" data-count data-snap aria-live="polite" hidden></p>` : ''}
+  </div>`;
+}
+
+/**
+ * The cars. The first of the list stands alone on its plane, straight under
+ * the count; the others follow in a list of their own. `between` is what
+ * stands after the first car and before the others (the Instagram posts):
+ * when there is something, the others open again under a heading of their
+ * own, and a link under the first car leads to them.
+ */
+function lot(site, listings, checkedAt, between = '') {
+  const ordered = sortNewestFirst(listings);
+  const classes = new Map();
+  for (const listing of ordered) {
+    const label = bodyLabel(listing.body);
+    classes.set(label, (classes.get(label) ?? 0) + 1);
+  }
+  const [first, ...others] = ordered;
+  const chips = others.length === 0 ? [] : [...classes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'it'));
+  // The count says "for sale", not "today": when the refresh fails the last
+  // good list stays up, and the time of the last check beside it tells the truth.
+  // The number is drawn large; the same number is in the heading as text.
+  const title = html`<h2 class="count" id="elenco-titolo"><span class="count__figure"><span class="sr">${ordered.length}</span>${numerals(ordered.length, { className: 'num num--count' })}</span> <span class="count__words">auto in vendita</span></h2>`;
+  const status = html`<p class="lot__status">
+      ${checkedAt ? html`<span class="lot__checked">Aggiornato il ${formatCheckedAt(checkedAt)}</span>` : ''}
+      <span class="open" data-open-status>${hoursSummary(site.hours)}</span>
+    </p>`;
+
+  if (ordered.length === 0) {
+    return html`<section class="lot lot--empty" id="elenco" aria-labelledby="elenco-titolo">
+  <div class="lot__head" data-snap>
+    <div class="lot__title" data-snap>
+      ${title}
+      ${status}
+    </div>
+  </div>
+  <p class="lot__none" data-snap>In questo momento l'elenco è vuoto. Chiamaci al <a href="tel:${site.contact.phone}">${formatPhone(site.contact.phone)}</a>: ti diciamo noi quali auto stanno arrivando.</p>
+  <div class="lot__foot" data-snap>
+    <a class="btn" href="${site.listings.sourceUrl}" ${NEW_TAB}>La nostra pagina su AutoScout24${NEW_TAB_NOTE}</a>
+  </div>
+</section>
+${between}`;
+  }
+
+  const opening = html`<div class="lot__head" data-snap>
+    <div class="lot__title" data-snap>
+      ${title}
+      ${status}
+    </div>
+    ${tools(site, chips, ordered.length, 'head')}
+  </div>
+  <ol class="cars cars--first" data-first>
+    ${car(site, first, 0)}
+  </ol>
+  ${tools(site, chips, ordered.length, 'under')}`;
+  const rest = others.length === 0 ? '' : html`<ol class="cars" data-cars>
+    ${others.map((listing, index) => car(site, listing, index + 1))}
+  </ol>
+  <p class="lot__none" data-none data-snap hidden>Nessuna auto in questa classe, per ora.</p>`;
+  const closing = html`<div class="lot__foot" data-snap>
+    <p class="lot__fine">${site.listings.disclaimer}</p>
+    <a class="btn" href="${site.listings.sourceUrl}" ${NEW_TAB}>Tutte le auto su AutoScout24${NEW_TAB_NOTE}</a>
+  </div>`;
+
+  // With nothing between them, or no other cars, the list is one section.
+  if (!between || others.length === 0) {
+    return html`<section class="lot" id="elenco" aria-labelledby="elenco-titolo">
+  ${opening}
+  ${rest}
+  ${closing}
+</section>
+${between}`;
+  }
+
+  // The posts stand between the first car and the others, and so between the
+  // order and the classes and most of what they govern. Two things bridge
+  // them: under the first car, a link to the others that says how many they
+  // are; at the others, the order and the class in force with a link back
+  // (shown by the script, which is what makes them changeable).
+  const howMany = others.length === 1 ? 'L\'altra auto' : `Le altre ${others.length} auto`;
+  const goThere = others.length === 1 ? 'Vai all\'altra auto' : `Vai alle altre ${others.length} auto`;
+  return html`<section class="lot" id="elenco" aria-labelledby="elenco-titolo">
+  ${opening}
+  <p class="lot__more" data-more><a href="#altre-auto-titolo">${goThere}</a></p>
+</section>
+${between}
+<section class="rest" aria-labelledby="altre-auto-titolo">
+  <div class="rest__head" data-snap>
+    <h2 id="altre-auto-titolo" data-rest-title>${howMany}</h2>
+    <p class="intro rest__state" data-rest-state hidden><span data-rest-words></span> <a href="#elenco" data-change>Cambia ordine o classe</a></p>
+  </div>
+  ${rest}
+  ${closing}
+</section>`;
+}
+
+/** One Instagram post: its photo in a 4:5 rectangle of whole cells, then the day and what was written under it. */
 function post(item) {
   const day = formatDate(item.date);
   const what = item.kind === 'video' ? 'video' : item.kind === 'album' ? 'album di foto' : 'foto';
-  // The opening is 4:5. A photo taller than that has spare height (a share of its own
-  // height, in percent) and may slip inside the opening; one that fits stands still.
-  const spare = (1 - (5 / 4) / (item.height / item.width)) * 100;
-  const tall = spare >= 14;
-  return html`<li class="post">
-    <a class="${tall ? 'post__photo post__photo--tall' : 'post__photo'}" href="${item.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true"><img src="instagram/${item.image}" width="${item.width}" height="${item.height}" alt="" loading="lazy" decoding="async"${tall ? html` style="--spare: ${spare.toFixed(1)}"` : ''}></a>
+  return html`<li class="post" data-snap>
+    <a class="post__photo" href="${item.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true"><img src="instagram/${item.image}" width="${item.width}" height="${item.height}" alt="" loading="lazy" decoding="async"></a>
     <p class="post__date">${item.kind === 'video' ? 'Video, ' : ''}<time datetime="${item.date}">${day}</time></p>
     <p class="post__text"><a href="${item.url}" ${NEW_TAB}>${item.caption || 'Guarda il post'}<span class="sr">, ${what} su Instagram</span>${NEW_TAB_NOTE}</a></p>
   </li>`;
@@ -181,114 +363,60 @@ function post(item) {
  * What the business shows of itself on Instagram: the latest posts, from the
  * site's own copies of the photos (nothing is loaded from Instagram).
  * With no posts, or no profile address, the section is not there at all.
+ * It stands after the first car of the list and before the others (see `lot`).
  */
 function feed(site, posts) {
   const profile = site.contact.instagramUrl;
   if (!profile || !Array.isArray(posts) || posts.length === 0) return '';
   return html`<section class="feed" id="instagram" aria-labelledby="instagram-titolo">
-  <div class="feed__head">
+  <div class="feed__head" data-snap>
     <h2 id="instagram-titolo">${site.texts.instagramTitle || 'Su Instagram'}</h2>
     ${site.texts.instagramIntro ? html`<p class="intro">${site.texts.instagramIntro}</p>` : ''}
   </div>
   <ol class="posts">
     ${posts.map((item) => post(item))}
   </ol>
-  <p class="feed__foot"><a class="btn" href="${profile}" ${NEW_TAB}>Seguici su Instagram${NEW_TAB_NOTE}</a></p>
-</section>`;
-}
-
-function lot(site, listings, checkedAt) {
-  const ordered = sortNewestFirst(listings);
-  const classes = new Map();
-  for (const listing of ordered) {
-    const label = bodyLabel(listing.body);
-    classes.set(label, (classes.get(label) ?? 0) + 1);
-  }
-  const chips = [...classes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'it'));
-  // The count says "for sale", not "today": when the refresh fails the last
-  // good list stays up, and the time of the last check beside it tells the truth.
-  const title = html`<h2 id="elenco-titolo"><strong>${plural(ordered.length, 'auto', 'auto')}</strong> in vendita</h2>`;
-  const status = html`<p class="lot__status">
-    ${checkedAt ? html`<span class="lot__checked">Aggiornato il ${formatCheckedAt(checkedAt)}</span>` : ''}
-    <span class="open" data-open-status>${hoursSummary(site.hours)}</span>
-  </p>`;
-
-  if (ordered.length === 0) {
-    return html`<section class="lot" id="elenco" aria-labelledby="elenco-titolo">
-  <div class="lot__head">
-    ${title}
-  </div>
-  ${status}
-  <p class="lot__none">In questo momento l'elenco è vuoto. Chiamaci al <a href="tel:${site.contact.phone}">${formatPhone(site.contact.phone)}</a>: ti diciamo noi quali auto stanno arrivando.</p>
-  <div class="lot__foot">
-    <a class="btn" href="${site.listings.sourceUrl}" ${NEW_TAB}>La nostra pagina su AutoScout24${NEW_TAB_NOTE}</a>
-  </div>
-</section>`;
-  }
-
-  return html`<section class="lot" id="elenco" aria-labelledby="elenco-titolo">
-  <div class="lot__head">
-    ${title}
-  </div>
-  ${status}
-  <div class="controls">
-    <label class="sort" data-controls hidden><span class="sort__word">Ordina</span>
-      <select data-sort>
-        <option value="recenti">Più recenti</option>
-        <option value="prezzo-su">Prezzo più basso</option>
-        <option value="prezzo-giu">Prezzo più alto</option>
-        <option value="km">Meno chilometri</option>
-        <option value="numero">Numero</option>
-      </select>
-    </label>
-    <div class="chips" role="group" aria-label="Filtra per classe" data-controls hidden>
-      <button type="button" class="chip" data-class="" data-label="" aria-pressed="true">Tutte <span>${ordered.length}</span></button>
-      ${chips.map(([label, count]) => html`<button type="button" class="chip" data-class="${slug(label)}" data-label="${label}" aria-pressed="false">${label} <span>${count}</span></button>`)}
-    </div>
-  </div>
-  <p class="lot__count" data-count aria-live="polite" hidden></p>
-  <ol class="cars" data-cars>
-    ${ordered.map((listing, order) => car(site, listing, order))}
-  </ol>
-  <p class="lot__none" data-none hidden>Nessuna auto in questa classe, per ora.</p>
-  <div class="lot__foot">
-    <div class="lot__notes">
-      ${site.texts.lotIntro ? html`<p class="lot__intro">${site.texts.lotIntro}</p>` : ''}
-      <p class="lot__fine">${site.listings.disclaimer}</p>
-    </div>
-    <a class="btn" href="${site.listings.sourceUrl}" ${NEW_TAB}>Tutte le auto su AutoScout24${NEW_TAB_NOTE}</a>
-  </div>
+  <p class="feed__foot" data-snap><a class="btn" href="${profile}" ${NEW_TAB}>Seguici su Instagram${NEW_TAB_NOTE}</a></p>
 </section>`;
 }
 
 function terms(site) {
   return html`<section class="terms" id="acquisto" aria-labelledby="acquisto-titolo">
-  <div class="terms__head">
+  <div class="terms__head" data-snap>
     <h2 id="acquisto-titolo">Prima di comprare</h2>
     <p class="intro">${site.texts.promisesIntro}</p>
   </div>
   <ul class="promises">
-    ${site.promises.map((promise) => html`<li>
+    ${site.promises.map((promise) => html`<li data-snap>
       <h3>${promise.title}</h3>
       <p>${promise.text}</p>
     </li>`)}
   </ul>
-  ${site.legal.financeDisclaimer ? html`<p class="terms__fine">${site.legal.financeDisclaimer}</p>` : ''}
+  ${site.legal.financeDisclaimer ? html`<p class="terms__fine" data-snap>${site.legal.financeDisclaimer}</p>` : ''}
 </section>`;
 }
 
-/** The one concrete field: who the people are, then what the workshop does. */
-function ground(site) {
-  return html`<div class="ground">
+/**
+ * Who the people are: a few lines, the photograph of the place, their names
+ * ruled under it. Then what the workshop does.
+ * --focus is the point of the photo that must stay in view when the screen cuts it.
+ */
+function house(site, photo) {
+  return html`<div class="house">
   <section class="about" id="chi-siamo" aria-labelledby="chi-siamo-titolo">
-    <h2 id="chi-siamo-titolo">${site.about.title}</h2>
-    ${site.about.paragraphs.map((paragraph) => html`<p>${paragraph}</p>`)}
+    <div class="about__text" data-snap>
+      <h2 id="chi-siamo-titolo">${site.about.title}</h2>
+      ${site.about.paragraphs.map((paragraph) => html`<p>${paragraph}</p>`)}
+    </div>
+    ${photo ? html`<figure class="place">
+      <img src="images/${photo.file}" width="${photo.width ?? 1600}" height="${photo.height ?? 1000}" alt="${photo.alt}" loading="lazy" decoding="async"${photo.focus ? html` style="--focus: ${photo.focus}"` : ''}>
+    </figure>` : ''}
     ${site.people.length > 0 ? html`<ul class="people">
       ${site.people.map((person) => html`<li><strong>${person.name}</strong> <span>${person.role}</span></li>`)}
     </ul>` : ''}
   </section>
   <section class="service" id="assistenza" aria-labelledby="assistenza-titolo">
-    <h2 id="assistenza-titolo">Assistenza</h2>
+    <h2 id="assistenza-titolo" data-snap>Assistenza</h2>
     <ul class="services">
       ${site.services.map((item) => html`<li>${item.name}</li>`)}
     </ul>
@@ -298,17 +426,17 @@ function ground(site) {
 
 function hoursTable(site) {
   return html`<table class="hours">
-    <caption class="sr">Orari di apertura</caption>
-    <tbody>
-      ${DAYS.map((day) => {
-        const ranges = site.hours[day] ?? [];
-        return html`<tr data-day="${day}">
-        <th scope="row">${capitalize(DAY_NAMES[day].long)}</th>
-        <td>${ranges.length === 0 ? 'Chiuso' : ranges.map((range) => html`<span>${formatRange(range)}</span>`)}</td>
-      </tr>`;
-      })}
-    </tbody>
-  </table>`;
+      <caption class="sr">Orari di apertura</caption>
+      <tbody>
+        ${DAYS.map((day) => {
+          const ranges = site.hours[day] ?? [];
+          return html`<tr data-day="${day}">
+          <th scope="row">${capitalize(DAY_NAMES[day].long)}</th>
+          <td>${ranges.length === 0 ? 'Chiuso' : ranges.map((range) => html`<span>${formatRange(range)}</span>`)}</td>
+        </tr>`;
+        })}
+      </tbody>
+    </table>`;
 }
 
 function visit(site) {
@@ -316,27 +444,29 @@ function visit(site) {
   const closures = (site.hours.closures ?? []).filter((closure) => closure.date >= new Date().toISOString().slice(0, 10));
   const message = `Ciao, vi scrivo dal sito di ${site.business.name}.`;
   return html`<section class="visit" id="orari" aria-labelledby="orari-titolo">
-  <h2 id="orari-titolo">Orari e indirizzo</h2>
-  <p class="intro">${site.texts.contactIntro}</p>
-  <div class="visit__grid">
-    <div class="visit__hours">
-      ${hoursTable(site)}
-      ${closures.length > 0 ? html`<p class="visit__closures">Chiusure in programma: ${closures.map((closure) => `${formatDate(closure.date)} (${closure.reason})`).join(', ')}.</p>` : ''}
-    </div>
-    <div class="visit__where">
-      <address>
-        <span class="visit__street">${address.street}</span>
-        <span class="visit__town">${address.postalCode} ${address.city} (${address.province})</span>
-      </address>
-      <p><a class="btn" href="${address.mapsUrl}" ${NEW_TAB}>Apri in Google Maps${NEW_TAB_NOTE}</a></p>
-      <p class="visit__phone"><a href="tel:${contact.phone}"><span class="sr">Chiama il </span>${formatPhone(contact.phone)}</a></p>
-      <p><a class="btn btn--go" href="${whatsappUrl(site, message)}" ${NEW_TAB}>Scrivi su WhatsApp${NEW_TAB_NOTE}</a></p>
-      ${contact.instagramUrl || contact.facebookUrl || contact.email ? html`<ul class="visit__more">
-        ${contact.instagramUrl ? html`<li><a href="${contact.instagramUrl}" ${NEW_TAB}>Instagram${NEW_TAB_NOTE}</a></li>` : ''}
-        ${contact.facebookUrl ? html`<li><a href="${contact.facebookUrl}" ${NEW_TAB}>Facebook${NEW_TAB_NOTE}</a></li>` : ''}
-        ${contact.email ? html`<li><a href="mailto:${contact.email}">${contact.email}</a></li>` : ''}
-      </ul>` : ''}
-    </div>
+  <div class="visit__head" data-snap>
+    <h2 id="orari-titolo">Orari e indirizzo</h2>
+    <p class="intro">${site.texts.contactIntro}</p>
+  </div>
+  <div class="visit__hours" data-snap>
+    ${hoursTable(site)}
+    ${closures.length > 0 ? html`<p class="visit__closures">Chiusure in programma: ${closures.map((closure) => `${formatDate(closure.date)} (${closure.reason})`).join(', ')}.</p>` : ''}
+  </div>
+  <div class="visit__where" data-snap>
+    <address data-snap>
+      <span class="visit__street">${address.street}</span>
+      <span class="visit__town">${address.postalCode} ${address.city} (${address.province})</span>
+    </address>
+    <p><a class="btn" href="${address.mapsUrl}" ${NEW_TAB}>Apri in Google Maps${NEW_TAB_NOTE}</a></p>
+  </div>
+  <div class="call" data-snap>
+    <p class="call__number" data-snap><a href="tel:${contact.phone}"><span class="sr">Chiama il ${formatPhone(contact.phone)}</span>${digitGroups(contact.phone).map((group) => numerals(group, { className: 'num num--call' }))}</a></p>
+    <p class="call__write" data-snap><a class="btn btn--paper" href="${whatsappUrl(site, message)}" ${NEW_TAB}>Scrivi su WhatsApp${NEW_TAB_NOTE}</a></p>
+    ${contact.instagramUrl || contact.facebookUrl || contact.email ? html`<ul class="call__more">
+      ${contact.instagramUrl ? html`<li><a href="${contact.instagramUrl}" ${NEW_TAB}>Instagram${NEW_TAB_NOTE}</a></li>` : ''}
+      ${contact.facebookUrl ? html`<li><a href="${contact.facebookUrl}" ${NEW_TAB}>Facebook${NEW_TAB_NOTE}</a></li>` : ''}
+      ${contact.email ? html`<li><a href="mailto:${contact.email}">${contact.email}</a></li>` : ''}
+    </ul>` : ''}
   </div>
 </section>`;
 }
@@ -369,6 +499,7 @@ function structuredData(site, { siteUrl, ogImage }) {
   }
   if (siteUrl) data.url = `${siteUrl}/`;
   if (ogImage) data.image = ogImage;
+  if (siteUrl && site.logo) data.logo = `${siteUrl}/images/${site.logo.file}`;
   if (site.legal.vatNumber) data.vatID = `IT${site.legal.vatNumber}`;
   if (contact.email) data.email = contact.email;
   return data;
@@ -381,42 +512,22 @@ function hoursData(site) {
 }
 
 export function renderHome({ site, listings, checkedAt, posts = [], siteUrl = '', assetVersion = 'dev' }) {
-  const name = site.business.name;
-  const sign = site.business.signName;
-  // The words that stand on the real sign are marked, so the name can be set like it.
-  const splitName = sign && name.endsWith(sign) && name.length > sign.length
-    ? html`${name.slice(0, name.length - sign.length).trim()} <span>${sign}</span>`
-    : html`${name}`;
   const photo = site.photos[0];
   const ogImage = siteUrl && photo ? `${siteUrl}/images/${photo.file}` : '';
-  // Who you meet there: the last line under the name.
-  const note = site.people.length > 0 ? `In sede trovi ${peopleNames(site.people)}.` : '';
   const menu = html`<a href="#elenco">Auto</a>
-      <a href="#acquisto">Acquisto</a>
-      <a href="#assistenza">Assistenza</a>
-      <a href="#orari">Orari<span class="menu__more"> e indirizzo</span></a>`;
+    <a href="#acquisto">Acquisto</a>
+    <a href="#assistenza">Assistenza</a>
+    <a href="#orari">Orari<span class="menu__more"> e indirizzo</span></a>`;
 
   const body = html`<a class="skip" href="#elenco">Vai all'elenco delle auto</a>
-${fascia(site, menu, 'Sezioni della pagina', { open: true })}
-<div class="${photo ? 'mast mast--photo' : 'mast'}">
-  ${photo ? html`<div class="mast__photo">
-    <img src="images/${photo.file}" width="${photo.width ?? 1600}" height="${photo.height ?? 1000}" alt="${photo.alt}" decoding="async" fetchpriority="high"${photo.focus ? html` style="--focus: ${photo.focus}"` : ''}>
-  </div>` : ''}
-  <div class="mast__in">
-    <h1 class="sign">${splitName}</h1>
-    <p class="mast__lead">${site.business.tagline}</p>
-    ${note ? html`<p class="mast__note">${note}</p>` : ''}
-  </div>
-</div>
-<div class="trim"></div>
+${sheet(site, html`${top(site, { menu, label: 'Sezioni della pagina' })}
 <main>
-${feed(site, posts)}
-${lot(site, listings, checkedAt)}
+${lot(site, listings, checkedAt, feed(site, posts))}
 ${terms(site)}
-${ground(site)}
+${house(site, photo)}
 ${visit(site)}
 </main>
-${footer(site, { homeHref: '#elenco', privacyHref: 'privacy.html' })}
+${footer(site, { homeHref: '#elenco', privacyHref: 'privacy.html' })}`)}
 <script type="application/json" id="orari-dati">${jsonForScript(hoursData(site))}</script>`;
 
   return shell({
@@ -436,20 +547,20 @@ ${footer(site, { homeHref: '#elenco', privacyHref: 'privacy.html' })}
 export function renderPrivacy({ site, siteUrl = '', assetVersion = 'dev' }) {
   const { legal, address, contact } = site;
   const body = html`<a class="skip" href="#testo">Vai al testo</a>
-${fascia(site, html`<a href="./">Torna alle auto</a>`, 'Navigazione')}
-<div class="front front--page">
-  <div class="front__sign">
-    <h1 class="sign">Privacy</h1>
-    <p class="front__lead">Aggiornata il ${formatDate(site.privacy.updated)}</p>
+${sheet(site, html`${top(site, { menu: html`<a href="./">Torna alle auto</a>`, label: 'Navigazione', homeHref: './' })}
+<main class="doc" id="testo">
+  <div class="doc__head" data-snap>
+    <h1>Privacy</h1>
+    <p class="intro">Aggiornata il ${formatDate(site.privacy.updated)}</p>
   </div>
-</div>
-<main class="prose" id="testo">
-  <h2>Chi tratta i dati</h2>
-  <p>Il titolare del trattamento è ${legal.companyName}, ${address.street}, ${address.postalCode} ${address.city} (${address.province}). Telefono ${formatPhone(contact.phone)}${contact.email ? `, email ${contact.email}` : ''}.</p>
-  ${site.privacy.sections.map((section) => html`<h2>${section.title}</h2>
-  ${section.paragraphs.map((paragraph) => html`<p>${paragraph}</p>`)}`)}
+  <div class="prose" data-snap>
+    <h2>Chi tratta i dati</h2>
+    <p>Il titolare del trattamento è ${legal.companyName}, ${address.street}, ${address.postalCode} ${address.city} (${address.province}). Telefono ${formatPhone(contact.phone)}${contact.email ? `, email ${contact.email}` : ''}.</p>
+    ${site.privacy.sections.map((section) => html`<h2>${section.title}</h2>
+    ${section.paragraphs.map((paragraph) => html`<p>${paragraph}</p>`)}`)}
+  </div>
 </main>
-${footer(site, { homeHref: './', privacyHref: 'privacy.html' })}`;
+${footer(site, { homeHref: './', privacyHref: 'privacy.html' })}`)}`;
 
   return shell({
     site,
@@ -463,15 +574,16 @@ ${footer(site, { homeHref: './', privacyHref: 'privacy.html' })}`;
 
 /** `basePath` is absolute ("/" or "/repo/") because a 404 can be shown at any depth. */
 export function renderNotFound({ site, basePath = '/', assetVersion = 'dev' }) {
-  const body = html`${fascia(site, html`<a href="${basePath}">Torna alle auto</a>`, 'Navigazione')}
-<main class="front front--page">
-  <div class="front__sign">
-    <h1 class="sign">Pagina non trovata</h1>
-    <p class="front__lead">Questa pagina non esiste, o non esiste più.</p>
-    <p><a class="btn" href="${basePath}#elenco">Vai alle auto in vendita</a></p>
+  const body = html`${sheet(site, html`${top(site, { menu: html`<a href="${basePath}">Torna alle auto</a>`, label: 'Navigazione', homeHref: basePath, imagesBase: `${basePath}images/` })}
+<main class="doc doc--lost">
+  <p class="lost">${numerals(404, { className: 'num num--lost' })}</p>
+  <div class="doc__head" data-snap>
+    <h1>Pagina non trovata</h1>
+    <p class="intro">Questa pagina non esiste, o non esiste più.</p>
+    <p><a class="btn btn--ink" href="${basePath}#elenco">Vai alle auto in vendita</a></p>
   </div>
 </main>
-${footer(site, { homeHref: basePath, privacyHref: `${basePath}privacy.html` })}`;
+${footer(site, { homeHref: basePath, privacyHref: `${basePath}privacy.html` })}`)}`;
 
   return shell({
     site,

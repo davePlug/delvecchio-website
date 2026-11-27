@@ -1,8 +1,13 @@
 // BROWSER SCRIPT — small enhancements only. The page works without it.
-//  1. "Open now" line and today's row in the hours table.
-//  2. Sorting and filtering the car list. The cars already exist in the page:
-//     this script only reorders and hides them (never builds them).
-//  3. A local placeholder when a car photo fails to load.
+//  1. A local placeholder when a car photo fails to load.
+//  2. The grid: blocks of free height are rounded up to whole cells (where
+//     the browser cannot do it in CSS), and the switch that puts the grid away.
+//  3. The number to call is built when it comes into view; a number that
+//     has finished building is left as plain strokes.
+//  4. "Open now" line and today's row in the hours table.
+//  5. Sorting and filtering the car list. The cars already exist in the page:
+//     this script only reorders and hides them, and puts the first of them
+//     in the first place, on its plane (it never builds them).
 // No dependencies, no network requests, no cookies, no storage.
 
 (() => {
@@ -25,9 +30,126 @@
     if (img.complete && img.naturalWidth === 0) usePlaceholder(img);
   }
 
+  /* ----------------------------------------------------------- the grid */
+
+  // A block marked data-snap is as tall as a whole number of cells, so what
+  // follows it starts on a line of the grid. New browsers do the sum in CSS
+  // (calc-size); for the others it is done here, innermost blocks first.
+  const sheet = document.querySelector('.sheet');
+  const snapsInCss = typeof CSS !== 'undefined' && CSS.supports('block-size', 'calc-size(auto, round(up, size, 1px))');
+
+  function snapToCells() {
+    if (!sheet || snapsInCss) return;
+    const cell = parseFloat(getComputedStyle(sheet).backgroundSize);
+    if (!(cell >= 4)) return;
+    const all = Array.from(document.querySelectorAll('[data-snap]'));
+    // Every block is let go before any is measured. A block inside another is
+    // stretched by it: were the outer one still held at an older, taller
+    // height (the week's hours stand in the status line until the open line
+    // replaces them), the inner one would be measured too tall, and each
+    // would hold the other up for good.
+    for (const block of all) block.style.minHeight = '';
+    const levels = new Map();
+    for (const block of all) {
+      // A car's name and price count one by one only where they stand apart from each other
+      // (the first car on a phone, where the block that holds them is dissolved).
+      if (block.dataset.snap === 'lead' && getComputedStyle(block.parentElement).display !== 'contents') continue;
+      let depth = 0;
+      for (let parent = block.parentElement; parent; parent = parent.parentElement) {
+        if (parent.hasAttribute('data-snap')) depth += 1;
+      }
+      if (!levels.has(depth)) levels.set(depth, []);
+      levels.get(depth).push(block);
+    }
+    for (const depth of Array.from(levels.keys()).sort((a, b) => b - a)) {
+      const blocks = levels.get(depth);
+      const heights = blocks.map((block) => block.getBoundingClientRect().height);
+      blocks.forEach((block, index) => {
+        if (heights[index] > 0) block.style.minHeight = `${Math.ceil((heights[index] - 0.25) / cell) * cell}px`;
+      });
+    }
+  }
+
+  if (sheet && !snapsInCss) {
+    let queued = 0;
+    const later = () => {
+      window.cancelAnimationFrame(queued);
+      queued = window.requestAnimationFrame(snapToCells);
+    };
+    snapToCells();
+    window.addEventListener('resize', later);
+    window.addEventListener('load', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  }
+
+  // The switch in the foot: the grid is a state of the page, shown or put away.
+  const gridSwitch = document.querySelector('[data-grid-switch]');
+  const gridButton = gridSwitch ? gridSwitch.querySelector('button') : null;
+  if (gridButton) {
+    gridButton.addEventListener('click', () => {
+      const show = gridButton.getAttribute('aria-pressed') !== 'true';
+      gridButton.setAttribute('aria-pressed', String(show));
+      if (show) delete document.documentElement.dataset.grid;
+      else document.documentElement.dataset.grid = 'off';
+    });
+    gridSwitch.hidden = false;
+  }
+
+  /* ------------------------------------------------------ drawn numbers */
+
+  // A number that has finished building goes back to being plain strokes:
+  // once its last digit is done, nothing of the build is left on it.
+  for (const drawing of document.querySelectorAll('.num--count, .num--lost, .num--call')) {
+    drawing.addEventListener('animationend', (event) => {
+      const last = drawing.lastElementChild;
+      if (!last || !last.contains(event.target)) return;
+      drawing.removeAttribute('data-build');
+      drawing.setAttribute('data-built', '');
+    });
+  }
+
+  /* ------------------------------------------------- the number to call */
+
+  // The number at the foot of the page is built, digit by digit, when its
+  // plane comes into view: marked a little before it shows (so it is never
+  // seen drawn and then undrawn), and set going as it enters. One group of
+  // digits starts where the one before it ends.
+  const callNumbers = Array.from(document.querySelectorAll('.num--call'));
+  if (callNumbers.length > 0 && 'IntersectionObserver' in window && !reduceMotion.matches) {
+    let start = 0;
+    for (const drawing of callNumbers) {
+      drawing.style.setProperty('--start', `${start}ms`);
+      start += Number(drawing.dataset.digits || 0) * 80;
+    }
+    // "On screen" is measured in pixels from the foot of the screen, never as a
+    // share of it: on a very tall screen (or a full-page capture) a share would
+    // leave the number waiting below a line it can never cross.
+    const onScreen = (drawing) => {
+      const box = drawing.getBoundingClientRect();
+      return box.top < window.innerHeight - 40 && box.bottom > 0;
+    };
+    const near = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        near.unobserve(entry.target);
+        if (!entry.target.hasAttribute('data-build')) entry.target.setAttribute('data-build', onScreen(entry.target) ? 'run' : '');
+      }
+    }, { rootMargin: '0px 0px 60% 0px' });
+    const arrived = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        arrived.unobserve(entry.target);
+        entry.target.setAttribute('data-build', 'run');
+      }
+    }, { rootMargin: '0px 0px -40px 0px' });
+    for (const drawing of callNumbers) {
+      near.observe(drawing);
+      arrived.observe(drawing);
+    }
+  }
+
   /* ---------------------------------------------------------- open now */
 
-  const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
   const DAY_LABELS = {
     monday: 'lunedì', tuesday: 'martedì', wednesday: 'mercoledì', thursday: 'giovedì',
     friday: 'venerdì', saturday: 'sabato', sunday: 'domenica',
@@ -115,6 +237,9 @@
     for (const row of document.querySelectorAll('.hours tr[data-day]')) {
       const isToday = row.dataset.day === status.today.day;
       row.toggleAttribute('data-today', isToday);
+      // The mark on today's row says the same as the status line: azure only while the door is open.
+      if (isToday) row.dataset.open = String(status.open);
+      else delete row.dataset.open;
       const heading = row.querySelector('th');
       if (heading) {
         const note = heading.querySelector('.sr');
@@ -131,19 +256,36 @@
 
   refreshHours();
   if (hours) window.setInterval(refreshHours, 60_000);
+  // The status line may now be shorter or longer than the week's hours it replaced.
+  snapToCells();
 
   /* ------------------------------------------------- sort and filter */
 
+  // The cars stand in two lists: the first one alone, on its plane, and the
+  // others further down the page. The order and the classes stand twice in
+  // the page and show once (beside the count, or under the first car on a
+  // phone): whichever is used, the other is kept the same.
+  const firstPlace = document.querySelector('[data-first]');
   const list = document.querySelector('[data-cars]');
   const controls = Array.from(document.querySelectorAll('[data-controls]'));
-  const sortSelect = document.querySelector('[data-sort]');
+  const sortSelects = Array.from(document.querySelectorAll('[data-sort]'));
   const chips = Array.from(document.querySelectorAll('.chip'));
-  if (!list || !sortSelect || chips.length === 0) return;
+  if (!firstPlace || !list || sortSelects.length === 0 || chips.length === 0) return;
 
-  const rows = Array.from(list.children);
-  const countLine = document.querySelector('[data-count]');
+  const rows = [...firstPlace.children, ...list.children];
+  const countLines = Array.from(document.querySelectorAll('[data-count]'));
   const noneLine = document.querySelector('[data-none]');
+  // Where the posts stand between the two lists: the link under the first car
+  // that leads to the others, their heading, and under it the order and the
+  // class in force with the way back to change them.
+  const moreLine = document.querySelector('[data-more]');
+  const restTitle = document.querySelector('[data-rest-title]');
+  const restState = document.querySelector('[data-rest-state]');
+  const restWords = document.querySelector('[data-rest-words]');
+  const changeLink = document.querySelector('[data-change]');
   const state = { sort: 'recenti', cls: '', label: '' };
+  // The first car of the list stands large on a desk: it is offered a larger photo.
+  const FIRST_SIZES = '(min-width: 1024px) 54vw, (min-width: 640px) 88vw, 85vw';
 
   const number = (row, key, missing) => (row.dataset[key] === '' ? missing : Number(row.dataset[key]));
   const byOrder = (a, b) => Number(a.dataset.order) - Number(b.dataset.order);
@@ -159,64 +301,153 @@
     const move = animate && !reduceMotion.matches && typeof list.animate === 'function';
     const before = new Map();
     if (move) for (const row of rows) if (!row.hidden) before.set(row, row.getBoundingClientRect());
+    const firstBefore = firstPlace.firstElementChild;
 
     const sorted = rows.slice().sort(sorters[state.sort] || byOrder);
     let shown = 0;
     for (const row of sorted) {
       row.hidden = state.cls !== '' && row.dataset.class !== state.cls;
       if (!row.hidden) shown += 1;
-      list.append(row);
+      if (!row.hidden && shown === 1) {
+        const photo = row.querySelector('img[srcset]');
+        if (photo && photo.sizes !== FIRST_SIZES) photo.sizes = FIRST_SIZES;
+        firstPlace.append(row);
+      } else {
+        list.append(row);
+      }
     }
 
     if (noneLine) noneLine.hidden = shown > 0;
-    if (countLine) {
-      countLine.hidden = state.cls === '';
-      countLine.textContent = state.cls === '' ? '' : `${shown} auto nella classe ${state.label}`;
+    for (const line of countLines) {
+      line.hidden = state.cls === '';
+      line.textContent = state.cls === '' ? '' : `${shown} auto nella classe ${state.label}`;
     }
+    describe(shown);
+    snapToCells();
 
     if (!move) return;
-    // The forecourt is re-parked: each car slides from its old place to its new one.
-    const reach = Math.max(window.innerHeight, window.innerWidth) * 1.2;
-    const within = (value) => Math.max(-reach, Math.min(reach, value));
+    // The entries are re-parked: each one slides from its old cells to its new
+    // ones. Only the stretch that crosses the screen is travelled: a car that
+    // leaves goes as far as the edge of the screen, one that arrives comes in
+    // from that edge, and one that is off the screen at both ends stays put.
+    const screenHeight = window.innerHeight;
+    const EDGE = 24;
+    const seen = (box) => box.bottom > 0 && box.top < screenHeight;
+    const firstNow = firstPlace.firstElementChild;
     for (const row of sorted) {
       if (row.hidden) continue;
-      const from = before.get(row);
+      // The first place is a window of its own (the stylesheet cuts it at its
+      // foot): the car that takes it rises into it from that foot, its plane
+      // with it. No car travels across what stands between the two lists.
+      if (row === firstNow) {
+        if (row === firstBefore) continue;
+        const place = firstPlace.getBoundingClientRect();
+        const top = place.top - (Math.abs(parseFloat(getComputedStyle(row, '::before').top)) || 0);
+        const foot = Math.min(place.bottom, screenHeight);
+        const rise = foot - top;
+        if (foot <= 0 || rise < 1) continue;
+        row.animate(
+          [{ transform: `translateY(${rise}px)` }, { transform: 'translateY(0)' }],
+          { duration: 460 + Math.min(rise / 6, 260), easing: EASE_OUT },
+        );
+        continue;
+      }
+      // The car that gave up the first place turns up among the others as a new one does.
+      const from = row === firstBefore ? undefined : before.get(row);
       const to = row.getBoundingClientRect();
       if (from === undefined) {
         row.animate(
-          [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          [{ transform: 'translateY(30px)' }, { transform: 'translateY(0)' }],
           { duration: 420, easing: EASE_OUT },
         );
         continue;
       }
-      const dx = within(from.left - to.left);
-      const dy = within(from.top - to.top);
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      if (!seen(from) && !seen(to)) continue;
+      const dx = from.left - to.left;
+      const dy = from.top - to.top;
+      // How far along its way (0 at the old place, 1 at the new one) the entry
+      // is when its top stands at a given height, kept to just off the screen.
+      const along = (top) => {
+        if (Math.abs(dy) < 1) return top === from.top ? 0 : 1;
+        const kept = Math.max(-(to.height + EDGE), Math.min(screenHeight + EDGE, top));
+        return (from.top - kept) / dy;
+      };
+      const start = 1 - along(from.top);
+      const end = 1 - along(to.top);
+      const travel = Math.hypot(dx, dy) * Math.abs(start - end);
+      if (travel < 1) continue;
+      // An entry on its way out passes under the ones arriving.
+      const layer = seen(to) ? {} : { zIndex: -1 };
       row.animate(
-        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-        { duration: 460 + Math.min(Math.hypot(dx, dy) / 6, 260), easing: EASE_OUT },
+        [
+          { transform: `translate(${dx * start}px, ${dy * start}px)`, ...layer },
+          { transform: `translate(${dx * end}px, ${dy * end}px)`, ...layer },
+        ],
+        { duration: 460 + Math.min(travel / 6, 260), easing: EASE_OUT },
       );
     }
   }
 
-  sortSelect.addEventListener('change', () => {
-    state.sort = sortSelect.value;
-    apply({ animate: true });
-  });
+  // What is said on the two sides of the posts: how many other cars there
+  // are (in the link under the first car and in their heading), and at the
+  // others the order and the class in force. A class with one car leaves no
+  // other to show: the link and the heading go, and the line says so.
+  function describe(shown) {
+    const others = Math.max(shown - 1, 0);
+    if (moreLine) {
+      moreLine.hidden = others === 0;
+      const link = moreLine.querySelector('a');
+      if (link) link.textContent = others === 1 ? "Vai all'altra auto" : `Vai alle altre ${others} auto`;
+    }
+    if (restTitle) {
+      restTitle.hidden = others === 0;
+      restTitle.textContent = others === 1 ? "L'altra auto" : `Le altre ${others} auto`;
+    }
+    if (restWords) {
+      const chosen = sortSelects[0].selectedOptions[0];
+      restWords.textContent = others === 0
+        ? `Nessun'altra auto nella classe ${state.label}.`
+        : `Ordine: ${chosen ? chosen.textContent : ''}. Classe: ${state.cls === '' ? 'tutte' : state.label}.`;
+    }
+  }
+
+  function order(value, { animate }) {
+    state.sort = value;
+    for (const select of sortSelects) select.value = value;
+    apply({ animate });
+  }
+
+  for (const select of sortSelects) {
+    select.addEventListener('change', () => order(select.value, { animate: true }));
+  }
 
   for (const chip of chips) {
     chip.addEventListener('click', () => {
       state.cls = chip.dataset.class;
       state.label = chip.dataset.label;
-      for (const other of chips) other.setAttribute('aria-pressed', String(other === chip));
+      for (const other of chips) other.setAttribute('aria-pressed', String(other.dataset.class === state.cls));
       apply({ animate: true });
     });
   }
 
-  for (const control of controls) control.hidden = false;
-  // A browser may restore the select after a reload: honour what it shows.
-  if (sortSelect.value !== state.sort) {
-    state.sort = sortSelect.value;
-    apply({ animate: false });
+  // The way back from the other cars leads to the order and the classes that
+  // show (beside the count, or under the first car), and puts the keyboard there.
+  if (changeLink) {
+    changeLink.addEventListener('click', (event) => {
+      const select = sortSelects.find((candidate) => candidate.offsetParent !== null);
+      const group = select ? select.closest('.controls') : null;
+      if (!group) return; // the plain link still leads to the head of the list
+      event.preventDefault();
+      group.scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      select.focus({ preventScroll: true });
+    });
   }
+
+  for (const control of controls) control.hidden = false;
+  if (restState) restState.hidden = false;
+  describe(rows.length);
+  snapToCells();
+  // A browser may restore a select after a reload: honour what it shows.
+  const restored = sortSelects.find((select) => select.value !== state.sort);
+  if (restored) order(restored.value, { animate: false });
 })();

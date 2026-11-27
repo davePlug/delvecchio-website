@@ -17,12 +17,14 @@
     "Consenso a mostrare i nomi di Luigi e Biagio Del Vecchio.",
     "Consenso a ripubblicare sul sito dati e foto delle auto.",
     "Servizi di officina, carrozzeria e gommista: confermare l'elenco e se sono nella stessa sede.",
-    "Logo, foto della sede e delle persone, qualche riga sulla storia dell'attività.",
+    "Logo: il file content/images/logo.svg è stato ridisegnato dall'immagine ricevuta il 27/11/2026. Confermare che è fedele, oppure sostituirlo con il file originale del grafico.",
+    "Foto della sede e delle persone, qualche riga sulla storia dell'attività.",
     "Testo della pagina Privacy: farlo verificare da chi segue l'attività."
   ],
   "business": {
     "name": "Scuderia Del Vecchio",
     "signName": "Del Vecchio",
+    "logo": "logo.svg",
     "city": "Catanzaro",
     "tagline": "Auto usate a Catanzaro, in Viale De Filippis."
   },

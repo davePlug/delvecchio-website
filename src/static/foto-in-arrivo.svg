@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="Foto in arrivo">
-  <rect width="480" height="360" fill="#e8e6e1"/>
-  <rect x="160" y="126" width="160" height="108" fill="none" stroke="#2a2b2d" stroke-width="2"/>
-  <path d="M160 234l54-52 40 36 28-24 38 40" fill="none" stroke="#2a2b2d" stroke-width="2" stroke-linejoin="miter"/>
-  <rect x="272" y="150" width="14" height="14" fill="#2a2b2d"/>
+  <rect width="480" height="360" fill="#e9f2fa"/>
+  <path d="M0 30h480M0 60h480M0 90h480M0 120h480M0 150h480M0 180h480M0 210h480M0 240h480M0 270h480M0 300h480M0 330h480M30 0v360M60 0v360M90 0v360M120 0v360M150 0v360M180 0v360M210 0v360M240 0v360M270 0v360M300 0v360M330 0v360M360 0v360M390 0v360M420 0v360M450 0v360" fill="none" stroke="#c9dff3"/>
+  <rect x="165" y="120" width="150" height="120" fill="#e9f2fa" stroke="#0e0e10" stroke-width="2"/>
+  <path d="M165 240L315 120" fill="none" stroke="#0e0e10" stroke-width="2"/>
 </svg>

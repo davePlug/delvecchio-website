@@ -16,6 +16,7 @@ const PHONE_RE = /^\+39\d{8,11}$/;
 const PLACEHOLDER_RE = /\b(todo|tbd|lorem|ipsum|xxx+|placeholder|da inserire|da definire)\b/i;
 const HTML_RE = /<\/?[a-z][^>]*>/i;
 const IMAGE_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp)$/;
+const LOGO_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(svg|png|webp)$/;
 const FOCUS_RE = /^(100|\d{1,2})% (100|\d{1,2})%$/;
 
 function isText(value) {
@@ -86,6 +87,15 @@ export function validateContent(site, { imageExists } = {}) {
   need(isText(site.business.name), '"business.name" (nome dell\'attività) è obbligatorio.');
   need(isText(site.business.city), '"business.city" è obbligatorio.');
   need(isText(site.business.tagline), '"business.tagline" è obbligatorio.');
+  // The logo is optional: a drawing in content/images. What is inside the file is checked by the build.
+  const logo = site.business.logo;
+  if (logo !== undefined && logo !== '') {
+    if (typeof logo !== 'string' || !LOGO_FILE_RE.test(logo)) {
+      errors.push('"business.logo": è il nome del file del logo nella cartella content/images. Usa solo lettere minuscole, numeri e trattini, con estensione .svg, .png o .webp (per esempio "logo.svg"). Oppure lascialo vuoto.');
+    } else if (imageExists && !imageExists(logo)) {
+      errors.push(`"business.logo": non trovo "${logo}" nella cartella content/images (controlla anche maiuscole e minuscole).`);
+    }
+  }
 
   for (const key of ['lotIntro', 'promisesIntro', 'contactIntro']) need(isText(site.texts[key]), `"texts.${key}" è obbligatorio.`);
   // The Instagram section: both lines are optional (an empty title falls back to a plain one).

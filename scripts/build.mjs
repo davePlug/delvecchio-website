@@ -18,11 +18,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateContent } from './lib/validate-content.mjs';
 import { validateListingsFile } from './lib/parse-listings.mjs';
 import { InstagramError, checkImageBytes, validateInstagramFile } from './lib/parse-instagram.mjs';
-import { imageSize } from './lib/image-size.mjs';
+import { imageSize, imageType, svgProblems, svgSize } from './lib/image-size.mjs';
 import { renderHome, renderNotFound, renderPrivacy } from '../src/render.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_PHOTO_BYTES = 1_500_000;
+const MAX_LOGO_BYTES = 300_000;
 const PHOTO_HOST = 'https://prod.pictures.autoscout24.net/';
 const MANIFEST = '.build-manifest.json';
 
@@ -132,7 +133,45 @@ export async function loadContent(root = ROOT) {
     const size = imageSize(await readFile(source));
     photos.push({ ...photo, ...(size ?? {}) });
   }
-  return { site: { ...site, photos }, photos, imagesDir, warnings };
+  const logo = site.business.logo ? await loadLogo(imagesDir, site.business.logo) : null;
+  return { site: { ...site, photos, logo }, photos, logo, imagesDir, warnings };
+}
+
+/**
+ * The logo named in "business.logo": its measures, read from the file itself.
+ * An SVG must be a plain drawing (shapes and colours, nothing that runs or
+ * loads); a PNG or WebP must be what its name says.
+ */
+export async function loadLogo(imagesDir, file) {
+  const bytes = await readFile(join(imagesDir, file));
+  if (bytes.length > MAX_LOGO_BYTES) {
+    throw new BuildError(`Il logo content/images/${file} è troppo pesante (${Math.round(bytes.length / 1000)} kB).`, [
+      'Massimo 300 kB. Un logo SVG pesa di solito pochi kB: esportalo senza immagini incorporate.',
+    ]);
+  }
+  if (file.endsWith('.svg')) {
+    const text = bytes.toString('utf8');
+    const problems = svgProblems(text);
+    if (problems.length > 0) {
+      throw new BuildError(`Il logo content/images/${file} non è un disegno semplice: ${problems.join('; ')}.`, [
+        'Un logo SVG deve contenere solo forme e colori. Esportalo di nuovo come SVG semplice, oppure usa un PNG.',
+      ]);
+    }
+    const size = svgSize(text);
+    if (!size) {
+      throw new BuildError(`Non riesco a leggere le misure del logo content/images/${file}.`, [
+        'Il file SVG deve avere l\'attributo viewBox, per esempio viewBox="0 0 214 100".',
+      ]);
+    }
+    return { file, ...size };
+  }
+  const size = imageSize(bytes);
+  if (!size || imageType(bytes) !== file.split('.').pop()) {
+    throw new BuildError(`Il logo content/images/${file} non è un file ${file.split('.').pop().toUpperCase()} valido.`, [
+      'Esportalo di nuovo dal programma di grafica, in formato SVG, PNG o WebP.',
+    ]);
+  }
+  return { file, ...size };
 }
 
 /**
@@ -179,7 +218,7 @@ export async function build({ root = ROOT, outDir = join(root, 'dist'), siteUrl 
   const basePath = normalizedUrl ? `${new URL(normalizedUrl).pathname.replace(/\/+$/, '')}/` : '/';
 
   // 1. Content
-  const { site, photos, imagesDir, warnings } = await loadContent(root);
+  const { site, photos, logo, imagesDir, warnings } = await loadContent(root);
   const siteForPages = site;
 
   // 2. Cars
@@ -227,6 +266,7 @@ export async function build({ root = ROOT, outDir = join(root, 'dist'), siteUrl 
   for (const [name, markup] of Object.entries(pages)) await put(name, markup);
   for (const file of staticFiles) await copy(file, join('assets', relative(staticDir, file)));
   for (const photo of photos) await copy(join(imagesDir, photo.file), join('images', photo.file));
+  if (logo) await copy(join(imagesDir, logo.file), join('images', logo.file));
   for (const post of posts) await copy(join(instagramDir, post.image), join('instagram', post.image));
 
   const robots = ['User-agent: *', 'Allow: /'];

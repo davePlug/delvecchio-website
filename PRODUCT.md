@@ -33,7 +33,7 @@ From the dealer's own public ads (to be confirmed by the business):
 
 - Cars are published by the dealer on AutoScout24; that page is the source of truth for stock. The site reads it on a schedule and keeps the last good copy.
 - A car card links out to its AutoScout24 listing. There are no on-site car pages.
-- The dealer posts on Instagram (mostly deliveries: a customer beside the car, named in the caption). The home page repeats the three latest posts before the car list, at the owner's request of 2026-11-27 ("very prominent, before the listing, consolidating the family vibe of the business"). They are read once a day by an AI agent with a browser on the maintainer's computer, checked by `scripts/sync-instagram.mjs`, and shown from the site's own copies of the photos.
+- The dealer posts on Instagram (mostly deliveries: a customer beside the car, named in the caption). The home page repeats the three latest posts after the first car of the list and before the other cars. On 2026-11-27 the owner first asked for them before the listing ("very prominent, before the listing, consolidating the family vibe of the business"), then, for the redesign of the same day, asked that the car list start within one scroll, and the posts moved under the whole list; asked the same day where they should stand, the owner chose "after first car". They are read once a day by an AI agent with a browser on the maintainer's computer, checked by `scripts/sync-instagram.mjs`, and shown from the site's own copies of the photos.
 - Contact happens by phone and WhatsApp on one mobile number. No contact form.
 - The site is built by a third party on the dealer's behalf (confirmed 2026-11-22).
 
@@ -51,7 +51,8 @@ From the dealer's own public ads (to be confirmed by the business):
 Open, to be supplied or confirmed by the business:
 
 - P.IVA and full company data (legally required on the home page).
-- Logo, showroom and team photos, a few lines of their story.
+- Confirmation of the logo file (a redraw, see Brand Commitments), or the original vector.
+- Showroom and team photos, a few lines of their story.
 - Morning opening time: AutoScout24 says 9:00, Subito says 8:30.
 - Permission to show Luigi's and Biagio's names.
 - Domain name.
@@ -59,13 +60,15 @@ Open, to be supplied or confirmed by the business:
 ## Brand Commitments
 
 - Name: Scuderia Del Vecchio (company: Scuderia Del Vecchio S.a.s.). The building sign reads "Del Vecchio".
-- No logo file is known to exist. The dealer's Instagram graphics carry a mark (two linked loops with a blue triangle over "Scuderia Del Vecchio"); it has not been supplied as a file and is not used by the site.
+- Logo: two linked loops with a blue triangle between them, the mark on the dealer's Instagram graphics. The owner supplied it as an image on 2026-11-27; it was redrawn as a vector from that image (`content/images/logo.svg`, proportions measured on the dealer's own graphics, blue `#0071bc`) and the site uses it. The original vector file has not been supplied.
 - Tone of the look, in the owner's words (2026-11-25): "elegant and classy". Wrong would be too luxury, too plain, or still sporty. The first thing a visitor should believe: "people I can trust".
+- On 2026-11-27 the owner asked to "redesign the whole website to be more creative and artistic", said that nothing of the previous look had to survive and that no look was ruled out "as long as people still trust the dealer". Trust stays the first belief; the limits of 2026-11-25 on luxury and sport no longer bind.
 
 ## Evidence on Hand
 
 - AutoScout24 dealer page: `https://www.autoscout24.it/concessionari/scuderia-del-vecchio` — 23 cars on 2026-11-22, address, phone, hours, services, sales contacts, coordinates.
 - One photograph of the building and forecourt (from the AutoScout24 dealer profile).
+- The logo, as an image supplied by the owner on 2026-11-27.
 - Ad boilerplate text stating the inspection, trade-in and financing promises.
 - Instagram `_scuderiadelvecchio_`, Facebook page "Scuderia Del Vecchio S.a.s.", Subito shop page.
 
@@ -73,7 +76,7 @@ Absent, never to be fabricated: years in business, customer reviews or ratings, 
 
 ## Product Principles
 
-1. The lot is the proof: real cars at real prices come before any claim about the business. (Since 2026-11-27 the dealer's own latest Instagram posts stand before the lot, by the owner's choice: they are real deliveries, not claims.)
+1. The lot is the proof: real cars at real prices come before any claim about the business. The count of cars opens the home page and the first car stands on the first screen; the dealer's latest Instagram posts follow that car, and the other cars follow the posts (the owner's choices of 2026-11-27).
 2. One number, one tap: every route ends at a call or a WhatsApp message to the dealer.
 3. Say only what the business has said itself; mark what still needs their confirmation.
 4. One file to change: an update must never require touching a template.

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "src/static/site.css"
+        ],
+        "createdAt": "2026-11-27T03:52:48.664Z",
+        "reason": "owner chose the La Griglia direction on the decision page (2026-11-27): the ruled paper is the committed world and the layout armature every element snaps to"
+      }
+    ]
+  }
+}

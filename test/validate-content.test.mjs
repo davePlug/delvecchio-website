@@ -95,6 +95,22 @@ test('checks the focus point of a photo', () => {
   assert.deepEqual(validateContent(site).errors, []);
 });
 
+test('the logo is optional: a file name in content/images, a drawing or a picture', () => {
+  const site = makeSite();
+  const exists = { imageExists: (file) => file === 'logo.svg' || file === 'sede.jpg' };
+  assert.deepEqual(validateContent(site, exists).errors, [], 'absent is fine');
+  site.business.logo = '';
+  assert.deepEqual(validateContent(site, exists).errors, [], 'empty is fine');
+  site.business.logo = 'logo.svg';
+  assert.deepEqual(validateContent(site, exists).errors, []);
+  for (const logo of ['Logo.svg', 'logo.jpg', '../logo.svg', 'images/logo.svg', 'logo.svg?x=1', 'logo', 7, ['logo.svg']]) {
+    site.business.logo = logo;
+    assert.ok(hasError(validateContent(site, exists), 'business.logo'), `"${logo}" should be refused`);
+  }
+  site.business.logo = 'marchio.png';
+  assert.ok(hasError(validateContent(site, exists), 'non trovo "marchio.png"'));
+});
+
 test('items to confirm with the business surface as warnings', () => {
   const site = makeSite({ _toConfirm: ['Orario del mattino'] });
   const result = validateContent(site);

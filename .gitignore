@@ -13,6 +13,7 @@ node_modules/
 
 # Design working material (decision rounds, sketches, captures, caches)
 .impeccable/decision/
+.impeccable/fetch/
 .impeccable/look/
 .impeccable/review/
 .impeccable/verify-last.txt

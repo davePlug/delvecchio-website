@@ -40,7 +40,7 @@ Se AutoScout24 non risponde, il sito continua a mostrare l'ultimo elenco valido 
 
 ## I post di Instagram
 
-In cima alla home page, prima delle auto, ci sono gli **ultimi tre post** del profilo Instagram. Nemmeno questi si modificano qui: si pubblicano su Instagram, come sempre.
+Nella home page, subito dopo la prima auto dell'elenco e prima delle altre, ci sono gli **ultimi tre post** del profilo Instagram. Nemmeno questi si modificano qui: si pubblicano su Instagram, come sempre.
 
 Instagram non offre un elenco pubblico dei post. Per questo li legge un assistente (Claude) una volta al giorno, aprendo il profilo in un normale browser, senza accedere: copia data, testo e foto dei post più recenti, e uno script del sito controlla tutto prima di salvarlo. Le foto vengono copiate nel sito: chi visita il sito non viene mai collegato a Instagram.
 
@@ -50,7 +50,7 @@ Cose da sapere:
 - Se Instagram chiede di accedere o blocca la lettura, l'assistente si ferma e avvisa: il sito continua a mostrare gli ultimi post validi. Non è un servizio ufficiale di Instagram e può smettere di funzionare.
 - Per aggiornarli subito chiedi a Claude: *"aggiorna i post di Instagram adesso"*.
 - I post mostrano clienti, con nome e foto: serve il vostro consenso a ripeterli sul sito (è nell'elenco qui sotto).
-- Il titolo e la frase accanto ai post stanno in `content/site.json` (`texts.instagramTitle`, `texts.instagramIntro`).
+- Il titolo e la frase sopra i post stanno in `content/site.json` (`texts.instagramTitle`, `texts.instagramIntro`).
 
 ## Prima di pubblicare: cose che mancano
 
@@ -61,12 +61,15 @@ Il comando di controllo le elenca ogni volta come "attenzione". Oggi sono:
 - Indirizzo esatto del profilo Instagram e della pagina Facebook.
 - Consenso a mostrare sul sito i post di Instagram, anche quelli in cui compaiono clienti; titolo e frase di quella sezione.
 - Consenso a mostrare i nomi delle persone e a ripubblicare dati e foto delle auto.
-- Logo, foto vere della sede e delle persone, qualche riga sulla vostra storia.
+- Il logo è stato ridisegnato dall'immagine ricevuta: va confermato, oppure sostituito con il file originale del grafico.
+- Foto vere della sede e delle persone, qualche riga sulla vostra storia.
 - Il testo della pagina Privacy va fatto verificare.
 
 ## Foto
 
 Metti le foto nella cartella `content/images/`, con nomi semplici e minuscoli (`sede-esterno.jpg`). Le foto dell'iPhone in formato HEIC vanno prima convertite in JPG. Poi chiedi a Claude o ChatGPT di usarle.
+
+Anche il **logo** sta in quella cartella (`logo.svg`): per cambiarlo basta sostituire il file con quello nuovo, tenendo lo stesso nome, oppure chiederlo a Claude o ChatGPT.
 
 ## Se GitHub mette in pausa gli aggiornamenti
 
