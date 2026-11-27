@@ -95,6 +95,21 @@ test('checks the focus point of a photo', () => {
   assert.deepEqual(validateContent(site).errors, []);
 });
 
+test('a photo may name a light copy for link previews: a JPG or PNG that exists', () => {
+  const site = makeSite();
+  const exists = (file) => ['sede.jpg', 'sede-condivisione.jpg'].includes(file);
+  site.photos = [{ file: 'sede.jpg', alt: 'La sede', share: 'sede-condivisione.jpg' }];
+  assert.deepEqual(validateContent(site, { imageExists: exists }).errors, []);
+  for (const share of ['Sede.JPG', 'sede.webp', 'sede condivisione.jpg', 7]) {
+    site.photos[0].share = share;
+    assert.ok(hasError(validateContent(site, { imageExists: exists }), 'photos[0].share'), `"${share}" should be refused`);
+  }
+  site.photos[0].share = 'altra.jpg';
+  assert.ok(hasError(validateContent(site, { imageExists: exists }), 'non trovo "altra.jpg"'));
+  site.photos[0].share = '';
+  assert.deepEqual(validateContent(site, { imageExists: exists }).errors, []);
+});
+
 test('the logo is optional: a file name in content/images, a drawing or a picture', () => {
   const site = makeSite();
   const exists = { imageExists: (file) => file === 'logo.svg' || file === 'sede.jpg' };

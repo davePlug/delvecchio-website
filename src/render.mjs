@@ -197,13 +197,19 @@ function car(site, listing, order) {
   const price = formatPrice(listing);
   const message = `Ciao, vi scrivo dal sito per la n. ${listing.number}: ${name} (${price}). È ancora disponibile?`;
   const first = order === 0;
-  // The first car stands large on a desk: it is offered a larger photo.
+  // The first car stands large on a desk: it is offered a larger photo, and
+  // on a phone it is the largest image of the first screen, so it is fetched
+  // first. The photo's alt names the car for image search; screen readers
+  // never meet it twice, since the link around the photo is hidden from them.
+  // No real car name holds "=": dropping it keeps a hostile name from reading
+  // as an event handler inside the tag, which the page check refuses.
+  const photoAlt = name.replace(/=/g, ' ');
   const photo = listing.image
     ? html`<img src="${imageUrl(listing.image, '480x360')}"
         srcset="${imageUrl(listing.image, '250x188')} 250w, ${imageUrl(listing.image, '480x360')} 480w, ${imageUrl(listing.image, '800x600')} 800w, ${imageUrl(listing.image, '1280x960')} 1280w"
         sizes="${first ? '(min-width: 1024px) 54vw, (min-width: 640px) 88vw, 85vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 85vw'}"
-        width="480" height="360" alt="" decoding="async" referrerpolicy="no-referrer"
-        loading="${order < 2 ? 'eager' : 'lazy'}" data-fallback="assets/foto-in-arrivo.svg">`
+        width="480" height="360" alt="${photoAlt}" decoding="async" referrerpolicy="no-referrer"
+        loading="${order < 2 ? 'eager' : 'lazy'}"${first ? html` fetchpriority="high"` : ''} data-fallback="assets/foto-in-arrivo.svg">`
     : html`<img src="assets/foto-in-arrivo.svg" width="480" height="360" alt="">`;
   // What a car costs is the number drawn on it, the euro sign set after it;
   // the same price stands beside the drawing as text. A car with no price
@@ -553,7 +559,8 @@ function hoursData(site) {
 
 export function renderHome({ site, listings, checkedAt, posts = [], siteUrl = '', assetVersion = 'dev' }) {
   const photo = site.photos[0];
-  const ogImage = siteUrl && photo ? `${siteUrl}/images/${photo.file}` : '';
+  // A shared link shows the photo's light copy when there is one.
+  const ogImage = siteUrl && photo ? `${siteUrl}/images/${photo.share || photo.file}` : '';
   const menu = html`<a href="#elenco">Auto</a>
     <a href="#acquisto">Acquisto</a>
     <a href="#assistenza">Assistenza</a>

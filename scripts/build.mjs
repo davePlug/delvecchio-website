@@ -23,6 +23,7 @@ import { renderHome, renderNotFound, renderPrivacy } from '../src/render.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_PHOTO_BYTES = 1_500_000;
+const MAX_SHARE_BYTES = 300_000;
 const MAX_LOGO_BYTES = 300_000;
 const PHOTO_HOST = 'https://prod.pictures.autoscout24.net/';
 const MANIFEST = '.build-manifest.json';
@@ -132,6 +133,15 @@ export async function loadContent(root = ROOT) {
     }
     const size = imageSize(await readFile(source));
     photos.push({ ...photo, ...(size ?? {}) });
+  }
+  // The first photo is the one a shared link shows. WhatsApp leaves the
+  // picture out of the preview when the file is over about 300 kB.
+  const shared = site.photos[0] ? site.photos[0].share || site.photos[0].file : '';
+  if (shared) {
+    const bytes = (await stat(join(imagesDir, shared))).size;
+    if (bytes > MAX_SHARE_BYTES) {
+      warnings.push(`La foto per le anteprime dei link (content/images/${shared}) pesa ${Math.round(bytes / 1000)} kB: oltre 300 kB WhatsApp non la mostra. Fanne una copia leggera (su Mac: sips -Z 1200 -s formatOptions 80 ${shared} --out ${shared.replace(/\.[a-z]+$/, '')}-condivisione.jpg) e scrivine il nome in "photos[0].share".`);
+    }
   }
   const logo = site.business.logo ? await loadLogo(imagesDir, site.business.logo) : null;
   return { site: { ...site, photos, logo }, photos, logo, imagesDir, warnings };
@@ -265,7 +275,10 @@ export async function build({ root = ROOT, outDir = join(root, 'dist'), siteUrl 
 
   for (const [name, markup] of Object.entries(pages)) await put(name, markup);
   for (const file of staticFiles) await copy(file, join('assets', relative(staticDir, file)));
-  for (const photo of photos) await copy(join(imagesDir, photo.file), join('images', photo.file));
+  for (const photo of photos) {
+    await copy(join(imagesDir, photo.file), join('images', photo.file));
+    if (photo.share) await copy(join(imagesDir, photo.share), join('images', photo.share));
+  }
   if (logo) await copy(join(imagesDir, logo.file), join('images', logo.file));
   for (const post of posts) await copy(join(instagramDir, post.image), join('instagram', post.image));
 

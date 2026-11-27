@@ -16,7 +16,8 @@ const PHONE_RE = /^\+39\d{8,11}$/;
 const PLACEHOLDER_RE = /\b(todo|tbd|lorem|ipsum|xxx+|placeholder|da inserire|da definire)\b/i;
 const HTML_RE = /<\/?[a-z][^>]*>/i;
 const IMAGE_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp)$/;
-const LOGO_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(svg|png|webp)$/;
+const SHARE_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png)$/; // link previews do not all read WebP
+const LOGO_FILE_RE =/^[a-z0-9][a-z0-9-]*\.(svg|png|webp)$/;
 const FOCUS_RE = /^(100|\d{1,2})% (100|\d{1,2})%$/;
 
 function isText(value) {
@@ -192,6 +193,14 @@ export function validateContent(site, { imageExists } = {}) {
       need(typeof photo.focus === 'string' && FOCUS_RE.test(photo.focus), `"photos[${index}].focus" dice quale punto della foto resta in vista quando lo schermo la taglia: due percentuali, da sinistra e dall'alto, per esempio "50% 0%". Oppure lascialo vuoto.`);
     }
     if (imageExists && !imageExists(file)) errors.push(`"photos[${index}].file": non trovo "${file}" nella cartella content/images (controlla anche maiuscole e minuscole).`);
+    // A lighter copy of the photo, shown when the site's link is shared (WhatsApp, Facebook). Optional.
+    if (photo.share !== undefined && photo.share !== '') {
+      if (typeof photo.share !== 'string' || !SHARE_FILE_RE.test(photo.share)) {
+        errors.push(`"photos[${index}].share": è la copia leggera della foto per le anteprime dei link. Usa solo lettere minuscole, numeri e trattini, con estensione .jpg o .png (per esempio "sede-condivisione.jpg"). Oppure lascialo vuoto.`);
+      } else if (imageExists && !imageExists(photo.share)) {
+        errors.push(`"photos[${index}].share": non trovo "${photo.share}" nella cartella content/images (controlla anche maiuscole e minuscole).`);
+      }
+    }
   }
 
   // Privacy page

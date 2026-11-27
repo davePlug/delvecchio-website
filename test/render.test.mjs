@@ -268,6 +268,27 @@ test('the photo of the place stands with the people and carries its focus point'
   assert.match(withoutPhoto, /<div class="about__text" data-snap>[\s\S]*?<\/div>\s*<ul class="people">/, 'with no photograph the names follow the words');
 });
 
+test('a shared link shows the light copy of the photo when there is one', () => {
+  const site = sentinelSite();
+  site.photos = [{ file: 'sede.jpg', alt: 'La sede' }];
+  const plain = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z', siteUrl: 'https://esempio.test/sito' });
+  assert.ok(plain.includes('<meta property="og:image" content="https://esempio.test/sito/images/sede.jpg">'));
+  site.photos = [{ file: 'sede.jpg', alt: 'La sede', share: 'sede-condivisione.jpg' }];
+  const light = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z', siteUrl: 'https://esempio.test/sito' });
+  assert.ok(light.includes('<meta property="og:image" content="https://esempio.test/sito/images/sede-condivisione.jpg">'));
+  assert.ok(light.includes('"image":"https://esempio.test/sito/images/sede-condivisione.jpg"'));
+  assert.match(light, /<img src="images\/sede\.jpg" [^>]*alt="La sede"/, 'the page itself keeps the full photo');
+});
+
+test('car photos name their car, and the first one is fetched first', () => {
+  const markup = renderHome({ site: sentinelSite(), listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  const photos = [...markup.matchAll(/<a class="car__photo"[^>]*><img ([^>]+)>/g)].map((match) => match[1]);
+  assert.equal(photos.length, listings.length);
+  for (const attributes of photos) assert.match(attributes, /alt="[^"]+"/, 'every car photo has its name as alt');
+  assert.equal(count(markup, /fetchpriority="high"/g), 1, 'only the first car\'s photo is fetched first');
+  assert.match(photos[0], /fetchpriority="high"/);
+});
+
 test('the number to call is drawn in groups a narrow sheet can break between, and written out', () => {
   const site = sentinelSite();
   const markup = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
