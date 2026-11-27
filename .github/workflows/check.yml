@@ -1,0 +1,23 @@
+# FROZEN FILE — controlla le proposte di modifica (pull request) prima che arrivino su main.
+# Stesso controllo che gira prima di ogni pubblicazione: npm run verify.
+
+name: Controllo
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Controlli (contenuti, test, costruzione)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/verify.mjs

@@ -1,0 +1,16 @@
+# Built site (produced by `npm run build`, deployed by GitHub Actions)
+dist/
+
+# This project has no dependencies; keep it that way.
+node_modules/
+
+# Local noise
+.DS_Store
+*.tmp
+
+# Design working material (decision rounds, sketches, captures, caches)
+.impeccable/decision/
+.impeccable/look/
+.impeccable/review/
+.impeccable/verify-last.txt
+.impeccable/hook.cache.json

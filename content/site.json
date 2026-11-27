@@ -1,0 +1,197 @@
+{
+  "_readme": [
+    "Questo è l'UNICO file da modificare per cambiare testi, orari, servizi, contatti e dati legali del sito.",
+    "Regole: solo testo semplice (niente HTML). Non cancellare sezioni: se una voce non serve, lasciala vuota (\"\").",
+    "Orari: una lista di fasce per ogni giorno, scritte \"09:00-13:00\". Lista vuota [] = chiuso.",
+    "Telefono: con prefisso e senza spazi, per esempio \"+393331234567\".",
+    "Le auto NON si modificano qui: arrivano da sole da AutoScout24 (file data/listings.json, generato).",
+    "Dopo ogni modifica esegui: npm run verify. Le istruzioni complete sono in AGENTS.md."
+  ],
+  "_toConfirm": [
+    "Partita IVA e sede legale: la P.IVA è obbligatoria nella home page (finché manca, il sito mostra \"P.IVA non ancora inserita\").",
+    "Orario di apertura del mattino: AutoScout24 indica 9:00, Subito indica 8:30.",
+    "Indirizzo esatto del profilo Instagram e della pagina Facebook.",
+    "Consenso a mostrare i nomi di Luigi e Biagio Del Vecchio.",
+    "Consenso a ripubblicare sul sito dati e foto delle auto.",
+    "Servizi di officina, carrozzeria e gommista: confermare l'elenco e se sono nella stessa sede.",
+    "Logo, foto della sede e delle persone, qualche riga sulla storia dell'attività.",
+    "Testo della pagina Privacy: farlo verificare da chi segue l'attività."
+  ],
+  "business": {
+    "name": "Scuderia Del Vecchio",
+    "signName": "Del Vecchio",
+    "city": "Catanzaro",
+    "tagline": "Auto usate a Catanzaro, in Viale De Filippis."
+  },
+  "texts": {
+    "lotIntro": "Ogni auto ha il suo numero: per informazioni basta dircelo.",
+    "promisesIntro": "Prima di decidere puoi controllare tutto, con chi vuoi tu.",
+    "contactIntro": "Le auto si vedono meglio dal vivo: passa a trovarci in Viale De Filippis."
+  },
+  "contact": {
+    "phone": "+393345973246",
+    "whatsapp": "+393345973246",
+    "email": "",
+    "instagramUrl": "https://www.instagram.com/_scuderiadelvecchio_/",
+    "facebookUrl": ""
+  },
+  "address": {
+    "street": "Viale De Filippis",
+    "postalCode": "88100",
+    "city": "Catanzaro",
+    "province": "CZ",
+    "lat": 38.89872,
+    "lng": 16.58481,
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Scuderia+Del+Vecchio+Viale+De+Filippis+Catanzaro"
+  },
+  "hours": {
+    "monday": [
+      "09:00-13:00",
+      "15:30-19:30"
+    ],
+    "tuesday": [
+      "09:00-13:00",
+      "15:30-19:30"
+    ],
+    "wednesday": [
+      "09:00-13:00",
+      "15:30-19:30"
+    ],
+    "thursday": [
+      "09:00-13:00",
+      "15:30-19:30"
+    ],
+    "friday": [
+      "09:00-13:00",
+      "15:30-19:30"
+    ],
+    "saturday": [
+      "09:30-12:30"
+    ],
+    "sunday": [],
+    "closures": []
+  },
+  "people": [
+    {
+      "name": "Luigi Del Vecchio",
+      "role": "Vendita"
+    },
+    {
+      "name": "Biagio Del Vecchio",
+      "role": "Vendita"
+    }
+  ],
+  "promises": [
+    {
+      "title": "Falla vedere al tuo meccanico",
+      "text": "Ogni auto è disponibile per qualsiasi controllo con il tuo meccanico o carrozziere di fiducia, prima di decidere."
+    },
+    {
+      "title": "Permuta",
+      "text": "Puoi dare in permuta la tua auto."
+    },
+    {
+      "title": "Finanziamento in sede",
+      "text": "Il finanziamento si definisce direttamente da noi."
+    }
+  ],
+  "services": [
+    {
+      "name": "Officina"
+    },
+    {
+      "name": "Carrozzeria"
+    },
+    {
+      "name": "Gommista"
+    },
+    {
+      "name": "Tappezzeria"
+    },
+    {
+      "name": "Autolavaggio"
+    },
+    {
+      "name": "Controllo"
+    },
+    {
+      "name": "Immatricolazione"
+    },
+    {
+      "name": "Trasporto"
+    },
+    {
+      "name": "Auto sostitutiva"
+    },
+    {
+      "name": "Finanziamenti"
+    }
+  ],
+  "about": {
+    "title": "Chi siamo",
+    "paragraphs": [
+      "Scuderia Del Vecchio vende auto usate a Catanzaro, in Viale De Filippis. Alla vendita trovi Luigi e Biagio Del Vecchio.",
+      "Oltre alla vendita ci occupiamo dell'auto anche dopo: officina, carrozzeria, gommista e gli altri servizi che vedi in questa pagina."
+    ]
+  },
+  "listings": {
+    "sourceUrl": "https://www.autoscout24.it/concessionari/scuderia-del-vecchio",
+    "dealerSlug": "scuderia-del-vecchio",
+    "disclaimer": "Prezzi e disponibilità sono indicativi e arrivano in automatico da AutoScout24: fa fede l'annuncio originale."
+  },
+  "legal": {
+    "companyName": "Scuderia Del Vecchio S.a.s.",
+    "vatNumber": "",
+    "taxCode": "",
+    "rea": "",
+    "registeredOffice": "",
+    "pec": "",
+    "financeDisclaimer": "I finanziamenti sono soggetti all'approvazione della società finanziaria."
+  },
+  "seo": {
+    "title": "Scuderia Del Vecchio | Auto usate a Catanzaro",
+    "description": "Auto usate a Catanzaro, in Viale De Filippis: l'elenco aggiornato delle auto in vendita, permuta, finanziamento, officina e carrozzeria."
+  },
+  "photos": [
+    {
+      "file": "sede.jpg",
+      "alt": "La sede: muro bianco con l'insegna Del Vecchio e le auto in fila sul piazzale",
+      "focus": "58% 0%"
+    }
+  ],
+  "privacy": {
+    "updated": "2026-11-22",
+    "sections": [
+      {
+        "title": "Niente cookie, niente tracciamento",
+        "paragraphs": [
+          "Questo sito non installa cookie e non usa strumenti di statistica o di pubblicità. Per questo non compare nessun banner."
+        ]
+      },
+      {
+        "title": "Dati tecnici di navigazione",
+        "paragraphs": [
+          "Il sito è ospitato su GitHub Pages, un servizio di GitHub, Inc. (Stati Uniti). Come ogni servizio di hosting, GitHub registra l'indirizzo IP di chi visita il sito e altri dati tecnici, per ragioni di sicurezza. Noi non riceviamo questi dati."
+        ]
+      },
+      {
+        "title": "Foto delle auto",
+        "paragraphs": [
+          "Le foto delle auto vengono caricate direttamente dai server di AutoScout24. Quando apri l'elenco, il tuo indirizzo IP viene quindi trasmesso anche a loro. Il sito non comunica ad AutoScout24 quale pagina stai guardando."
+        ]
+      },
+      {
+        "title": "Se ci contatti",
+        "paragraphs": [
+          "Se ci chiami o ci scrivi su WhatsApp usiamo i tuoi dati solo per risponderti. WhatsApp è un servizio di WhatsApp Ireland Ltd., che tratta i dati secondo la propria informativa."
+        ]
+      },
+      {
+        "title": "I tuoi diritti",
+        "paragraphs": [
+          "Puoi chiederci in ogni momento di sapere quali dati abbiamo su di te, di correggerli o di cancellarli, ai recapiti indicati in questa pagina. Puoi anche presentare un reclamo al Garante per la protezione dei dati personali."
+        ]
+      }
+    ]
+  }
+}

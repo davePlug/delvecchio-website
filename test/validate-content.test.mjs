@@ -1,0 +1,102 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { isValidPartitaIva, parseRange, validateContent } from '../scripts/lib/validate-content.mjs';
+import { makeSite } from './helpers.mjs';
+
+const hasError = (result, fragment) => result.errors.some((message) => message.includes(fragment));
+
+test('a complete site passes; a missing P.IVA is a warning, not an error', () => {
+  const result = validateContent(makeSite());
+  assert.deepEqual(result.errors, []);
+  assert.ok(result.warnings.some((message) => message.includes('Partita IVA')));
+});
+
+test('catches a paste that dropped whole sections', () => {
+  const site = makeSite();
+  delete site.hours;
+  delete site.legal;
+  const result = validateContent(site);
+  assert.ok(hasError(result, '"hours"'));
+  assert.ok(hasError(result, '"legal"'));
+});
+
+test('checks opening hours', () => {
+  assert.deepEqual(parseRange('09:00-13:00'), [540, 780]);
+  assert.equal(parseRange('9-13'), null);
+  assert.equal(parseRange('13:00-09:00'), null);
+  const bad = makeSite();
+  bad.hours = { ...bad.hours, monday: ['9-13'], tuesday: ['15:30-19:30', '09:00-13:00'], wednesday: 'chiuso' };
+  const result = validateContent(bad);
+  assert.ok(hasError(result, 'hours.monday'));
+  assert.ok(hasError(result, 'hours.tuesday'));
+  assert.ok(hasError(result, 'hours.wednesday'));
+});
+
+test('checks closures', () => {
+  const site = makeSite();
+  site.hours.closures = [{ date: '25/12/2026', reason: 'Natale' }, { date: '2026-12-26', reason: '' }];
+  const result = validateContent(site);
+  assert.ok(hasError(result, 'closures[0].date'));
+  assert.ok(hasError(result, 'closures[1].reason'));
+});
+
+test('checks the phone number format', () => {
+  const site = makeSite();
+  site.contact.phone = '334 597 3246';
+  assert.ok(hasError(validateContent(site), 'contact.phone'));
+});
+
+test('checks the Partita IVA check digit', () => {
+  assert.equal(isValidPartitaIva('12345678903'), true);
+  assert.equal(isValidPartitaIva('12345678901'), false);
+  assert.equal(isValidPartitaIva('1234567890'), false);
+  const site = makeSite();
+  site.legal.vatNumber = '12345678901';
+  assert.ok(hasError(validateContent(site), 'Partita IVA'));
+  site.legal.vatNumber = '12345678903';
+  const result = validateContent(site);
+  assert.deepEqual(result.errors, []);
+  assert.ok(!result.warnings.some((message) => message.includes('Partita IVA')));
+});
+
+test('refuses HTML and leftover placeholder text', () => {
+  const site = makeSite();
+  site.about.paragraphs = ['<b>Benvenuti</b>'];
+  site.business.tagline = 'TODO scrivere';
+  const result = validateContent(site);
+  assert.ok(hasError(result, 'HTML'));
+  assert.ok(hasError(result, 'provvisorio'));
+});
+
+test('checks photos: name, format, description, existence', () => {
+  const site = makeSite();
+  site.photos = [
+    { file: 'IMG_1234.HEIC', alt: 'Sede' },
+    { file: 'Foto Sede.jpg', alt: 'Sede' },
+    { file: 'sede.jpg', alt: '' },
+    { file: 'officina.jpg', alt: 'Officina' },
+  ];
+  const result = validateContent(site, { imageExists: (file) => file === 'sede.jpg' });
+  assert.ok(hasError(result, 'HEIC'));
+  assert.ok(hasError(result, 'photos[1].file'));
+  assert.ok(hasError(result, 'photos[2].alt'));
+  assert.ok(hasError(result, 'non trovo "officina.jpg"'));
+});
+
+test('checks the focus point of a photo', () => {
+  const site = makeSite();
+  site.photos = [{ file: 'sede.jpg', alt: 'La sede', focus: '70% 0%' }];
+  assert.deepEqual(validateContent(site).errors, []);
+  for (const focus of ['center', '70 0', '120% 0%', '70%', '70% 0%; color: red', 70]) {
+    site.photos[0].focus = focus;
+    assert.ok(hasError(validateContent(site), 'photos[0].focus'), `"${focus}" should be refused`);
+  }
+  site.photos[0].focus = '';
+  assert.deepEqual(validateContent(site).errors, []);
+});
+
+test('items to confirm with the business surface as warnings', () => {
+  const site = makeSite({ _toConfirm: ['Orario del mattino'] });
+  const result = validateContent(site);
+  assert.ok(result.warnings.some((message) => message.includes('Orario del mattino')));
+});

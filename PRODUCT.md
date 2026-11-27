@@ -1,0 +1,81 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Confirmed by plan approval (2026-11-22): plain static site, zero dependencies. Node built-ins only; `scripts/build.mjs` pre-renders HTML from `content/site.json` and `data/listings.json` into `dist/`. Hosted on GitHub Pages, deployed by GitHub Actions. No framework, no `npm install`.
+
+## Users
+
+Primary (inferred, not yet confirmed by the business): people in Catanzaro and its province looking for a used car, mostly on a phone, arriving from the dealer's Instagram or Facebook, a Google search for the dealer's name, a WhatsApp share, or an AutoScout24 listing. They want to see what is on the lot right now, at what price, and how to reach the people who sell it.
+
+Secondary: the person who maintains the site. Not a developer. Updates it by asking Claude or ChatGPT.
+
+## Product Purpose
+
+The dealer's own website: a showcase of the business and the list of cars currently for sale, refreshed automatically from the dealer's AutoScout24 page. Success is a visitor who calls, writes on WhatsApp, comes to Viale De Filippis, or opens a car's listing.
+
+## Positioning
+
+From the dealer's own public ads (to be confirmed by the business):
+
+- Every car can be checked by the buyer's own mechanic or body shop before buying.
+- Trade-in (permuta) and financing are arranged on site.
+- Workshop services sit under the same roof: officina, carrozzeria, gommista, tappezzeria, autolavaggio, controllo, immatricolazione, trasporto, auto sostitutiva.
+- A family name on the building: sales are handled by Luigi and Biagio Del Vecchio.
+
+## Operating Context
+
+- Cars are published by the dealer on AutoScout24; that page is the source of truth for stock. The site reads it on a schedule and keeps the last good copy.
+- A car card links out to its AutoScout24 listing. There are no on-site car pages.
+- Contact happens by phone and WhatsApp on one mobile number. No contact form.
+- The site is built by a third party on the dealer's behalf (confirmed 2026-11-22).
+
+## Capabilities and Constraints
+
+- Language: Italian only.
+- Stock grid: cover photo, make, model, version, price, year, km, fuel, gearbox; sort and light filtering; WhatsApp link pre-filled with the car.
+- Every business fact lives in `content/site.json`. Templates hold no business facts.
+- No third-party embeds (fonts, maps, analytics, social widgets), so no cookie banner is needed.
+- No official AutoScout24 API is used; the sync reads the public dealer page. It may stop working from GitHub's servers or when AutoScout24 changes its page.
+- Publishing the site requires the business's explicit approval: their ads warn third parties against reusing their car data and photos.
+
+Open, to be supplied or confirmed by the business:
+
+- P.IVA and full company data (legally required on the home page).
+- Logo, showroom and team photos, a few lines of their story.
+- Morning opening time: AutoScout24 says 9:00, Subito says 8:30.
+- Permission to show Luigi's and Biagio's names.
+- Domain name.
+
+## Brand Commitments
+
+- Name: Scuderia Del Vecchio (company: Scuderia Del Vecchio S.a.s.). The building sign reads "Del Vecchio".
+- No logo file is known to exist.
+- Tone of the look, in the owner's words (2026-11-25): "elegant and classy". Wrong would be too luxury, too plain, or still sporty. The first thing a visitor should believe: "people I can trust".
+
+## Evidence on Hand
+
+- AutoScout24 dealer page: `https://www.autoscout24.it/concessionari/scuderia-del-vecchio` — 23 cars on 2026-11-22, address, phone, hours, services, sales contacts, coordinates.
+- One photograph of the building and forecourt (from the AutoScout24 dealer profile).
+- Ad boilerplate text stating the inspection, trade-in and financing promises.
+- Instagram `_scuderiadelvecchio_`, Facebook page "Scuderia Del Vecchio S.a.s.", Subito shop page.
+
+Absent, never to be fabricated: years in business, customer reviews or ratings, official-dealer status for any brand, financing rates, warranties, awards.
+
+## Product Principles
+
+1. The lot is the proof: real cars at real prices come before any claim about the business.
+2. One number, one tap: every route ends at a call or a WhatsApp message to the dealer.
+3. Say only what the business has said itself; mark what still needs their confirmation.
+4. One file to change: an update must never require touching a template.
+5. Fail safe: when the stock source is unreachable, the last good list stays up.
+
+## Accessibility & Inclusion
+
+WCAG 2.1 AA: contrast, visible focus, keyboard reachability, reduced-motion respected. The car list works without JavaScript.

@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T15:42:30.468Z",
+  "title": "Design System: Scuderia Del Vecchio",
+  "extensions": {
+    "colorMeta": {
+      "wall-white": {
+        "role": "neutral",
+        "displayName": "Wall White",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "#0d0d0d",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#898989",
+          "#b1b1b1",
+          "#d7d7d7",
+          "#f2f2f2"
+        ]
+      },
+      "fascia-charcoal": {
+        "role": "primary",
+        "displayName": "Fascia Charcoal",
+        "canonical": "oklch(28.9% 0.004 0)",
+        "tonalRamp": [
+          "#0e0d0d",
+          "#282626",
+          "#444142",
+          "#656263",
+          "#8b8889",
+          "#b3b0b1",
+          "#d9d7d7",
+          "#f3f1f2"
+        ]
+      },
+      "fascia-deep": {
+        "role": "primary",
+        "displayName": "Fascia Deep",
+        "canonical": "oklch(20.9% 0.004 264)",
+        "tonalRamp": [
+          "#0d0d0f",
+          "#252628",
+          "#414245",
+          "#626366",
+          "#88898c",
+          "#b0b1b3",
+          "#d6d7d9",
+          "#f1f2f3"
+        ]
+      },
+      "forecourt-concrete": {
+        "role": "neutral",
+        "displayName": "Forecourt Concrete",
+        "canonical": "oklch(92.5% 0.007 89)",
+        "tonalRamp": [
+          "#0e0d0b",
+          "#282623",
+          "#44423e",
+          "#65635f",
+          "#8b8984",
+          "#b3b1ad",
+          "#d9d7d4",
+          "#f3f2ef"
+        ]
+      },
+      "magnolia-green": {
+        "role": "secondary",
+        "displayName": "Magnolia Green",
+        "canonical": "oklch(43.8% 0.064 160)",
+        "tonalRamp": [
+          "#001306",
+          "#002f1c",
+          "#1e4d37",
+          "#416f57",
+          "#66957c",
+          "#92bda5",
+          "#c0e1ce",
+          "#dff9ea"
+        ]
+      },
+      "magnolia-green-deep": {
+        "role": "secondary",
+        "displayName": "Magnolia Green Deep",
+        "canonical": "oklch(36.5% 0.053 160)",
+        "tonalRamp": [
+          "#001208",
+          "#0b2e1e",
+          "#274b39",
+          "#486d59",
+          "#6d937f",
+          "#98bba7",
+          "#c4dfd0",
+          "#e3f8ec"
+        ]
+      },
+      "on-wall-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Text On Wall",
+        "canonical": "oklch(45.6% 0.005 258)",
+        "tonalRamp": [
+          "#0c0d0f",
+          "#252729",
+          "#414245",
+          "#616366",
+          "#87898c",
+          "#afb1b4",
+          "#d6d7da",
+          "#f0f2f4"
+        ]
+      },
+      "on-concrete-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Text On Concrete",
+        "canonical": "oklch(43.9% 0.010 92)",
+        "tonalRamp": [
+          "#0e0d0a",
+          "#282621",
+          "#44423c",
+          "#65635d",
+          "#8b8982",
+          "#b3b1ab",
+          "#d9d7d3",
+          "#f3f2ee"
+        ]
+      },
+      "on-fascia-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Text On Fascia",
+        "canonical": "oklch(83.9% 0.006 95)",
+        "tonalRamp": [
+          "#0e0d0b",
+          "#272624",
+          "#43423f",
+          "#646360",
+          "#8a8985",
+          "#b2b1ae",
+          "#d8d7d5",
+          "#f2f2f0"
+        ]
+      },
+      "wall-hairline": {
+        "role": "neutral",
+        "displayName": "Wall Hairline",
+        "canonical": "oklch(87.0% 0.007 89)",
+        "tonalRamp": [
+          "#0e0d0b",
+          "#282623",
+          "#44423e",
+          "#65635f",
+          "#8b8984",
+          "#b3b1ad",
+          "#d9d7d4",
+          "#f3f2ef"
+        ]
+      },
+      "concrete-hairline": {
+        "role": "neutral",
+        "displayName": "Concrete Hairline",
+        "canonical": "oklch(82.0% 0.012 90)",
+        "tonalRamp": [
+          "#0f0d09",
+          "#282620",
+          "#45423c",
+          "#66635c",
+          "#8c8981",
+          "#b3b1aa",
+          "#d9d7d2",
+          "#f3f2ed"
+        ]
+      },
+      "fascia-hairline": {
+        "role": "neutral",
+        "displayName": "Fascia Hairline",
+        "canonical": "oklch(43.8% 0.007 264)",
+        "tonalRamp": [
+          "#0c0d10",
+          "#25262a",
+          "#404246",
+          "#616367",
+          "#87898d",
+          "#afb1b5",
+          "#d6d7db",
+          "#f0f2f4"
+        ]
+      },
+      "catanzaro-yellow": {
+        "role": "tertiary",
+        "displayName": "Catanzaro Yellow",
+        "canonical": "oklch(83.2% 0.166 89)",
+        "tonalRamp": [
+          "#210300",
+          "#441900",
+          "#653700",
+          "#895a00",
+          "#b18100",
+          "#d6ab22",
+          "#f5d47f",
+          "#fff0af"
+        ]
+      },
+      "catanzaro-red": {
+        "role": "tertiary",
+        "displayName": "Catanzaro Red",
+        "canonical": "oklch(53.9% 0.198 25)",
+        "tonalRamp": [
+          "#370000",
+          "#660000",
+          "#8f0000",
+          "#ba0a20",
+          "#e94747",
+          "#ff7d76",
+          "#ffb4ab",
+          "#ffd7cf"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The title of an inner page and the heading of the charcoal promises field."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The phone number in the address block, and nothing else."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings and the count of cars."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "The three buying promises and the street name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "A car's name and its price, on one line."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The tagline and the opening sentence of a section, in secondary ink."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs, the services list, the hours."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons and the plain actions under a car; at 700, the number tag."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "A car's four facts and its version, the line naming who you meet, fine print, the foot."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "The fascia menu, class filters and the order control, the status line under the count of cars."
+      },
+      "masthead": {
+        "displayName": "Masthead",
+        "purpose": "The business name on the home page, and nothing else, in white on the foot of the premises photo: below 1024px it runs the width of the screen on one line. Falls back to a narrower face until the site font arrives."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The cars sliding to their new places."
+      },
+      {
+        "name": "re-park",
+        "value": "460ms plus up to 260ms by distance, translate on both axes",
+        "purpose": "Cars re-forming the forecourt after a class filter or a sort; each keeps its number."
+      },
+      {
+        "name": "arrive",
+        "value": "420ms, 14px rise with a fade",
+        "purpose": "A car that was hidden by the filter coming back into the list."
+      },
+      {
+        "name": "state",
+        "value": "160ms ease-out",
+        "purpose": "Background, colour and border changes on buttons, filters and the select."
+      },
+      {
+        "name": "place-holds-back",
+        "value": "scroll-tied (CSS view timeline over the masthead's exit): translate 0 to 46% of the photo's height and scale 1 to 1.1 around its focus point, cubic-bezier(0.15, 0, 0.6, 0.55)",
+        "purpose": "The premises photo holding back behind the wall and coming a little nearer, while the name on its shade, the trim and the list of cars ride up over it at page speed. Off under reduced motion and where scroll-driven animations are missing."
+      },
+      {
+        "name": "car-drifts",
+        "value": "scroll-tied (the photo's own view timeline, cover 0% to 100%): the 4:3 photo is laid out whole, a sixth taller than its 16:10 opening, and translates from -14.33% to -2.33% of its height, linear; nothing is enlarged",
+        "purpose": "Each car's photo slipping down inside its opening as the opening rises across the screen, so it travels a little slower than the page, behind its number and its price. Under reduced motion and where scroll-driven animations are missing the opening shows the middle of the photo."
+      },
+      {
+        "name": "car-nearer",
+        "value": "520ms, cubic-bezier(0.16, 1, 0.3, 1), scale 1 to 1.035",
+        "purpose": "A car's photo coming a little nearer under a pointer. Hover-capable devices only; off under reduced motion."
+      },
+      {
+        "name": "trim-crosses",
+        "value": "scaleX on cubic-bezier(0.22, 0.61, 0.36, 1), yellow from one side and red from the other: 640ms once on load under the premises photo; scroll-tied (cover 12% to cover 42% of each line's own view timeline) on top of the promises field",
+        "purpose": "The two lines of the trim crossing and closing together: on load under the photo, and as the promises field arrives. The trim of the foot does not move: it is too low on the page for a crossing to finish."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "verb-hidden",
+        "value": "359px and below"
+      },
+      {
+        "name": "tablet",
+        "value": "640px"
+      },
+      {
+        "name": "promise-columns",
+        "value": "760px"
+      },
+      {
+        "name": "hours-beside-address",
+        "value": "860px"
+      },
+      {
+        "name": "desktop",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Fascia",
+      "kind": "nav",
+      "refersTo": "fascia",
+      "description": "The charcoal band on top of every page: the menu in tracked capitals, the only capitals in the system, edged below with the giallorosso trim.",
+      "html": "<div class=\"ds-fascia-trim\"><nav class=\"ds-fascia\" aria-label=\"Sezioni\"><a href=\"#\">Auto</a><a href=\"#\">Acquisto</a><a href=\"#\">Assistenza</a><a href=\"#\">Orari</a></nav></div>",
+      "css": ".ds-fascia-trim { border-bottom: 5px solid #c8232c; background: #2a2b2d; } .ds-fascia { display: flex; gap: 34px; align-items: center; min-height: 44px; padding: 0 16px; border-bottom: 5px solid #f3c11b; background: #2a2b2d; color: #ffffff; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase; } .ds-fascia a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; } .ds-fascia a:hover, .ds-fascia a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.4em; } .ds-fascia a:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }"
+    },
+    {
+      "name": "Masthead",
+      "kind": "custom",
+      "description": "The photo of the premises with the name on it (home page): the name in white on one line, the tagline and the line about who you meet under it, on a shade of deep charcoal at the foot of the photo, closed by the trim.",
+      "html": "<div class=\"ds-mast\"><div class=\"ds-mast-photo\"></div><div class=\"ds-mast-in\"><p class=\"ds-mast-name\">Nome <span>Cognome</span></p><p class=\"ds-mast-lead\">Che cosa, e dove.</p><p class=\"ds-mast-note\">In sede trovi Nome e Nome Cognome.</p></div></div><div class=\"ds-mast-trim\"></div>",
+      "css": ".ds-mast { position: relative; width: 390px; max-width: 100%; background: #2a2b2d; color: #ffffff; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; } .ds-mast-photo { height: 430px; background: #8d8f8c; } .ds-mast-in { position: absolute; right: 0; bottom: 0; left: 0; box-sizing: border-box; padding: 96px 16px 14px; background: linear-gradient(to top, rgb(23 24 26 / 0.95), rgb(23 24 26 / 0.84) 30%, rgb(23 24 26 / 0.52) 62%, rgb(23 24 26 / 0.18) 86%, rgb(23 24 26 / 0)); } .ds-mast-name { margin: 0 0 0 -0.05em; font-size: 40px; font-weight: 400; line-height: 0.96; letter-spacing: -0.018em; white-space: nowrap; } .ds-mast-name span { font-weight: 700; } .ds-mast-lead { margin: 7px 0 0; font-size: 1.0625rem; line-height: 1.3; } .ds-mast-note { margin: 3px 0 0; font-size: 0.875rem; line-height: 1.4; } .ds-mast-trim { width: 390px; max-width: 100%; border-top: 4px solid #f3c11b; border-bottom: 4px solid #c8232c; }"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action: a 1px charcoal outline on white. Used for links out (Google Maps, AutoScout24).",
+      "html": "<a class=\"ds-btn\" href=\"#\">Apri in Google Maps</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid #2a2b2d; background: #ffffff; color: #2a2b2d; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.02em; text-decoration: none; transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out; } .ds-btn:hover { background: #2a2b2d; color: #ffffff; } .ds-btn:focus-visible { outline: 2px solid #2f5d46; outline-offset: 3px; }"
+    },
+    {
+      "name": "Go Button",
+      "kind": "button",
+      "refersTo": "button-go",
+      "description": "A WhatsApp action as a button. Green is kept for what is live.",
+      "html": "<a class=\"ds-btn-go\" href=\"#\">Scrivi su WhatsApp</a>",
+      "css": ".ds-btn-go { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid #2f5d46; background: #2f5d46; color: #ffffff; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.02em; text-decoration: none; transition: background-color 160ms ease-out, border-color 160ms ease-out; } .ds-btn-go:hover { border-color: #234735; background: #234735; } .ds-btn-go:focus-visible { outline: 2px solid #2f5d46; outline-offset: 3px; }"
+    },
+    {
+      "name": "Fixed Bar",
+      "kind": "custom",
+      "refersTo": "button-call",
+      "description": "Call and WhatsApp, fixed to the bottom of the screen below 1024px; part of the fascia from 1024px.",
+      "html": "<div class=\"ds-bar\"><a class=\"ds-bar-call\" href=\"#\">Chiama <span>000 000 0000</span></a><a class=\"ds-bar-wa\" href=\"#\">WhatsApp</a></div>",
+      "css": ".ds-bar { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; max-width: 390px; padding: 10px 16px; border-top: 1px solid #d6d4cf; background: #ffffff; } .ds-bar a { display: flex; align-items: center; justify-content: center; gap: 0.4em; min-height: 44px; padding: 0 8px; color: #ffffff; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums lining-nums; transition: background-color 160ms ease-out; } .ds-bar-call { background: #2a2b2d; } .ds-bar-call:hover { background: #17181a; } .ds-bar-wa { background: #2f5d46; } .ds-bar-wa:hover { background: #234735; } .ds-bar a:focus-visible { outline: 2px solid #2f5d46; outline-offset: 3px; }"
+    },
+    {
+      "name": "Class Filter",
+      "kind": "chip",
+      "refersTo": "class-filter",
+      "description": "Outlined rectangles with a class and its count; the chosen one is filled charcoal. One is always chosen.",
+      "html": "<div class=\"ds-chips\" role=\"group\" aria-label=\"Filtra per classe\"><button type=\"button\" class=\"ds-chip\" aria-pressed=\"true\">Tutte <span>23</span></button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">Berlina <span>9</span></button><button type=\"button\" class=\"ds-chip\" aria-pressed=\"false\">SUV e pick-up <span>8</span></button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 6px; } .ds-chip { appearance: none; min-height: 36px; padding: 0 11px; border: 1px solid #2a2b2d; border-radius: 0; background: #ffffff; color: #2a2b2d; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; font-size: 0.8125rem; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out; } .ds-chip span { font-variant-numeric: tabular-nums lining-nums; } .ds-chip:hover { background: #e8e6e1; } .ds-chip[aria-pressed=\"true\"] { background: #2a2b2d; color: #ffffff; } .ds-chip:focus-visible { outline: 2px solid #2f5d46; outline-offset: 3px; }"
+    },
+    {
+      "name": "Sort Select",
+      "kind": "input",
+      "description": "The only field in the system: square, 1px charcoal border, a drawn chevron.",
+      "html": "<label class=\"ds-sort\"><span>Ordina</span><select><option>Più recenti</option><option>Prezzo più basso</option><option>Meno chilometri</option></select></label>",
+      "css": ".ds-sort { display: inline-flex; align-items: center; gap: 8px; color: #55575a; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; font-size: 0.8125rem; } .ds-sort select { appearance: none; min-height: 36px; padding: 0 32px 0 11px; border: 1px solid #2a2b2d; border-radius: 0; background: #ffffff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232a2b2d' stroke-width='1.5'/%3E%3C/svg%3E\") no-repeat right 11px center / 10px 6px; color: #2a2b2d; font: inherit; cursor: pointer; } .ds-sort select:hover { background-color: #e8e6e1; } .ds-sort select:focus-visible { outline: 2px solid #2f5d46; outline-offset: 3px; }"
+    },
+    {
+      "name": "Price Tag",
+      "kind": "custom",
+      "description": "A car's price in white on charcoal, flush in the lower-right corner of its photo, opposite the number.",
+      "html": "<div class=\"ds-price-photo\"><p class=\"ds-price\">€ 00.000</p></div>",
+      "css": ".ds-price-photo { display: grid; width: 358px; max-width: 100%; aspect-ratio: 16 / 10; background: #e8e6e1; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; } .ds-price { place-self: end; margin: 0; padding: 6px 12px 5px; background: #2a2b2d; color: #ffffff; font-size: 1.25rem; font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }"
+    },
+    {
+      "name": "Car",
+      "kind": "custom",
+      "refersTo": "number-tag",
+      "description": "The signature: a photo seen through an opening, with the yellow number tag edged in red on one corner and the price in charcoal on the opposite one; then the name, four facts, and two plain actions.",
+      "html": "<article class=\"ds-car\"><div class=\"ds-car-photo\"></div><p class=\"ds-car-num\">N. 7</p><p class=\"ds-car-price\">€ 00.000</p><h3>Marca Modello</h3><p class=\"ds-car-facts\">2024 · 49.000 km · Diesel · Automatico</p><p class=\"ds-car-actions\"><a class=\"ds-car-wa\" href=\"#\">Scrivi su WhatsApp</a><a href=\"#\">Scheda su AutoScout24</a></p></article>",
+      "css": ".ds-car { position: relative; width: 358px; max-width: 100%; color: #2a2b2d; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; } .ds-car-photo { aspect-ratio: 16 / 10; background: #e8e6e1; } .ds-car-num { position: absolute; top: 0; left: 0; margin: 0; padding: 6px 11px 4px; border-bottom: 3px solid #c8232c; background: #f3c11b; color: #17181a; font-size: 0.9375rem; font-weight: 700; line-height: 1.2; letter-spacing: 0.02em; font-variant-numeric: tabular-nums lining-nums; } .ds-car { display: grid; grid-template-columns: minmax(0, 1fr); } .ds-car-photo { grid-area: 1 / 1; } .ds-car-price { grid-area: 1 / 1; place-self: end; margin: 0; padding: 6px 12px 5px; background: #2a2b2d; color: #ffffff; font-size: 1.25rem; font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; } .ds-car h3 { margin: 10px 0 0; font-size: 1.25rem; font-weight: 600; line-height: 1.2; } .ds-car-facts { margin: 3px 0 0; color: #55575a; font-size: 0.875rem; line-height: 1.4; } .ds-car-actions { display: flex; justify-content: space-between; gap: 20px; margin: 11px 0 0; padding-top: 9px; border-top: 1px solid #d6d4cf; font-size: 0.9375rem; font-weight: 600; } .ds-car-actions a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; } .ds-car-actions a:hover { text-decoration-thickness: 2px; } .ds-car-actions .ds-car-wa { color: #2f5d46; } .ds-car-actions a:focus-visible { outline: 2px solid #2f5d46; outline-offset: 3px; }"
+    },
+    {
+      "name": "Promises Field",
+      "kind": "custom",
+      "refersTo": "promise-field",
+      "description": "The one charcoal field in the middle of the page, opened by the trim: the heading at the scale of the name, the promises as ruled lines in white.",
+      "html": "<section class=\"ds-terms\"><h2>Prima di comprare</h2><p class=\"ds-terms-lead\">Prima di decidere puoi controllare tutto, con chi vuoi tu.</p><ul><li><h3>Falla vedere al tuo meccanico</h3><p>Ogni auto è disponibile per qualsiasi controllo, prima di decidere.</p></li><li><h3>Permuta</h3><p>Puoi dare in permuta la tua auto.</p></li></ul></section>",
+      "css": ".ds-terms { position: relative; padding: 40px 24px 32px; border-top: 5px solid #c8232c; background: #2a2b2d; color: #ffffff; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; } .ds-terms::before { content: \"\"; position: absolute; top: 0; right: 0; left: 0; height: 5px; background: #f3c11b; } .ds-terms h2 { margin: 0; font-size: clamp(2.1875rem, 1.25rem + 4.1vw, 4.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.012em; } .ds-terms-lead { max-width: 34ch; margin: 12px 0 0; color: #cbcac6; font-size: 1.125rem; line-height: 1.4; } .ds-terms ul { margin: 28px 0 0; padding: 0; list-style: none; border-top: 2px solid #ffffff; } .ds-terms li { padding: 16px 0 18px; border-bottom: 1px solid #505256; } .ds-terms h3 { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.2; } .ds-terms li p { margin: 4px 0 0; color: #cbcac6; font-size: 1.0625rem; line-height: 1.5; }"
+    },
+    {
+      "name": "Open Line",
+      "kind": "custom",
+      "description": "State printed as a sentence with an 8px square: green when open, grey when closed.",
+      "html": "<p class=\"ds-open\" data-open=\"true\">Aperto fino alle 19:30</p><p class=\"ds-open\" data-open=\"false\">Chiuso. Apre domani alle 9:00</p>",
+      "css": ".ds-open { margin: 0 0 6px; color: #55575a; font-family: \"Cabin\", \"Gill Sans\", \"Gill Sans MT\", \"Trebuchet MS\", \"Segoe UI\", sans-serif; font-size: 0.875rem; line-height: 1.45; } .ds-open::before { content: \"\"; display: inline-block; width: 8px; height: 8px; margin-right: 7px; background: #55575a; } .ds-open[data-open=\"true\"] { color: #2f5d46; font-weight: 600; } .ds-open[data-open=\"true\"]::before { background: #2f5d46; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Il Viale",
+    "overview": "The site is the building you will walk up to. The dealer's premises on the avenue have a white plastered wall, a dark band along the top, a plain sign with the family name, and the cars lined up on a concrete forecourt. The page is laid out the same way, top to bottom: the dark band opens onto the real photograph of the place, which fills the first screen and carries the name in the sign's lettering on its foot; then a white wall, and the cars seen through openings in it.\n\nThe colours are the building's own, the one typeface is chosen to match the sign's lettering, and the green of the magnolia by the door is kept for what is live: writing on WhatsApp, the line that says the dealer is open now, today's row in the hours. Four things are allowed to be bold, each added at the owner's request. The first is the giallorosso, the yellow and red of the city: a trim of two lines wherever a charcoal field meets the wall, and a yellow tag edged in red that carries each car's number. The second is one charcoal field in the middle of the page where the buying promises are set in white, large. The third is the top of the home page: the photo of the place, edge to edge and most of a screen tall, with the menu over its upper edge and the name over its lower one. The fourth is depth: every photograph stands behind the wall and moves a little slower than the page, while what is written on the glass in front of it (a car's number and its price) stays put.\n\nThe owner asked for elegant and classy, and warned against too luxury, too plain and still sporty; later, four times, for bolder, and at last for more modern, finding the page too bland. The answer keeps the exact detail (one face, square corners, ruled lines, the building's own colours) and spends the boldness on what is real: the place shown large, the cars shown large, the count and the promises set large. Photographs keep their own colours; the only things laid on one are labels on solid grounds and, on the premises photo alone, the name on a shade of the fascia's own charcoal. The first belief the page must earn is \"people I can trust\", so it shows the place as it is and names who you will meet there.\n\nThe top of the page was reworked three times at the owner's request, most visitors being on a phone: first for a better header with a parallax on the real photo, then to make that header bolder (a deep charcoal masthead with the name very large), then, on 2026-11-27, because the name was too big on a phone and the page too bland while the parallax was liked. The photo now is the header: it fills the first screen, the name runs across its foot on one line, and the sense of depth the owner liked at the top is carried down the whole page.",
+    "keyCharacteristics": [
+      "A charcoal fascia across the top of every page, closed by the same charcoal in the foot, each edged with the giallorosso trim. On the home page the fascia opens onto the photo of the place: the menu lies over the photo's upper edge, the name over its lower one, and the trim closes it.",
+      "One charcoal field in the middle of the home page, opened by the same trim: \"Prima di comprare\" at the display step, the three promises as ruled statements in white at the headline step.",
+      "The name in the sign's lettering, in white on the foot of the premises photo: the words that stand on the real sign at weight 700, the rest of the name at 400, mixed case. On a phone the whole name runs the width of the screen on one line.",
+      "The real photo of the premises as the masthead: edge to edge at every width, most of the first screen tall, cut around its focus point so the real sign stays in view, with the tagline and one line about who you meet under the name.",
+      "Cars as large photographs seen through openings in the wall, with two things on the glass: the yellow number tag edged in red in one corner and the price in charcoal in the opposite one. The name, four facts and the version stand beneath. The count of cars is set like the name, at the display step.",
+      "Green only for what is live. Yellow and red only as the trim and the tag. Everything else is charcoal, white or concrete.",
+      "Square corners, ruled lines, no shadows, no cards. One gradient only: the charcoal shade that carries type over the premises photo.",
+      "Movement of two kinds. On an action, the cars re-park when the list is filtered or sorted. On scroll, every photograph has depth behind the wall (the place holds back and comes a little nearer; each car slips inside its opening, a little slower than the page), and the two lines of the trim cross where a charcoal field arrives: once on load under the photo, then with the scroll on top of the promises."
+    ],
+    "rules": [
+      {
+        "name": "The Live Is Green Rule",
+        "body": "Green marks what is happening now or starts a conversation. It is never a heading colour, a decoration or a neutral link.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Charcoal Fields Rule",
+        "body": "Charcoal owns three full-width fields: the fascia on top (on the home page it opens onto the photo of the place and shades its upper and lower edges), the promises field in the middle of the home page, and the foot. Nowhere else is it a ground; in between it is type, rules, filled buttons and the price tag.",
+        "section": "colors"
+      },
+      {
+        "name": "The Trim And Tag Rule",
+        "body": "Yellow and red appear in two forms only. The trim is two lines, always together, yellow against charcoal and red against the wall, wherever a charcoal field meets the wall. The tag is a car's number on yellow with a red lower edge. They are never type, a button, a state or the ground of a section, and never come with the club's crest, name or any claim of a tie to it.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Concrete Field Rule",
+        "body": "Concrete appears once as a field. A second grey band turns the wall into stripes.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Cabin, upright. 400 for text, 600 for headings, names and actions, 700 only at the masthead and display steps and on the two tags of a car (its number and its price). No italic, no second family, no monospace.",
+        "section": "typography"
+      },
+      {
+        "name": "The Capitals Stay On The Fascia Rule",
+        "body": "Tracked capitals (0.1em) appear in the fascia menu and nowhere else. Headings, buttons and labels are mixed case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Status Is A Sentence Rule",
+        "body": "State is printed as a sentence (\"Aperto fino alle 19:30\", \"8 auto nella classe SUV e pick-up\"), at most preceded by an 8px square. Never a badge or a pill.",
+        "section": "typography"
+      },
+      {
+        "name": "The Building Order Rule",
+        "body": "The place with the name on it, then the cars. The cars are never pushed below a slogan, a search box or a banner.",
+        "section": "layout"
+      },
+      {
+        "name": "The Four Facts Rule",
+        "body": "Every car states year, km, fuel and gearbox, in that order, wherever it appears.",
+        "section": "layout"
+      },
+      {
+        "name": "The Rule Opens, The Hairline Divides Rule",
+        "body": "A 2px rule opens a list or the car section (charcoal on light grounds, white on the promises field); 1px hairlines separate the items inside it. The only other lines are the two lines of the trim and the red edge of a number tag.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Wall Rule",
+        "body": "Surfaces are flat colour; the one shade lies on the premises photo. If an element seems to need a shadow, give it a rule or more room.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Behind The Wall Rule",
+        "body": "Only photographs have depth, and behind means slower: a photo may hold back or slip down inside its opening, never run ahead of the page. Type, tags, rules and controls always travel at the speed of the page, and nothing fades in as it arrives. The premises photo never starts to hold back before its top touches the top of the screen: earlier would open a gap above it.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square Corner Rule",
+        "body": "No radius on anything. A rounded card or a pill breaks the building.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Unframed Photo Rule",
+        "body": "Photographs are shown at their own colours and at their own size: no border, shaped mask, tint, shadow or enlargement to make room for an effect. On a car's photo the only things are two labels on solid grounds, on opposite corners: the yellow number tag and the charcoal price tag; never bare type. The premises photo alone carries bare type: the menu and the name, each on the charcoal shade, and nothing else.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do start every page with the charcoal fascia and close it with the charcoal foot, each with its giallorosso trim.",
+      "Do run the trim wherever a charcoal field meets the wall, yellow on the charcoal side and red on the wall side.",
+      "Do set headings in Cabin 600, mixed case; keep 700 for the masthead, the display step and the two tags of a car, and in the name and the count give it only to the words that carry them.",
+      "Do keep green for WhatsApp, \"open now\", today's row and focus.",
+      "Do show photographs unframed, at their own colours, with the premises photo cut around its focus point so the real sign stays in view at phone and desk widths.",
+      "Do open a list with a 2px rule and divide it with hairlines.",
+      "Do keep every size on the eleven-step ramp and every figure that can be compared tabular.",
+      "Do state year, km, fuel and gearbox for every car, in that order, and count the cars as \"in vendita\" beside the time of the last check, never as \"oggi\".",
+      "Do keep movement to its two kinds: the cars re-parking on an action, with `cubic-bezier(0.16, 1, 0.3, 1)`; and, on scroll, photographs holding back or slipping behind the wall, and the trim of the promises field crossing as it arrives. Respect reduced motion in all of it, and make sure any scroll-tied line can finish where it stands on the page.",
+      "Do self-host every font and asset; the only third-party request is a car photo."
+    ],
+    "donts": [
+      "Don't add a radius, shadow, blur or texture to anything, or a gradient other than the charcoal shade on the premises photo.",
+      "Don't box content into cards, or turn the price into a coloured badge, a ribbon or an offer flash: it is a plain charcoal tag on the corner of the photo.",
+      "Don't introduce a second typeface, an italic, or tracked capitals outside the fascia menu.",
+      "Don't use green for decoration, headings or neutral links.",
+      "Don't add a second concrete field or a fourth charcoal field.",
+      "Don't use the yellow or the red for type, buttons, states, prices or the ground of a section: they are the trim and the number tag. Never add the club's crest or name.",
+      "Don't put yellow and red on a price or an offer: on a tag they number a car, they never announce a discount.",
+      "Don't set bare type over a car's photograph (its number and its price stand on tags), and lay nothing on the premises photo but the menu, the name and its two lines: no slogan, no search box, no button.",
+      "Don't move type, tags or controls at a speed other than the page's, let a photo run ahead of the page, enlarge a photo to make room for an effect, fade things in as they arrive, or blur anything: depth belongs to photographs behind the wall.",
+      "Don't set the name in yellow or red, or give an inner page a masthead: the photo with the name on it belongs to the home page.",
+      "Don't place a small label above a heading.",
+      "Don't show state as a badge or pill; print it as a sentence.",
+      "Don't reach for gold, black-and-gold, script lettering or racing devices: the look is trust, not luxury or sport.",
+      "Don't embed anything from a third party (fonts, maps, analytics, social widgets)."
+    ]
+  }
+}

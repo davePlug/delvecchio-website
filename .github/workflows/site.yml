@@ -1,0 +1,117 @@
+# FROZEN FILE — pubblica il sito su GitHub Pages e aggiorna gli annunci.
+#
+# Do not "modernise" this file. In particular:
+#   - no gh-pages branch, no third-party deploy actions;
+#   - no personal access tokens (the built-in token is enough and cannot loop);
+#   - no setup-node (the runner's own Node runs this dependency-free project);
+#   - do not change triggers, permissions or concurrency without the owner's say.
+#
+# Action versions checked against the GitHub API on 2026-11-22:
+#   actions/checkout v7 · actions/configure-pages v6
+#   actions/upload-pages-artifact v5 · actions/deploy-pages v5
+#
+# One-time setup on github.com: Settings -> Pages -> Source = "GitHub Actions".
+
+name: Sito
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # UTC, lontano dall'ora piena (GitHub ritarda o salta i giri all'ora piena).
+    - cron: '17 5,9,13,17 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Controlla, aggiorna gli annunci, costruisci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      sync: ${{ steps.sync.outcome }}
+    steps:
+      - name: Scarica il progetto
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      # Se questo passaggio fallisce il sito online resta com'era.
+      - name: Controlli (contenuti, test, costruzione)
+        run: node scripts/verify.mjs
+
+      # Solo nei giri programmati o manuali: una modifica ai testi non deve mai
+      # fallire per colpa di AutoScout24.
+      - name: Aggiorna gli annunci da AutoScout24
+        id: sync
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: node scripts/sync-listings.mjs
+
+      - name: Configura Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Costruisci il sito
+        run: node scripts/build.mjs
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+
+      - name: Salva gli annunci aggiornati nel repository
+        if: steps.sync.outcome == 'success'
+        run: |
+          git add data/listings.json
+          if git diff --cached --quiet; then
+            echo "Annunci invariati: niente da salvare."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: aggiorna annunci [skip ci]"
+          git push origin HEAD:main \
+            || (git pull --rebase origin main && git push origin HEAD:main) \
+            || echo "::warning title=Annunci::Elenco pubblicato ma non salvato nel repository: verrà salvato al prossimo giro."
+
+      - name: Prepara il pacchetto per Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Pubblica
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pubblica su GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Il sito viene pubblicato comunque con l'ultimo elenco valido; questo lavoro
+  # serve solo a far finire il giro in rosso, così GitHub avvisa via email.
+  listings-alert:
+    name: Avviso - annunci non aggiornati
+    needs: build
+    if: needs.build.outputs.sync == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Segnala il problema
+        run: |
+          echo "::error title=Annunci non aggiornati::Il sito è online con l'ultimo elenco valido. Il motivo è nel passaggio 'Aggiorna gli annunci da AutoScout24'."
+          exit 1
