@@ -147,16 +147,6 @@
     "shadows": [],
     "motion": [
       {
-        "name": "build-price",
-        "value": "480ms steps(n, end), 80ms between digits, 80ms after load",
-        "purpose": "What the first car costs draws itself along its own stroke as the page opens, one unit to a step; n is the length of the digit's stroke. The 404 builds the same way, 560ms a digit and 200ms apart. Once the last digit is done the number is left as plain strokes."
-      },
-      {
-        "name": "build-call",
-        "value": "480ms steps(n, end), 80ms between digits",
-        "purpose": "The phone number draws itself when its plane comes into view."
-      },
-      {
         "name": "repark",
         "value": "460ms + up to 260ms by distance, cubic-bezier(0.16, 1, 0.3, 1)",
         "purpose": "The cars change places when the list is sorted or filtered. The first place is a window cut at its foot: the car that takes it rises into it from that foot, its plane with it, and no car travels across what stands between the two lists. Among the others each entry slides to its new cells; only the stretch that crosses the screen is travelled, the one leaving passes under the ones arriving, and one that was hidden rises 30px in 420ms."
@@ -278,7 +268,7 @@
       "One typeface for everything written: Archivo, 400 for text, 500 to 600 for controls, 700 for names and headings. Nothing set in it is taller than two cells.",
       "Three colours: paper, ink, and the logo's azure. Azure is two planes and one triangle; it is never a text colour, a border or a button. Ink is everything written and ruled, one plane, and the foot.",
       "Square corners, 1px ink rules on grid lines, no shadows, no gradients, no cards.",
-      "Movement of two kinds: a drawn number builds itself along its own stroke in unit-sized steps (what the first car costs as the page opens, the phone number as it comes into view), and the cars change places when the list is sorted or filtered (the one that takes the first place rises into it with its plane, the others slide to their new cells). Nothing fades in; photographs do not move."
+      "Movement of one kind: the cars change places when the list is sorted or filtered (the one that takes the first place rises into it with its plane, the others slide to their new cells). The drawn numbers stand whole from the first frame (the owner, 2026-11-27: \"remove all the text animation effects\"). Nothing fades in; photographs do not move."
     ],
     "rules": [
       {
@@ -332,8 +322,8 @@
         "section": "elevation"
       },
       {
-        "name": "The Built Not Faded Rule",
-        "body": "Motion is a number being built or an entry travelling to new cells. Nothing fades in, floats, scales or follows the scroll, and photographs stand still.",
+        "name": "The Still Type Rule",
+        "body": "The only motion is an entry travelling to new cells. Nothing written or drawn animates: no number builds, no text fades or slides in; nothing floats, scales or follows the scroll, and photographs stand still.",
         "section": "elevation"
       },
       {
@@ -357,7 +347,7 @@
       "**Do** show photographs unframed in rectangles of whole cells, with nothing on them.",
       "**Do** rule lists and tables with 1px ink lines on grid lines; let controls share their rules, and make a control as many cells wide as its longest label needs.",
       "**Do** state year, km, fuel and gearbox for every car, in that order, and count the cars as \"in vendita\" beside the time of the last check, never as \"oggi\".",
-      "**Do** keep movement to its two kinds, with the finished state as the default, and respect reduced motion.",
+      "**Do** keep movement to the cars changing places, and respect reduced motion.",
       "**Do** keep the first car straight under the opening lines on a phone, its price whole on the first screen: what goes with the head of the list stands under that car there.",
       "**Do** bridge whatever stands between the controls and the cars they govern: a link from the first car to the others, and at the others the order and the class in force with the way back.",
       "**Do** self-host every font and asset; the only third-party request is a car photo."
@@ -370,7 +360,7 @@
       "**Don't** introduce a second typeface, an italic, a monospace or tracked capitals.",
       "**Don't** place anything off the grid: no loose pixel margins between blocks, no control that is not a whole number of cells tall.",
       "**Don't** put a number, a price, a label or a logo on a photograph, or frame, tint or move a photograph.",
-      "**Don't** fade things in, tie movement to the scroll, leave the list blank while the cars change places, or leave a drawn number undrawn where a script, a printer or a tall screen might never finish it.",
+      "**Don't** fade things in, tie movement to the scroll, leave the list blank while the cars change places, or animate a drawn number or any text.",
       "**Don't** send a car across the posts when the list changes: the first place is a window, and the car that takes it rises from its foot.",
       "**Don't** put anything between the top and the opening lines of the car list (the two lines under the name are all that stands there), nor, on a phone, between the opening lines and the first car.",
       "**Don't** show state as a badge or a pill; print it as a sentence, with the triangle when it is live.",

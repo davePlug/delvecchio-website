@@ -87,12 +87,12 @@ test('the car list is in the HTML, each car with its number, link and WhatsApp m
 
 test('what a car costs is drawn in the house numerals, and written out beside the drawing', () => {
   const markup = renderHome({ site: sentinelSite(), listings, checkedAt: '2026-11-22T19:33:00.000Z' });
-  // The dearer of two cars of the same age stands first: its price is the one built as the page opens.
-  assert.match(markup, /data-order="0"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 11\.900<\/span><svg class="num num--price num--lead" viewBox="0 0 [\d.]+ 7" [^>]*data-digits="5" aria-hidden="true" focusable="false">[\s\S]*?<\/svg><span class="car__euro" aria-hidden="true">€<\/span><\/p>/);
-  assert.match(markup, /data-order="1"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 8\.900<\/span><svg class="num num--price num--arrive" viewBox="0 0 [\d.]+ 7" [^>]*data-digits="4" aria-hidden="true" focusable="false">/);
-  assert.equal(count(markup, /num--lead/g), 1, 'one price is built on arrival: the first car\'s');
+  // The dearer of two cars of the same age stands first.
+  assert.match(markup, /data-order="0"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 11\.900<\/span><svg class="num num--price" viewBox="0 0 [\d.]+ 7" [^>]*data-digits="5" aria-hidden="true" focusable="false">[\s\S]*?<\/svg><span class="car__euro" aria-hidden="true">€<\/span><\/p>/);
+  assert.match(markup, /data-order="1"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 8\.900<\/span><svg class="num num--price" viewBox="0 0 [\d.]+ 7" [^>]*data-digits="4" aria-hidden="true" focusable="false">/);
+  assert.ok(!/num--(lead|arrive)|--len:|data-build/.test(markup), 'no price is built: every number is drawn whole');
   // The digits stand in groups of three, as the price is read: 11 900 is two digits, a wider gap, three digits.
-  const drawing = /<svg class="num num--price num--lead"[^>]*>([\s\S]*?)<\/svg>/.exec(markup)[1];
+  const drawing = /data-order="0"[\s\S]*?<svg class="num num--price"[^>]*>([\s\S]*?)<\/svg>/.exec(markup)[1];
   const starts = [...drawing.matchAll(/<g transform="translate\(([\d.]+) 0\)"/g)].map((match) => Number(match[1]));
   assert.equal(starts.length, 5);
   assert.ok(starts[2] - starts[1] > starts[1] - starts[0], 'the gap after the thousands is the wide one');

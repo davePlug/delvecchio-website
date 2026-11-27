@@ -12,7 +12,7 @@ test('a number is drawn digit by digit, in boxes 5 wide and 7 tall with 1 betwee
   const two = numerals('20').toString();
   assert.ok(two.includes('viewBox="0 0 11 7"') && two.includes('data-digits="2"'));
   assert.deepEqual([...two.matchAll(/<g transform="translate\((\d+) 0\)"/g)].map((match) => Number(match[1])), [0, 6]);
-  assert.deepEqual([...two.matchAll(/--i: (\d+)/g)].map((match) => Number(match[1])), [0, 1], 'digits are numbered, so they can be drawn one after the other');
+  assert.ok(!two.includes('style='), 'a digit carries no clock: the numbers are drawn whole, never built');
 
   assert.ok(numerals('404').toString().includes('viewBox="0 0 17 7"'));
 });
@@ -40,17 +40,12 @@ test('a space is a wider gap between groups, not a digit', () => {
   assert.deepEqual([...phone.matchAll(/<g transform="translate\((\d+) 0\)"/g)].map((match) => Number(match[1])), [0, 6, 12, 20, 26, 32, 40, 46, 52, 58]);
 });
 
-test('every digit has its stroke and the length it is drawn over; the drawing holds no text', () => {
+test('every digit has its stroke; the drawing holds no text', () => {
   const all = numerals('0123456789').toString();
   assert.equal(count(all, /<g transform=/g), 10);
   assert.equal(count(all, /<path d="M[^"]+"\/>/g), 10, 'one stroked path per digit');
   assert.equal(count(all, /<path class="num__solid" d="M[^"]+"\/>/g), 1, 'and the flag of the 1, which is solid');
-  for (const match of all.matchAll(/--len: ([\d.]+); --steps: (\d+)/g)) {
-    assert.ok(Number(match[1]) >= 7 && Number(match[1]) < 20, 'a stroke runs between 7 and 20 units');
-    assert.equal(Number(match[2]), Math.round(Number(match[1])));
-  }
   assert.equal(all.replace(/<[^>]+>/g, ''), '', 'screen readers get the number from the text beside it, not from here');
-  assert.ok(!all.includes('pathLength'), 'lengths are measured, not normalised');
 });
 
 test('it is not a typeface: anything but digits and spaces is refused', () => {

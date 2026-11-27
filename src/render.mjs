@@ -206,11 +206,10 @@ function car(site, listing, order) {
         loading="${order < 2 ? 'eager' : 'lazy'}" data-fallback="assets/foto-in-arrivo.svg">`
     : html`<img src="assets/foto-in-arrivo.svg" width="480" height="360" alt="">`;
   // What a car costs is the number drawn on it, the euro sign set after it;
-  // the same price stands beside the drawing as text. The price of the car
-  // that opens the list is built as the page opens (`num--lead`). A car with
-  // no price says so in words.
+  // the same price stands beside the drawing as text. A car with no price
+  // says so in words.
   const cost = hasPrice(listing)
-    ? html`<p class="car__price" data-snap><span class="sr">Prezzo ${price}</span>${numerals(priceDigits(listing.price), { className: first ? 'num num--price num--lead' : 'num num--price num--arrive' })}<span class="car__euro" aria-hidden="true">€</span></p>`
+    ? html`<p class="car__price" data-snap><span class="sr">Prezzo ${price}</span>${numerals(priceDigits(listing.price), { className: 'num num--price' })}<span class="car__euro" aria-hidden="true">€</span></p>`
     : html`<p class="car__price car__price--words" data-snap>${listing.priceText ? html`<span class="sr">Prezzo </span>` : ''}${price}</p>`;
   return html`<li class="car" id="auto-${listing.number}" data-number="${listing.number}" data-order="${order}"
       data-price="${listing.price ?? ''}" data-km="${listing.km ?? ''}" data-class="${slug(bodyLabel(listing.body))}">

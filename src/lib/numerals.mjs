@@ -40,14 +40,6 @@ const FILLS = Object.freeze({
 });
 
 /**
- * How far the longest stroke of each digit runs, in units, rounded up a little.
- * The page uses it to draw a digit along its own stroke, a unit at a time.
- * (Measured, not left to the browser's `pathLength`: Chromium leaves the last
- * stretch of a closed stroke undrawn when the length is normalised.)
- */
-const LENGTHS = Object.freeze({ 0: 16.6, 1: 7, 2: 17.75, 3: 9.25, 4: 7, 5: 17.75, 6: 19.8, 7: 8.95, 8: 11.45, 9: 19.8 });
-
-/**
  * A number drawn in the house numerals, as one inline SVG.
  *
  * `text` may hold digits and spaces; a space is a wider gap between groups
@@ -63,7 +55,7 @@ export function numerals(text, { className = 'num' } = {}) {
   for (const char of value) {
     if (char === ' ') { x += BOX.gap * 2; continue; }
     const fill = FILLS[char] ? `<path class="num__solid" d="${FILLS[char]}"/>` : '';
-    glyphs.push(`<g transform="translate(${x} 0)" style="--i: ${index}; --len: ${LENGTHS[char]}; --steps: ${Math.round(LENGTHS[char])}">${fill}<path d="${STROKES[char]}"/></g>`);
+    glyphs.push(`<g transform="translate(${x} 0)">${fill}<path d="${STROKES[char]}"/></g>`);
     x += (WIDTHS[char] ?? BOX.width) + BOX.gap;
     index += 1;
   }

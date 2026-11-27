@@ -139,3 +139,7 @@ Independent pass after the boxed cars and the posts on ink. Measured in Chrome a
 - "Seguici su Instagram" took two lines on a phone in a cell 65px tall: it is four cells there (60px), three from 640px.
 - The small print under the list was of free height, so the button under it missed the line on a phone: it now snaps, and the rule above it takes its pixel from the padding.
 `npm run verify` passed (68 tests). Not checked: Firefox, WebKit, an iPhone.
+
+## The owner's word of 2026-11-27: no text animation
+
+"remove all the text animation effects. Cleanup the code". Done: the drawn numbers (the first car's price on load, each other price as its box arrives, the phone number as its plane arrives, the 404) no longer build themselves; they stand whole from the first frame. Removed with them: the `build` and `place` keyframes and their rules, the `num--lead` and `num--arrive` classes, the script that set `data-build` / `data-built` and its two IntersectionObservers, and the stroke lengths (`--i`, `--len`, `--steps`) written on every digit. The SIGNATURE's stepped construction is gone; the cars changing places is the one movement left. DESIGN.md, AGENTS.md and the sidecar say so.

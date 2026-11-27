@@ -2,11 +2,8 @@
 //  1. A local placeholder when a car photo fails to load.
 //  2. The grid: blocks of free height are rounded up to whole cells (where
 //     the browser cannot do it in CSS), and the switch that puts the grid away.
-//  3. The number to call is built when it comes into view; a number that
-//     has finished building (that one, or the first car's price, which the
-//     stylesheet builds as the page opens) is left as plain strokes.
-//  4. "Open now" line and today's row in the hours table.
-//  5. Sorting and filtering the car list. The cars already exist in the page:
+//  3. "Open now" line and today's row in the hours table.
+//  4. Sorting and filtering the car list. The cars already exist in the page:
 //     this script only reorders and hides them, and puts the first of them
 //     in the first place, on its plane (it never builds them).
 // No dependencies, no network requests, no cookies, no storage.
@@ -99,61 +96,6 @@
       else document.documentElement.dataset.grid = 'off';
     });
     gridSwitch.hidden = false;
-  }
-
-  /* ------------------------------------------------------ drawn numbers */
-
-  // A number that has finished building goes back to being plain strokes:
-  // once its last digit is done, nothing of the build is left on it.
-  for (const drawing of document.querySelectorAll('.num--lead, .num--lost, .num--call, .num--arrive')) {
-    drawing.addEventListener('animationend', (event) => {
-      const last = drawing.lastElementChild;
-      if (!last || !last.contains(event.target)) return;
-      drawing.removeAttribute('data-build');
-      drawing.setAttribute('data-built', '');
-    });
-  }
-
-  /* ------------------------------------------------- the number to call */
-
-  // The number at the foot of the page is built, digit by digit, when its
-  // plane comes into view: marked a little before it shows (so it is never
-  // seen drawn and then undrawn), and set going as it enters. One group of
-  // digits starts where the one before it ends.
-  const callNumbers = Array.from(document.querySelectorAll('.num--call'));
-  // What each car of the list costs is built the same way, as its box comes up the screen.
-  const arriving = callNumbers.concat(Array.from(document.querySelectorAll('.num--arrive')));
-  if (arriving.length > 0 && 'IntersectionObserver' in window && !reduceMotion.matches) {
-    let start = 0;
-    for (const drawing of callNumbers) {
-      drawing.style.setProperty('--start', `${start}ms`);
-      start += Number(drawing.dataset.digits || 0) * 80;
-    }
-    // "On screen" is measured in pixels from the foot of the screen, never as a
-    // share of it: on a very tall screen (or a full-page capture) a share would
-    // leave the number waiting below a line it can never cross.
-    const onScreen = (drawing) => {
-      const box = drawing.getBoundingClientRect();
-      return box.top < window.innerHeight - 40 && box.bottom > 0;
-    };
-    const near = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        near.unobserve(entry.target);
-        if (!entry.target.hasAttribute('data-build')) entry.target.setAttribute('data-build', onScreen(entry.target) ? 'run' : '');
-      }
-    }, { rootMargin: '0px 0px 60% 0px' });
-    const arrived = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        arrived.unobserve(entry.target);
-        entry.target.setAttribute('data-build', 'run');
-      }
-    }, { rootMargin: '0px 0px -40px 0px' });
-    for (const drawing of arriving) {
-      near.observe(drawing);
-      arrived.observe(drawing);
-    }
   }
 
   /* ---------------------------------------------------------- open now */

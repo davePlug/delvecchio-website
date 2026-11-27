@@ -1480,85 +1480,12 @@ body > .page { min-height: calc(100vh - var(--bar-h)); min-height: calc(100dvh -
   .btn, .chip, .reach a, .sort select, .car__actions a, .foot__grid button {
     transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
   }
-
-  /* Numbers are built, not set. As the page opens, what the first car costs
-     draws itself along its own stroke, a unit at a time, one digit after the
-     other; so does the number of a page that is not found. The digits are
-     whole by default: this only runs where motion is welcome. */
-  .num--lead path:not(.num__solid) {
-    stroke-dasharray: calc(var(--len) * 1px);
-    animation: build 480ms steps(var(--steps), end) both;
-    animation-delay: calc(80ms + var(--i) * 80ms);
-  }
-  .num--lead .num__solid {
-    animation: place 480ms steps(1, end) both;
-    animation-delay: calc(80ms + var(--i) * 80ms);
-  }
-  .num--lost path:not(.num__solid) {
-    stroke-dasharray: calc(var(--len) * 1px);
-    animation: build 560ms steps(var(--steps), end) both;
-    animation-delay: calc(80ms + var(--i) * 200ms);
-  }
-  .num--lost .num__solid {
-    animation: place 560ms steps(1, end) both;
-    animation-delay: calc(80ms + var(--i) * 200ms);
-  }
-
-  /* The number to call is built the same way when its plane comes into
-     view. The small script says when: it marks the number as it nears the
-     screen (data-build, not yet drawn) and again as it enters ("run").
-     Without the script, or with a printer, the number is simply there. */
-  :is(.num--call, .num--arrive)[data-build] path:not(.num__solid) {
-    stroke-dasharray: calc(var(--len) * 1px);
-    stroke-dashoffset: calc(var(--len) * 1px);
-  }
-  :is(.num--call, .num--arrive)[data-build] .num__solid { visibility: hidden; }
-  /* What a car in the list costs closes its box, and is built the same way as
-     the box comes up the screen: quicker than the large numbers, once, and
-     never again for that car. */
-  .num--arrive[data-build="run"] path:not(.num__solid) {
-    animation: build 320ms steps(var(--steps), end) both;
-    animation-delay: calc(var(--i) * 50ms);
-  }
-  .num--arrive[data-build="run"] .num__solid {
-    animation: place 320ms steps(1, end) both;
-    animation-delay: calc(var(--i) * 50ms);
-  }
-  .num--call[data-build="run"] path:not(.num__solid) {
-    animation: build 480ms steps(var(--steps), end) both;
-    animation-delay: calc(var(--start, 0ms) + var(--i) * 80ms);
-  }
-  .num--call[data-build="run"] .num__solid {
-    animation: place 480ms steps(1, end) both;
-    animation-delay: calc(var(--start, 0ms) + var(--i) * 80ms);
-  }
-
-  /* Built, a number is plain strokes again: nothing of the build (its dashes,
-     its clock) stays on it. The small script says when the last digit is done. */
-  .num--lead[data-built] path, .num--lost[data-built] path, .num--call[data-built] path, .num--arrive[data-built] path {
-    animation: none;
-    stroke-dasharray: none;
-    stroke-dashoffset: 0;
-    visibility: visible;
-  }
-}
-
-/* --len is the length of the digit's own stroke, set on it by the page. */
-@keyframes build {
-  from { stroke-dashoffset: calc(var(--len) * 1px); }
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes place {
-  from { visibility: hidden; }
-  to { visibility: visible; }
 }
 
 /* ---------------------------------------------------------------- print */
 
 @media print {
   body { padding-bottom: 0; }
-  .num path { animation: none !important; stroke-dasharray: none !important; visibility: visible !important; }
   .sheet, .top { background-image: none; }
   .menu, .reach, .chips, .sort, .car__actions, .skip, .feed__foot, .foot__grid, .lot__more, .rest__state { display: none; }
   .top { position: static; border: 0; }

@@ -181,7 +181,7 @@ The palette is the logo's: near-black ink, white paper, and its blue. The blue i
 - One typeface for everything written: Archivo, 400 for text, 500 to 600 for controls, 700 for names and headings. Nothing set in it is taller than two cells.
 - Three colours: paper, ink, and the logo's azure. Azure is two planes and one triangle; it is never a text colour, a border or a button. Ink is everything written and ruled, one plane, and the foot.
 - Square corners, 1px ink rules on grid lines, no shadows, no gradients, no cards.
-- Movement of two kinds: a drawn number builds itself along its own stroke in unit-sized steps (what the first car costs as the page opens, the phone number as it comes into view), and the cars change places when the list is sorted or filtered (the one that takes the first place rises into it with its plane, the others slide to their new cells). Nothing fades in; photographs do not move.
+- Movement of one kind: the cars change places when the list is sorted or filtered (the one that takes the first place rises into it with its plane, the others slide to their new cells). The drawn numbers stand whole from the first frame (the owner, 2026-11-27: "remove all the text animation effects"). Nothing fades in; photographs do not move.
 
 ## Colors
 
@@ -263,14 +263,14 @@ The page is a sheet of squared paper, and the cell is its only unit.
 The sheet is flat. There is no shadow, blur, gradient or texture anywhere; the only layers are paper, what is printed on it, and the planes and the foot laid over it edge to edge. Separation comes from cells of empty paper, a 1px ink rule on a grid line, or a change of ground.
 
 ### Movement
-- **Built numbers.** What the first car costs draws itself along its own stroke when the page opens: each digit in 480ms, in as many steps as its stroke is units long, each digit 80ms after the one before, so a price of five figures is whole in under a second. It is the price of the car the page itself puts first; a car that takes the first place later shows its price whole, at the larger size, from the first frame. The phone number is built the same way when its plane comes into view (480ms a digit, 80ms apart, one group after the other), marked a little before it shows so it is never seen drawn and then undrawn. The 404 builds digit by digit too (560ms each, 200ms apart). Once its last digit is done, a number is left as plain strokes: nothing of the build (its dashes, its clock) stays on it. The default state is the finished number: with no script, in print, or for anyone who asks for reduced motion, the numbers are simply there. What a car in the list costs is built the same way as its box comes up the screen, quicker (320ms a digit, 50ms apart), once for each car: the price closes the box, and it arrives as the visitor reaches it.
+- **Numbers stand whole.** What a car costs, the phone number and the 404 are drawn complete from the first frame, with or without the script, in print and on screen. Until 2026-11-27 they built themselves along their own stroke; the owner asked that day to "remove all the text animation effects".
 - **Cars changing places.** Choosing a class or an order moves the cars in 460ms plus up to 260ms by distance, with `cubic-bezier(0.16, 1, 0.3, 1)`. The first place is a window, cut at its foot: the car that takes it rises into it from that foot, its plane with it, and the car that gives it up is gone from it at once. No car travels across what stands between the two lists. Among the others each entry slides from its old cells to its new ones; only the stretch that crosses the screen is travelled (an entry that leaves goes as far as the edge of the screen, one that arrives comes in from that edge, one that is off the screen at both ends stays put), an entry on its way out passes under the ones arriving, and one that was hidden, or has just given up the first place, rises 30px. With the posts between the two lists the others are seldom on screen together with the controls: what a visitor sees is the first place changing.
 - **Controls.** Fill and colour change in 140ms. Nothing else moves.
 
 ### Named Rules
 **The Flat Sheet Rule.** If an element seems to need a shadow or a tint to stand apart, give it a rule on a grid line or another cell of paper.
 
-**The Built Not Faded Rule.** Motion is a number being built or an entry travelling to new cells. Nothing fades in, floats, scales or follows the scroll, and photographs stand still.
+**The Still Type Rule.** The only motion is an entry travelling to new cells. Nothing written or drawn animates: no number builds, no text fades or slides in; nothing floats, scales or follows the scroll, and photographs stand still.
 
 ## Shapes
 
@@ -370,7 +370,7 @@ Selected text is paper on azure; on a plane, paper on ink. The caret is azure.
 - **Do** show photographs unframed in rectangles of whole cells, with nothing on them.
 - **Do** rule lists and tables with 1px ink lines on grid lines; let controls share their rules, and make a control as many cells wide as its longest label needs.
 - **Do** state year, km, fuel and gearbox for every car, in that order, and count the cars as "in vendita" beside the time of the last check, never as "oggi".
-- **Do** keep movement to its two kinds, with the finished state as the default, and respect reduced motion.
+- **Do** keep movement to the cars changing places, and respect reduced motion.
 - **Do** keep the first car straight under the opening lines on a phone, its price whole on the first screen: what goes with the head of the list stands under that car there.
 - **Do** bridge whatever stands between the controls and the cars they govern: a link from the first car to the others, and at the others the order and the class in force with the way back.
 - **Do** self-host every font and asset; the only third-party request is a car photo.
@@ -383,7 +383,7 @@ Selected text is paper on azure; on a plane, paper on ink. The caret is azure.
 - **Don't** introduce a second typeface, an italic, a monospace or tracked capitals.
 - **Don't** place anything off the grid: no loose pixel margins between blocks, no control that is not a whole number of cells tall.
 - **Don't** put a number, a price, a label or a logo on a photograph, or frame, tint or move a photograph.
-- **Don't** fade things in, tie movement to the scroll, leave the list blank while the cars change places, or leave a drawn number undrawn where a script, a printer or a tall screen might never finish it.
+- **Don't** fade things in, tie movement to the scroll, leave the list blank while the cars change places, or animate a drawn number or any text.
 - **Don't** send a car across the posts when the list changes: the first place is a window, and the car that takes it rises from its foot.
 - **Don't** put anything between the top and the opening lines of the car list (the two lines under the name are all that stands there), nor, on a phone, between the opening lines and the first car.
 - **Don't** show state as a badge or a pill; print it as a sentence, with the triangle when it is live.
