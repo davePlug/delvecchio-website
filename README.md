@@ -62,6 +62,7 @@ Il comando di controllo le elenca ogni volta come "attenzione". Oggi sono:
 - Consenso a mostrare sul sito i post di Instagram, anche quelli in cui compaiono clienti; titolo e frase di quella sezione.
 - Consenso a mostrare i nomi delle persone e a ripubblicare dati e foto delle auto.
 - Il logo è stato ridisegnato dall'immagine ricevuta: va confermato, oppure sostituito con il file originale del grafico.
+- La frase che apre l'elenco delle auto ("Prima il prezzo. Poi falla vedere al tuo meccanico.") l'abbiamo scritta noi, a partire dalla vostra promessa del controllo dal meccanico: va confermata, cambiata o tolta.
 - Foto vere della sede e delle persone, qualche riga sulla vostra storia.
 - Il testo della pagina Privacy va fatto verificare.
 

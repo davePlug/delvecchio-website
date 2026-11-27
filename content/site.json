@@ -14,7 +14,9 @@
     "Indirizzo esatto del profilo Instagram e della pagina Facebook.",
     "Consenso a mostrare sul sito i post di Instagram, anche quelli in cui compaiono clienti.",
     "Titolo e frase della sezione Instagram nella home page (\"texts.instagramTitle\" e \"texts.instagramIntro\").",
+    "Frase che apre l'elenco delle auto nella home page (\"texts.lotTitle\"): riprende la promessa del controllo dal proprio meccanico. Confermarla, cambiarla, oppure lasciarla vuota.",
     "Consenso a mostrare i nomi di Luigi e Biagio Del Vecchio.",
+    "\"Attività di famiglia\" (nella frase che apre l'elenco e in Chi siamo): confermare la dicitura e, se volete, il legame tra Luigi e Biagio.",
     "Consenso a ripubblicare sul sito dati e foto delle auto.",
     "Servizi di officina, carrozzeria e gommista: confermare l'elenco e se sono nella stessa sede.",
     "Logo: il file content/images/logo.svg è stato ridisegnato dall'immagine ricevuta il 27/11/2026. Confermare che è fedele, oppure sostituirlo con il file originale del grafico.",
@@ -29,6 +31,7 @@
     "tagline": "Auto usate a Catanzaro, in Viale De Filippis."
   },
   "texts": {
+    "lotTitle": "Le auto della famiglia Del Vecchio: falle vedere al tuo meccanico.",
     "lotIntro": "Ogni auto ha il suo numero: per informazioni basta dircelo.",
     "promisesIntro": "Prima di decidere puoi controllare tutto, con chi vuoi tu.",
     "contactIntro": "Le auto si vedono meglio dal vivo: passa a trovarci in Viale De Filippis.",
@@ -137,7 +140,7 @@
   "about": {
     "title": "Chi siamo",
     "paragraphs": [
-      "Scuderia Del Vecchio vende auto usate a Catanzaro, in Viale De Filippis. Alla vendita trovi Luigi e Biagio Del Vecchio.",
+      "Scuderia Del Vecchio è un'attività di famiglia: vende auto usate a Catanzaro, in Viale De Filippis. Alla vendita trovi Luigi e Biagio Del Vecchio.",
       "Oltre alla vendita ci occupiamo dell'auto anche dopo: officina, carrozzeria, gommista e gli altri servizi che vedi in questa pagina."
     ]
   },

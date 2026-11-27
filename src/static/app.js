@@ -3,7 +3,8 @@
 //  2. The grid: blocks of free height are rounded up to whole cells (where
 //     the browser cannot do it in CSS), and the switch that puts the grid away.
 //  3. The number to call is built when it comes into view; a number that
-//     has finished building is left as plain strokes.
+//     has finished building (that one, or the first car's price, which the
+//     stylesheet builds as the page opens) is left as plain strokes.
 //  4. "Open now" line and today's row in the hours table.
 //  5. Sorting and filtering the car list. The cars already exist in the page:
 //     this script only reorders and hides them, and puts the first of them
@@ -51,9 +52,6 @@
     for (const block of all) block.style.minHeight = '';
     const levels = new Map();
     for (const block of all) {
-      // A car's name and price count one by one only where they stand apart from each other
-      // (the first car on a phone, where the block that holds them is dissolved).
-      if (block.dataset.snap === 'lead' && getComputedStyle(block.parentElement).display !== 'contents') continue;
       let depth = 0;
       for (let parent = block.parentElement; parent; parent = parent.parentElement) {
         if (parent.hasAttribute('data-snap')) depth += 1;
@@ -63,8 +61,16 @@
     }
     for (const depth of Array.from(levels.keys()).sort((a, b) => b - a)) {
       const blocks = levels.get(depth);
+      // A block is measured at its own height, not at the height a row
+      // stretches it to: stretched, it would be rounded up from the room its
+      // neighbours leave before they are rounded themselves (the version of
+      // the first car, in the row that takes what is left beside the photo),
+      // and the whole would end a cell taller than in a browser that does
+      // the sum in CSS.
+      for (const block of blocks) block.style.alignSelf = 'start';
       const heights = blocks.map((block) => block.getBoundingClientRect().height);
       blocks.forEach((block, index) => {
+        block.style.alignSelf = '';
         if (heights[index] > 0) block.style.minHeight = `${Math.ceil((heights[index] - 0.25) / cell) * cell}px`;
       });
     }
@@ -99,7 +105,7 @@
 
   // A number that has finished building goes back to being plain strokes:
   // once its last digit is done, nothing of the build is left on it.
-  for (const drawing of document.querySelectorAll('.num--count, .num--lost, .num--call')) {
+  for (const drawing of document.querySelectorAll('.num--lead, .num--lost, .num--call, .num--arrive')) {
     drawing.addEventListener('animationend', (event) => {
       const last = drawing.lastElementChild;
       if (!last || !last.contains(event.target)) return;
@@ -115,7 +121,9 @@
   // seen drawn and then undrawn), and set going as it enters. One group of
   // digits starts where the one before it ends.
   const callNumbers = Array.from(document.querySelectorAll('.num--call'));
-  if (callNumbers.length > 0 && 'IntersectionObserver' in window && !reduceMotion.matches) {
+  // What each car of the list costs is built the same way, as its box comes up the screen.
+  const arriving = callNumbers.concat(Array.from(document.querySelectorAll('.num--arrive')));
+  if (arriving.length > 0 && 'IntersectionObserver' in window && !reduceMotion.matches) {
     let start = 0;
     for (const drawing of callNumbers) {
       drawing.style.setProperty('--start', `${start}ms`);
@@ -142,7 +150,7 @@
         entry.target.setAttribute('data-build', 'run');
       }
     }, { rootMargin: '0px 0px -40px 0px' });
-    for (const drawing of callNumbers) {
+    for (const drawing of arriving) {
       near.observe(drawing);
       arrived.observe(drawing);
     }
@@ -263,8 +271,8 @@
 
   // The cars stand in two lists: the first one alone, on its plane, and the
   // others further down the page. The order and the classes stand twice in
-  // the page and show once (beside the count, or under the first car on a
-  // phone): whichever is used, the other is kept the same.
+  // the page and show once (beside the opening lines, or under the first car
+  // on a phone): whichever is used, the other is kept the same.
   const firstPlace = document.querySelector('[data-first]');
   const list = document.querySelector('[data-cars]');
   const controls = Array.from(document.querySelectorAll('[data-controls]'));
@@ -282,7 +290,6 @@
   const restTitle = document.querySelector('[data-rest-title]');
   const restState = document.querySelector('[data-rest-state]');
   const restWords = document.querySelector('[data-rest-words]');
-  const changeLink = document.querySelector('[data-change]');
   const state = { sort: 'recenti', cls: '', label: '' };
   // The first car of the list stands large on a desk: it is offered a larger photo.
   const FIRST_SIZES = '(min-width: 1024px) 54vw, (min-width: 640px) 88vw, 85vw';
@@ -404,10 +411,9 @@
       restTitle.textContent = others === 1 ? "L'altra auto" : `Le altre ${others} auto`;
     }
     if (restWords) {
-      const chosen = sortSelects[0].selectedOptions[0];
-      restWords.textContent = others === 0
-        ? `Nessun'altra auto nella classe ${state.label}.`
-        : `Ordine: ${chosen ? chosen.textContent : ''}. Classe: ${state.cls === '' ? 'tutte' : state.label}.`;
+      // The order and the classes stand right there: the line speaks only when a class leaves no other car to show.
+      restWords.textContent = others === 0 ? `Nessun'altra auto nella classe ${state.label}.` : '';
+      if (restState) restState.hidden = others !== 0;
     }
   }
 
@@ -430,21 +436,19 @@
     });
   }
 
-  // The way back from the other cars leads to the order and the classes that
-  // show (beside the count, or under the first car), and puts the keyboard there.
-  if (changeLink) {
-    changeLink.addEventListener('click', (event) => {
-      const select = sortSelects.find((candidate) => candidate.offsetParent !== null);
-      const group = select ? select.closest('.controls') : null;
-      if (!group) return; // the plain link still leads to the head of the list
+
+  // The lowest price in the line that counts the cars: instead of jumping to
+  // one car, it puts the cheapest first and shows the first place.
+  const cheapest = document.querySelector('[data-cheapest]');
+  if (cheapest) {
+    cheapest.addEventListener('click', (event) => {
       event.preventDefault();
-      group.scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-      select.focus({ preventScroll: true });
+      order('prezzo-su', { animate: true });
+      firstPlace.scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     });
   }
 
   for (const control of controls) control.hidden = false;
-  if (restState) restState.hidden = false;
   describe(rows.length);
   snapToCells();
   // A browser may restore a select after a reload: honour what it shows.

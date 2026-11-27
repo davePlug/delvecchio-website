@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-27T08:47:52.697Z",
+  "generatedAt": "2026-11-27T16:13:39.833Z",
   "title": "Design System: Scuderia Del Vecchio",
   "extensions": {
     "colorMeta": {
@@ -52,16 +52,16 @@
       "grid-line": {
         "role": "neutral",
         "displayName": "Grid Line",
-        "canonical": "oklch(89.4% 0.036 245.6)",
+        "canonical": "oklch(94.1% 0.019 248.0)",
         "tonalRamp": [
-          "#020c17",
-          "#172837",
-          "#354757",
-          "#55697a",
-          "#788c9e",
-          "#9cb1c4",
-          "#c6d7e5",
-          "#e6f0f9"
+          "#060c11",
+          "#1f272f",
+          "#3d464f",
+          "#5e6771",
+          "#808a94",
+          "#a5afba",
+          "#cdd5dd",
+          "#eaeff4"
         ]
       },
       "cell-tint": {
@@ -113,7 +113,7 @@
     "typographyMeta": {
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section headings, the words under the count, the street name; 2.125rem from 640px and 2.25rem from 1024px. The largest type on the sheet: two cells."
+        "purpose": "Section headings, the sentence that opens the car list, the street name, the euro sign after the first car's price; 2.125rem from 640px and 2.25rem from 1024px. The largest type on the sheet: two cells."
       },
       "subhead": {
         "displayName": "Subhead",
@@ -125,7 +125,7 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "A car's name and its price, the people's names, the headings inside the privacy page."
+        "purpose": "A car's name, the euro sign after an entry's price, the people's names, the headings inside the privacy page."
       },
       "lead": {
         "displayName": "Lead",
@@ -137,19 +137,19 @@
       },
       "small": {
         "displayName": "Small",
-        "purpose": "A car's facts and version, class filters, buttons, the bar, services, the foot."
+        "purpose": "A car's facts and version, a car's own number (\"N. 7\"), class filters, buttons, the bar, services, the foot."
       },
       "micro": {
         "displayName": "Micro",
-        "purpose": "The menu on a phone, the status line, the two lines under the logo, the line about the numbers on a phone, the \"N.\" before a car's number, the two cells under a car on a phone."
+        "purpose": "The menu on a phone, the line that counts the cars on a phone, the status line, the two lines under the logo, the line about the cars' numbers on a phone, the two cells under a car on a phone."
       }
     },
     "shadows": [],
     "motion": [
       {
-        "name": "build-count",
-        "value": "560ms steps(n, end), 200ms between digits, 80ms after load",
-        "purpose": "The count of cars (and the 404) draws itself along its own stroke, one unit to a step; n is the length of the digit's stroke. Once the last digit is done the number is left as plain strokes."
+        "name": "build-price",
+        "value": "480ms steps(n, end), 80ms between digits, 80ms after load",
+        "purpose": "What the first car costs draws itself along its own stroke as the page opens, one unit to a step; n is the length of the digit's stroke. The 404 builds the same way, 560ms a digit and 200ms apart. Once the last digit is done the number is left as plain strokes."
       },
       {
         "name": "build-call",
@@ -191,9 +191,9 @@
       "name": "House numerals",
       "kind": "custom",
       "refersTo": null,
-      "description": "A number drawn in the stroke of the logo: pills and one diagonal, in the colour of the text around it. For the count of cars, a car's number (with a small \"N.\" before it), the phone number. The 1 is half as wide as the other digits.",
-      "html": "<p class=\"ds-count\"><svg class=\"ds-num\" viewBox=\"0 0 11 7\" aria-hidden=\"true\"><g><path d=\"M0 .5h3a1.5 1.5 0 0 1 0 3H.5v3H5\"/></g><g transform=\"translate(6 0)\"><path d=\"M.5 2.5a2 2 0 0 1 4 0v2a2 2 0 0 1-4 0v-2z\"/></g></svg><span class=\"ds-count-words\">auto in vendita</span></p>",
-      "css": ".ds-count { margin: 0; color: var(--ink, #0e0e10); font-family: var(--font, \"Archivo\", \"Helvetica Neue\", Helvetica, Arial, sans-serif); } .ds-num { display: block; height: 105px; width: auto; overflow: hidden; } .ds-num path { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: miter; stroke-linecap: butt; } .ds-count-words { display: block; margin-top: 7.5px; font-size: 1.875rem; font-weight: 700; letter-spacing: -0.022em; line-height: 1.12; }"
+      "description": "A number drawn in the stroke of the logo: pills and one diagonal, in the colour of the text around it. For what a car costs (its digits in groups of three, the euro sign set in Archivo after the figure, on the line the figure stands on) and for the phone number. The 1 is half as wide as the other digits. How many cars there are is never drawn.",
+      "html": "<p class=\"ds-price\"><svg class=\"ds-num\" viewBox=\"0 0 25 7\" aria-hidden=\"true\"><g><path d=\"M0 .5h4.5M4.69-.5l-4 8\"/></g><g transform=\"translate(8 0)\"><path d=\"M0 .5h3a1.5 1.5 0 0 1 0 3H.5v3H5\"/></g><g transform=\"translate(14 0)\"><path d=\"M.5 2.5a2 2 0 0 1 4 0v2a2 2 0 0 1-4 0v-2z\"/></g><g transform=\"translate(20 0)\"><path d=\"M.5 2.5a2 2 0 0 1 4 0v2a2 2 0 0 1-4 0v-2z\"/></g></svg><span class=\"ds-euro\">€</span></p>",
+      "css": ".ds-price { display: flex; align-items: baseline; gap: 7.5px; margin: 0; color: var(--ink, #0e0e10); font-family: var(--font, \"Archivo\", \"Helvetica Neue\", Helvetica, Arial, sans-serif); } .ds-num { display: block; height: 52.5px; width: auto; overflow: hidden; } .ds-num path { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: miter; stroke-linecap: butt; } .ds-euro { height: 0; font-size: 1.875rem; font-weight: 700; line-height: 1; }"
     },
     {
       "name": "Button",
@@ -270,15 +270,15 @@
   ],
   "narrative": {
     "northStar": "La Griglia",
-    "overview": "The lot is set as a specimen sheet. The whole page is squared paper, white ruled in pale blue, and one square cell is the unit of everything on it: a page is always a whole number of cells wide, margins and gaps are counted in cells, and every photograph, control, table row and coloured plane starts and ends on a line. The grid is not a pattern laid behind a layout. It is the layout, left showing.\n\nOn that paper two things are written. The numbers that matter to someone choosing a car (how many are on sale, the number of each car, the number to call) are drawn large, in house numerals built from the two elements of the firm's own logo: the pill and the diagonal, at the logo's stroke weight. Everything else is set in one neutral grotesque, Archivo, and never grows taller than two cells. Hierarchy is the distance between those two voices: a count a quarter of a phone tall, and beside it words at thirty pixels.\n\nThe palette is the logo's: near-black ink, white paper, and its blue. The blue is kept for two planes, cut on a shallow diagonal that runs from one grid crossing to another (one carries the first car of the list, the other the phone number), and for the small triangle, the logo's own, that says the dealer is open. Ink, besides writing and ruling everything, lays one plane of its own on the same diagonal, under the three things a buyer may ask for before deciding, and closes every page as its foot. The owner asked on 2026-11-27 for a redesign \"more creative and artistic\", with nothing of the previous look to survive and no look ruled out \"as long as people still trust the dealer\"; this direction was picked from a hand of three. Trust is carried by plain facts in plain order: the count with the time it was checked, real photographs unframed, the people named, the hours as a table.",
+    "overview": "The lot is set as a specimen sheet. The whole page is squared paper, white ruled in pale blue, and one square cell is the unit of everything on it: a page is always a whole number of cells wide, margins and gaps are counted in cells, and every photograph, control, table row and coloured plane starts and ends on a line. The grid is not a pattern laid behind a layout. It is the layout, left showing.\n\nOn that paper two things are written. The numbers that matter to someone choosing a car (what each car costs, and the number to call) are drawn large, in house numerals built from the two elements of the firm's own logo: the pill and the diagonal, at the logo's stroke weight. Everything else is set in one neutral grotesque, Archivo, and never grows taller than two cells. Hierarchy is the distance between those two voices: on the first car's plane a price drawn three and a half cells tall, and above it a sentence at thirty pixels.\n\nThe palette is the logo's: near-black ink, white paper, and its blue. The blue is kept for two planes, cut on a shallow diagonal that runs from one grid crossing to another (one carries the first car of the list, the other the phone number), and for the small triangle, the logo's own, that says the dealer is open. Ink, besides writing and ruling everything, lays one plane of its own on the same diagonal, under the three things a buyer may ask for before deciding, and closes every page as its foot. The owner asked on 2026-11-27 for a redesign \"more creative and artistic\", with nothing of the previous look to survive and no look ruled out \"as long as people still trust the dealer\"; this direction was picked from a hand of three. Seeing it built, the owner asked the same day to \"tone down the header with the number of cars available that shouldn't be so prominent\" and to \"focus more on communicating the price worthiness of the business\": the count, until then drawn across the top of the home page, became a line of type, and the house numerals moved to the prices. Trust is carried by plain facts in plain order: every price drawn where it cannot be missed, the count and the prices it runs between with the time they were checked, real photographs unframed, the people named, the hours as a table.",
     "keyCharacteristics": [
       "Squared paper as the ground of every page: square cells (15px on a 390px phone, never over 22px) ruled with 1px pale-blue lines. A sheet is 26 cells wide on a phone, 50 on a tablet, 74 on a desk.",
       "Everything with an edge sits on the grid: photographs, controls, table rows, planes. Blocks of free height are rounded up to whole cells so that what follows starts on a line.",
-      "House numerals 0 to 9, drawn (not a typeface): strokes one unit thick in a box 5 by 7 (the 1 is half as wide), pills for the round digits, one diagonal for 1, 4 and 7. They show the count of cars, each car's number with a small \"N.\" before it, the phone number and the 404.",
+      "House numerals 0 to 9, drawn (not a typeface): strokes one unit thick in a box 5 by 7 (the 1 is half as wide), pills for the round digits, one diagonal for 1, 4 and 7. They show what each car costs, the phone number and the 404. How many cars there are is a line of type, and a car's own number is set small (\"N. 7\").",
       "One typeface for everything written: Archivo, 400 for text, 500 to 600 for controls, 700 for names and headings. Nothing set in it is taller than two cells.",
       "Three colours: paper, ink, and the logo's azure. Azure is two planes and one triangle; it is never a text colour, a border or a button. Ink is everything written and ruled, one plane, and the foot.",
       "Square corners, 1px ink rules on grid lines, no shadows, no gradients, no cards.",
-      "Movement of two kinds: a drawn number builds itself along its own stroke in cell-sized steps, and the cars change places when the list is sorted or filtered (the one that takes the first place rises into it with its plane, the others slide to their new cells). Nothing fades in; photographs do not move."
+      "Movement of two kinds: a drawn number builds itself along its own stroke in unit-sized steps (what the first car costs as the page opens, the phone number as it comes into view), and the cars change places when the list is sorted or filtered (the one that takes the first place rises into it with its plane, the others slide to their new cells). Nothing fades in; photographs do not move."
     ],
     "rules": [
       {
@@ -287,8 +287,8 @@
         "section": "colors"
       },
       {
-        "name": "The One Ink Plane Rule",
-        "body": "Ink lays one plane, cut on the same diagonal as the azure ones: the three statements of \"Prima di comprare\", ruled in paper, their sentences in on-ink secondary. With the foot it is the only ground of ink on a page. A second ink plane would turn the sheet into alternating bands.",
+        "name": "The Two Ink Planes Rule",
+        "body": "Ink lays two planes on the home page, cut on the same diagonal as the azure ones, and they never stand next to each other: the Instagram posts, between the first car and the others, and the three statements of \"Prima di comprare\", after the whole list. On both, type and rules are paper and second lines are on-ink secondary. The posts took their plane on 2026-11-27, when the owner found them on paper \"not contrast enough\" with \"too much white space\". A third ink plane, or two in a row, would turn the sheet into alternating bands; with no car or one car on sale the two do meet, and that is accepted.",
         "section": "colors"
       },
       {
@@ -302,8 +302,8 @@
         "section": "colors"
       },
       {
-        "name": "The Numbers Are Drawn Rule",
-        "body": "A number the visitor may quote or count is drawn in the house numerals, and the same number stands in the page as text for screen readers, search and copy. A car's number carries a small \"N.\" at its head, hung in the gap at its left so that it takes no width from the car's name, and a line above the list says what the numbers are for: it is a number to quote, not a rank or a count. The numerals are for numbers only: never initials, never decoration, never a number that is not real.",
+        "name": "The Drawn Price Rule",
+        "body": "What a car costs and the number to call are drawn in the house numerals, and the same number stands in the page as text for screen readers, search and copy. The euro sign is set in Archivo after the figure, on the line the figure stands on, and takes no height of its own. How many cars there are is never drawn: it is a line of type. A car's own number is set small at the end of the line that names the car (\"N. 7\"), and a line at the head of the list says what it is for: a number to quote, not a rank or a count. The numerals are for numbers only: never initials, never decoration, never a number that is not real; a car with no price says so in words.",
         "section": "typography"
       },
       {
@@ -322,8 +322,8 @@
         "section": "layout"
       },
       {
-        "name": "The Car First Rule",
-        "body": "The count of cars opens the home page and the first car stands on the first screen, with nothing between the two on a phone. Between the name and the count stand only the two lines that say where the firm is and who you meet there: no slogan, no banner, no photograph of the place. The Instagram posts come after the first car and before the others (the owner's choice of 2026-11-27).",
+        "name": "The Price First Rule",
+        "body": "The home page opens on one sentence of the business's own and on the first car, and the first drawn number a visitor meets is what that car costs: on a phone it is whole above the bar on the first screen, with nothing between the opening lines and the car. How many cars there are is a line of type under the sentence, never a drawing (the owner, 2026-11-27: the count \"shouldn't be so prominent\"). The sentence restates something the business has itself promised; it never grades the prices (\"i migliori\", \"onesti\") unless the business gives that claim. Between the name and the sentence stand only the two lines that say where the firm is and who you meet there: no banner, no photograph of the place. The Instagram posts come after the first car and before the others (the owner's choice of 2026-11-27).",
         "section": "layout"
       },
       {
@@ -350,14 +350,15 @@
     "dos": [
       "**Do** start every page on the squared paper and close it with the ink foot.",
       "**Do** write every size and space in cells (`var(--u)`), and give a block of free height `data-snap`, so that whatever has an edge starts on a line.",
-      "**Do** draw in the house numerals the numbers a visitor quotes or counts, keep the same number in the page as text, and put \"N.\" before a car's number.",
+      "**Do** draw what a car costs and the number to call in the house numerals, keep the same number in the page as text, set the euro sign in Archivo after the figure, and write a car's own number small, as \"N. 7\".",
+      "**Do** open the car list on a sentence the business has itself promised, kept to three lines on a phone, with the count and the prices it runs between in a line of type under it.",
       "**Do** set everything written in Archivo, at one of the eight steps, never taller than two cells.",
       "**Do** keep azure to the two planes and the triangle, and ink to one plane and the foot; type on a plane is paper.",
       "**Do** show photographs unframed in rectangles of whole cells, with nothing on them.",
       "**Do** rule lists and tables with 1px ink lines on grid lines; let controls share their rules, and make a control as many cells wide as its longest label needs.",
       "**Do** state year, km, fuel and gearbox for every car, in that order, and count the cars as \"in vendita\" beside the time of the last check, never as \"oggi\".",
       "**Do** keep movement to its two kinds, with the finished state as the default, and respect reduced motion.",
-      "**Do** keep the first car straight under the count on a phone: what goes with the head of the list stands under that car there.",
+      "**Do** keep the first car straight under the opening lines on a phone, its price whole on the first screen: what goes with the head of the list stands under that car there.",
       "**Do** bridge whatever stands between the controls and the cars they govern: a link from the first car to the others, and at the others the order and the class in force with the way back.",
       "**Do** self-host every font and asset; the only third-party request is a car photo."
     ],
@@ -365,12 +366,13 @@
       "**Don't** add a radius, shadow, blur, gradient or texture to anything, or box content into cards.",
       "**Don't** add a colour: no green for WhatsApp, no yellow or red, no second accent. Don't use azure for text, borders, buttons or a third plane, and don't lay a second plane of ink.",
       "**Don't** set type larger than the headline step, or draw words, initials or invented numbers in the numerals.",
+      "**Don't** draw how many cars there are, or give that count more than a line of type; and don't grade the prices in the page's own voice (\"i migliori prezzi\", \"prezzi onesti\"): show each price, and say what the business has promised.",
       "**Don't** introduce a second typeface, an italic, a monospace or tracked capitals.",
       "**Don't** place anything off the grid: no loose pixel margins between blocks, no control that is not a whole number of cells tall.",
       "**Don't** put a number, a price, a label or a logo on a photograph, or frame, tint or move a photograph.",
       "**Don't** fade things in, tie movement to the scroll, leave the list blank while the cars change places, or leave a drawn number undrawn where a script, a printer or a tall screen might never finish it.",
       "**Don't** send a car across the posts when the list changes: the first place is a window, and the car that takes it rises from its foot.",
-      "**Don't** put anything between the top and the count of cars (the two lines under the name are all that stands there), nor, on a phone, between the count and the first car.",
+      "**Don't** put anything between the top and the opening lines of the car list (the two lines under the name are all that stands there), nor, on a phone, between the opening lines and the first car.",
       "**Don't** show state as a badge or a pill; print it as a sentence, with the triangle when it is live.",
       "**Don't** cut a label short with an ellipsis, or break a phone number over two lines.",
       "**Don't** embed anything from a third party (fonts, maps, analytics, social widgets), load a photo from Instagram, or dress the Instagram posts as Instagram."

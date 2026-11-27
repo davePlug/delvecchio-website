@@ -45,7 +45,7 @@
   --paper: #ffffff;          /* the sheet */
   --ink: #0e0e10;            /* type, rules, numerals, filled cells */
   --azure: #0071bc;          /* the mark's blue: planes, and the triangle for what is open now */
-  --line: #c9dff3;           /* the ruling of the paper */
+  --line: #e2edf8;           /* the ruling of the paper: faint, so it is felt before it is seen */
   --tint: #e9f2fa;           /* a cell under the pointer; a photo not yet loaded */
   --ink-2: #4a4d55;          /* secondary text on paper */
   --on-ink-2: #c2c5cc;       /* secondary text on ink */
@@ -57,10 +57,10 @@
   --t-small: 0.875rem;       /* a car's facts, captions, the foot */
   --t-body: 1rem;
   --t-lead: 1.0625rem;       /* the sentence that opens a section */
-  --t-title: 1.25rem;        /* a car's name and price, the people's names */
+  --t-title: 1.25rem;        /* a car's name, the euro sign after its price, the people's names */
   --t-name: 1.375rem;        /* the name of the business beside the mark */
   --t-sub: 1.5rem;           /* a promise; the name of the business on a tablet */
-  --t-head: 1.875rem;        /* section headings, the words under the count */
+  --t-head: 1.875rem;        /* section headings, the sentence that opens the list */
 
   --cols: 26;                /* cells across the sheet */
   --in: 22;                  /* cells across the content: the sheet less a margin of 2 on each side */
@@ -211,14 +211,7 @@ img { max-width: 100%; height: auto; }
    it starts on a line. Where the browser cannot do this by itself the small
    script does the same sum. */
 @supports (block-size: calc-size(auto, size)) {
-  [data-snap]:not([data-snap="lead"]) { block-size: calc-size(auto, round(up, size, var(--u))); }
-}
-/* A car's name and price are rounded one by one only where they stand apart
-   (the first car on a phone); elsewhere the block that holds them both is. */
-@supports (block-size: calc-size(auto, size)) {
-  @media (max-width: 639px) {
-    .cars--first .car [data-snap="lead"] { block-size: calc-size(auto, round(up, size, var(--u))); }
-  }
+  [data-snap] { block-size: calc-size(auto, round(up, size, var(--u))); }
 }
 
 /* --------------------------------------------------------------- numerals */
@@ -303,6 +296,8 @@ img { max-width: 100%; height: auto; }
   line-height: var(--lh-snug);
 }
 .brand__lead { padding-top: var(--half); }
+/* Who you meet there: the family is named in ink, a step heavier than the line above. */
+.brand__note { font-weight: 600; }
 
 /* Call and WhatsApp stand twice in the page and show once: in the top row on
    a desk, in a bar fixed to the bottom of the screen below that width. */
@@ -379,7 +374,7 @@ img { max-width: 100%; height: auto; }
   /* With no mark the name starts at the edge of the content. */
   .brand:not(:has(.brand__mark)) .brand__name { grid-column: 1 / span 25; }
   .brand__lead { grid-area: 1 / 1 / 2 / span 34; padding-top: 0; color: var(--ink-2); font-size: var(--t-micro); white-space: nowrap; }
-  .brand__note { grid-area: 1 / 36 / 2 / -1; justify-self: end; color: var(--ink-2); font-size: var(--t-micro); white-space: nowrap; }
+  .brand__note { grid-area: 1 / 36 / 2 / -1; justify-self: end; color: var(--ink); font-size: var(--t-micro); white-space: nowrap; }
   .menu { grid-area: 2 / 27 / 3 / span 22; gap: calc(1.5 * var(--u)); }
   .menu a { min-height: calc(4 * var(--u)); }
   /* On a narrow desk the last link keeps to one word, so the menu stays clear of the two actions. */
@@ -448,8 +443,10 @@ img { max-width: 100%; height: auto; }
 }
 
 /* ------------------------------------------------------------------ lot */
-/* The count of cars, drawn; then the first car on its plane. The others
-   follow further down, each an entry with its number (see "rest"). */
+/* The list opens on a sentence of the business's own; under it, in a line of
+   type, how many cars there are and between which prices. Then the first car
+   on its plane, what it costs drawn large. The others follow further down,
+   each an entry with its price drawn (see "rest"). */
 
 .lot { padding: var(--u) var(--gut) 0; }
 
@@ -458,32 +455,54 @@ img { max-width: 100%; height: auto; }
   grid-template-columns: repeat(var(--in), var(--u));
 }
 
-/* The count, its words and the status line make one block of whole cells. */
-.lot__title, .count { grid-column: 1 / -1; }
-.count__figure { display: block; }
-/* Two digits fill the measure of a phone: 5 + 1 + 5 units of two cells. */
-.num--count { --nu: 2; }
-.num--count[data-digits="3"] { --nu: 1; }
-.count__words {
-  display: block;
-  margin-top: var(--half);
+/* The sentence, the line that counts and the status make one block of whole cells. */
+.lot__title { grid-column: 1 / -1; }
+
+/* How many cars, and from which price to which: the heading of the list, a
+   line of type and never a drawing. */
+.lot__total {
+  padding-top: var(--half);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* The sentence. With none, the line that counts is the opening line. */
+.lot__say, .lot__total--lead {
+  padding-top: 0;
   font-size: var(--t-head);
-  line-height: calc(2 * var(--u));
+  font-weight: 700;
+  line-height: var(--lh-tight);
   letter-spacing: -0.022em;
+  text-wrap: balance;
+  font-variant-numeric: lining-nums;
+}
+
+/* With the order and the classes gone down to the other cars, the opening
+   lines have the whole measure, and the sentence takes it: from a tablet up
+   it is the loudest type on the page. */
+@media (min-width: 640px) {
+  .lot__head--wide .lot__title { grid-area: auto; grid-column: 1 / -1; }
+  .lot__head--wide .lot__say { max-width: 22ch; font-size: 3rem; letter-spacing: -0.03em; }
+}
+@media (min-width: 1024px) {
+  .lot__head--wide .lot__say { font-size: 4rem; }
 }
 
 /* When the list was last checked, and whether the door is open now. */
 .lot__status {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--u);
   align-content: start;
-  padding-top: var(--quarter);
   color: var(--ink-2);
   font-size: var(--t-micro);
   line-height: var(--lh-snug);
 }
+.lot__total--lead + .lot__status { padding-top: var(--half); }
+/* The lowest price leads to the cheapest car. */
+.lot__total a { text-decoration-thickness: 1px; }
+.lot__total a:hover { text-decoration-thickness: 2px; }
 
 /* The mark's own triangle says the dealer is open. */
 .open[data-open]::before {
@@ -501,7 +520,7 @@ img { max-width: 100%; height: auto; }
 /* What goes with the head of the list (the line about the numbers, the order
    and the classes, the line that counts a class) stands twice in the page and
    shows once: under the first car on a phone, where above it it would push
-   that car off the first screen; beside the count from a tablet up. */
+   that car off the first screen; beside the opening lines from a tablet up. */
 .tools--head { display: none; }
 .tools--under { margin-top: calc(2 * var(--u)); }
 
@@ -593,8 +612,8 @@ img { max-width: 100%; height: auto; }
 }
 .lot__count[hidden] { display: none; }
 
-/* What the numbers are for, said where the first of them stands: under the
-   first car on a phone, beside the count from a tablet up. */
+/* What the cars' numbers are for, said where the first of them stands: under
+   the first car on a phone, beside the opening lines from a tablet up. */
 .lot__intro {
   font-size: var(--t-micro);
   font-weight: 600;
@@ -625,26 +644,38 @@ img { max-width: 100%; height: auto; }
 /* With nothing between them the others follow the first as the next row would. */
 .lot > .cars:not(.cars--first) { margin-top: calc(3 * var(--u)); }
 
-/* An entry: what it is and what it costs, its number at the right, then the
-   photograph in a rectangle of whole cells, the four facts, two cells to act. */
+/* An entry: what it is, with its own number set small at the right; what it
+   costs, drawn; then the photograph in a rectangle of whole cells, the four
+   facts, two cells to act. */
 .car {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "head num"
-    "photo photo"
-    "facts facts"
-    "version version"
-    "actions actions";
-  column-gap: var(--u);
+    "head"
+    "price"
+    "facts"
+    "photo"
+    "version"
+    "actions";
   align-content: start;
 }
 .car[hidden] { display: none; }
 
-/* The name keeps six pixels clear of the "N." that hangs in the gap beside it. */
-.car__head { grid-area: head; padding-right: max(0px, calc(23px - var(--u))); }
+/* A car's words (name, price, facts, version) are held together in the page.
+   In an entry the holder is not a box: each of them takes its own row among
+   the photograph and the two cells. Beside the photograph of the first car,
+   from a tablet up, it is the column they stand in. */
+.car__text { display: contents; }
+
+.car__head {
+  grid-area: head;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--u);
+}
 .car__name {
   font-size: var(--t-title);
   line-height: var(--lh-tight);
@@ -654,25 +685,42 @@ img { max-width: 100%; height: auto; }
 .car__name a { text-decoration: none; }
 .nb { white-space: nowrap; }
 .car__name a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-.car__price {
-  font-size: var(--t-title);
-  font-weight: 700;
+
+/* A car's own number, "N. 7": a number to quote when asking about the car,
+   not a rank. Set small at the end of the line that names the car. */
+.car__ref {
+  flex: none;
+  font-size: var(--t-small);
+  font-weight: 600;
   line-height: var(--lh-tight);
   white-space: nowrap;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* A car's number, with "N." set small before it: the drawn figure is a number to quote, not a rank.
-   The "N." hangs at the head of the figure, in the gap at its left, so it takes no width from the car's name. */
-.car__num { grid-area: num; position: relative; }
-.car__n {
-  position: absolute;
-  top: 0;
-  right: 100%;
-  margin-right: 3px;
-  font-size: var(--t-micro);
-  font-weight: 600;
+/* What the car costs, in the house numerals: a quarter of a cell to the
+   unit, so the figure and the quarter cell above it make two cells. The euro
+   sign is set after the figure and stands on the same line as its foot (it
+   takes no height of its own, so the block stays whole cells). */
+.car__price {
+  grid-area: price;
+  display: flex;
+  align-items: baseline;
+  gap: var(--half);
+  padding-top: var(--quarter);
+}
+.num--price { --nu: 0.25; }
+.car__euro {
+  height: 0;
+  font-size: var(--t-title);
+  font-weight: 700;
   line-height: 1;
+}
+/* A car with no price says so in words, at the size of its name. */
+.car__price--words {
+  display: block;
+  font-size: var(--t-title);
+  font-weight: 700;
+  line-height: var(--lh-tight);
 }
 
 .car__photo {
@@ -690,29 +738,43 @@ img { max-width: 100%; height: auto; }
   font-size: var(--t-small);
   line-height: var(--lh-snug);
 }
-/* The four facts run on, a dot before each. A dot that would open a line is
-   cut off with the edge: the list is drawn a dot's width to the left and
-   clipped by as much. */
+/* The four facts are four boxes, two by two: what it is called in small grey,
+   what it is in bold beneath. One ink line parts them (the ground of the
+   list shows through a 1px gap), and the paper inside hides the ruling, so a
+   box reads as a box. Six cells in all, with the lines. */
 .car__facts {
   grid-area: facts;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  height: calc(6 * var(--u));
+  margin-top: var(--u);
+  padding: 1px;
+  background: var(--ink);
+  color: var(--ink);
+}
+.car__facts div {
   display: flex;
-  flex-wrap: wrap;
-  align-content: start;
-  margin-left: -1.1em;
-  padding-top: var(--half);
-  clip-path: inset(0 0 0 1.1em);
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 var(--half);
+  background: var(--paper);
 }
-.car__facts div { position: relative; display: flex; padding-left: 1.1em; }
-.car__facts div::before { content: "·"; position: absolute; left: 0; width: 1.1em; text-align: center; }
-.car__facts dt {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+.car__facts dt { color: var(--ink-2); font-size: var(--t-micro); line-height: 1.3; }
+.car__facts dd {
   overflow: hidden;
-  clip-path: inset(50%);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.25;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.car__version { grid-area: version; }
+/* On the plane of the first car the lines are paper and the boxes keep the azure. */
+.cars--first .car .car__facts { background: var(--paper); }
+.cars--first .car .car__facts div { background: var(--azure); }
+.cars--first .car .car__facts dt { color: inherit; }
+.car__version { grid-area: version; padding-top: var(--half); }
 
 /* Two cells: write about this car (filled), open its listing. */
 .car__actions {
@@ -741,11 +803,45 @@ img { max-width: 100%; height: auto; }
 .car__more { margin-left: -1px; background: var(--paper); }
 .car__more:hover { background: var(--ink); color: var(--paper); }
 
+/* In the list of the others each car is one box: an ink outline, paper
+   inside (the ruling of the sheet stops at its edge), so where one car ends
+   and the next begins is never in doubt. Name, number and price stand a cell
+   in from the edge; the four facts are a ruled table whose lines run to the
+   outline (no box inside the box); the photograph fills the width; the two
+   cells to act are the foot of the box, at the same height along a row. */
+.cars:not(.cars--first) { row-gap: calc(2 * var(--u)); }
+.cars:not(.cars--first) .car {
+  /* The owner's order (2026-11-27): the name, what version it is, the
+     photograph, the four facts, then what it costs, which closes the box
+     above its two cells. The spare height of a row goes under the version,
+     so photographs, facts, prices and cells stand level from box to box. */
+  grid-template-areas:
+    "head"
+    "version"
+    "photo"
+    "facts"
+    "price"
+    "actions";
+  grid-template-rows: auto 1fr auto auto auto auto;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.cars:not(.cars--first) .car__head { padding: var(--u) var(--u) 0; }
+.cars:not(.cars--first) .car__version { padding: var(--quarter) var(--u) var(--u); }
+/* A car with no version line still keeps a cell between its name and its photograph. */
+.cars:not(.cars--first) .car__head:last-of-type { padding-bottom: var(--u); }
+.cars:not(.cars--first) .car__photo { margin-top: 0; }
+.cars:not(.cars--first) .car__facts { margin-top: 0; padding: 1px 0; }
+.cars:not(.cars--first) .car__facts div { padding-inline: var(--u); }
+.cars:not(.cars--first) .car__price { padding: var(--u) var(--u) 0; }
+.cars:not(.cars--first) .car__actions { margin: var(--u) -1px -1px; }
+
 /* The first car of the list, in whatever order it is in, stands on the azure
-   plane, its words in paper. The plane is cut on a diagonal that rises from
-   one edge of the screen to the other. The car has a list to itself: the
-   page puts the newest one there, the small script whichever is first after
-   a choice of order or class. */
+   plane, its words in paper and its price at twice the size of the others'.
+   The plane is cut on a diagonal that rises from one edge of the screen to
+   the other. The car has a list to itself: the page puts the newest one
+   there, the small script whichever is first after a choice of order or
+   class. */
 .cars--first .car {
   margin-bottom: calc(2 * var(--u));
   color: var(--paper);
@@ -771,8 +867,13 @@ img { max-width: 100%; height: auto; }
 .cars--first .car .car__wa:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .cars--first .car .car__more { background: transparent; }
 .cars--first .car .car__more:hover { background: var(--paper); color: var(--ink); }
-/* Its number is twice the size where one digit leaves it room. */
-.cars--first .car .num[data-digits="1"] { --nu: 1; }
+/* What it costs: half a cell to the unit, the figure and the half cell above
+   it four cells. A price of seven figures keeps to the size of the others',
+   which fits any sheet. */
+.cars--first .car .car__price { padding-top: var(--half); }
+.cars--first .car .num--price { --nu: 0.5; }
+.cars--first .car .num--price:is([data-digits="7"], [data-digits="8"], [data-digits="9"]) { --nu: 0.25; }
+.cars--first .car .car__euro { font-size: var(--t-head); }
 
 .lot__none { margin-top: calc(2 * var(--u)); max-width: 46ch; }
 /* A phone number is never broken over two lines. */
@@ -792,64 +893,27 @@ img { max-width: 100%; height: auto; }
 }
 .lot__fine { max-width: 58ch; color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-snug); }
 
-@media (max-width: 639px) {
-  /* On a phone the first car opens as in the sketch the owner picked: its
-     photograph and its number side by side, the price under the number.
-     Its name follows, then the facts and the two cells. */
-  .cars--first .car {
-    grid-template-columns: calc(15 * var(--u)) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      "photo num"
-      "photo price"
-      "name name"
-      "facts facts"
-      "version version"
-      "actions actions";
-    column-gap: 0;
-  }
-  .cars--first .car .car__head { display: contents; }
-  .cars--first .car .car__photo { height: calc(11 * var(--u)); margin-top: 0; }
-  .cars--first .car .car__num { justify-self: end; }
-  .cars--first .car .car__price {
-    grid-area: price;
-    justify-self: end;
-    align-self: start;
-    text-align: right;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .cars--first .car .car__name { grid-area: name; padding-top: var(--u); }
-}
-
 @media (min-width: 640px) {
   .lot { padding-top: calc(2 * var(--u)); }
-  /* The count at the left. Beside it, from the top: the words and the status,
-     the line about the numbers, then the classes and the order. The first row
-     keeps room for the words however many rows the table takes. */
-  .lot__head { grid-template-rows: minmax(calc(5 * var(--u)), 1fr) auto auto auto; }
-  .lot__title { display: contents; }
-  .count {
-    grid-area: 1 / 1 / 5 / -1;
-    display: grid;
-    grid-template-columns: subgrid;
-    align-items: start;
-  }
-  .count__figure { grid-column: 1 / span 22; }
-  .count__words { grid-column: 25 / -1; margin-top: 0; line-height: var(--lh-tight); }
-  .lot__status { grid-area: 1 / 25 / 2 / -1; z-index: 1; align-self: start; margin-top: calc(3 * var(--u)); padding-top: 0; font-size: var(--t-small); }
+  /* The opening lines at the left: the sentence, the line that counts, the
+     status. Beside them, from the top: the line about the cars' numbers, then
+     the classes and the order. The last row takes whatever the taller side
+     leaves over. */
+  .lot__head { grid-template-rows: auto auto 1fr; align-items: start; }
+  .lot__title { grid-area: 1 / 1 / 4 / span 22; }
+  .lot__total, .lot__status { font-size: var(--t-small); }
+  .lot__total--lead { font-size: var(--t-head); }
   /* The line about the numbers, the table and the line that counts a class are cells of the head itself. */
   .tools--head { display: contents; }
   .tools--under { display: none; }
   .lot__more { margin-top: var(--u); }
-  .lot__intro { grid-area: 2 / 25 / 3 / -1; z-index: 1; padding-bottom: var(--u); font-size: var(--t-small); }
+  .lot__intro { grid-area: 1 / 25 / 2 / -1; padding-bottom: var(--u); font-size: var(--t-small); }
 
   /* The classes and the order make one table of equal cells, ruled like the
      services: each class with its count at the far end of its cell, the
      order in the cell after the last class (it is written there in the page). */
   .controls {
-    grid-area: 3 / 25 / 4 / -1;
-    z-index: 1;
+    grid-area: 2 / 25 / 3 / -1;
     display: grid;
     grid-template-columns: repeat(2, calc(11 * var(--u)));
     margin: 0;
@@ -869,28 +933,29 @@ img { max-width: 100%; height: auto; }
   /* The line that counts a class hangs under the table, out of the flow:
      choosing a class moves nothing, least of all the cell that was just clicked. */
   .lot__head { position: relative; }
-  .lot__head .lot__count { position: absolute; grid-area: 4 / 25 / 5 / -1; z-index: 1; white-space: nowrap; }
+  .lot__head .lot__count { position: absolute; grid-area: 3 / 25 / 4 / -1; white-space: nowrap; }
   .car__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: var(--t-small); }
 
   /* Two entries across. The first takes both: its photograph at the left;
-     at the right its name and price with the number beside them, and the
-     four facts as a table with their labels, rows two cells tall ruled in
-     paper. Its two cells run under both, across the full measure. */
+     at the right, in one column, its name with its number, its price, and
+     the four facts as a table with their labels, rows two cells tall ruled
+     in paper. Its two cells run under both, across the full measure. */
   .cars { grid-template-columns: repeat(2, calc(22 * var(--u))); column-gap: calc(2 * var(--u)); }
   .cars--first .car {
     grid-column: 1 / -1;
-    grid-template-columns: calc(26 * var(--u)) minmax(0, 1fr) auto;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-columns: calc(26 * var(--u)) minmax(0, 1fr);
     grid-template-areas:
-      "photo head num"
-      "photo facts facts"
-      "photo version version"
-      "actions actions actions";
+      "photo text"
+      "actions actions";
     column-gap: calc(2 * var(--u));
   }
+  .cars--first .car .car__text { grid-area: text; display: block; }
   .cars--first .car .car__photo { height: calc(20 * var(--u)); margin-top: 0; }
-  .cars--first .car .car__facts { display: block; margin-left: 0; padding-top: var(--u); clip-path: none; font-size: var(--t-body); }
+  .cars--first .car .car__facts { display: block; height: auto; margin-top: 0; padding: var(--u) 0 0; background: none; font-size: var(--t-body); }
   .cars--first .car .car__facts div {
+    flex-direction: row;
+    padding: 0;
+    background: none;
     justify-content: space-between;
     align-items: center;
     height: calc(2 * var(--u));
@@ -898,48 +963,78 @@ img { max-width: 100%; height: auto; }
     border-bottom: 1px solid var(--paper);
   }
   .cars--first .car .car__facts div:first-child { border-top: 1px solid var(--paper); }
-  .cars--first .car .car__facts div::before { content: none; }
-  .cars--first .car .car__facts dt { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .cars--first .car .car__facts dd { font-weight: 600; }
+  /* In the table every label is plain and every value heavy, the first two rows like the others. */
+  .cars--first .car .car__facts div:nth-child(-n + 2) { font-weight: inherit; }
+  .cars--first .car .car__facts dt { font-size: inherit; line-height: inherit; }
+  .cars--first .car .car__facts dd { font-size: inherit; font-weight: 600; line-height: inherit; }
   .cars--first .car .car__version { padding-top: var(--half); font-size: var(--t-body); }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* Beside the photograph on a tablet a price of six figures keeps to the size of the others'. */
+  .cars--first .car .num--price[data-digits="6"] { --nu: 0.25; }
 }
 
 @media (min-width: 1024px) {
   /* On a desk the second column of the whole page starts at cell 27: here it is 44 cells, four cells of the table. */
-  .count__words { grid-column: 27 / -1; }
-  .lot__status, .lot__intro, .controls, .lot__head .lot__count { grid-column: 27 / -1; }
+  .lot__title { grid-column: 1 / span 24; }
+  .lot__intro, .controls, .lot__head .lot__count { grid-column: 27 / -1; }
   .controls { grid-template-columns: repeat(4, calc(11 * var(--u))); }
 
   /* Three entries across; the first across all three, its two cells at the foot of its words. */
   .cars { grid-template-columns: repeat(3, calc(22 * var(--u))); }
+  /* Three across, a box is narrower: the longest value ("Semiautomatico") still stands whole. */
+  .cars:not(.cars--first) .car__facts dd { font-size: var(--t-small); }
   .cars--first .car {
-    grid-template-columns: calc(40 * var(--u)) minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-columns: calc(40 * var(--u)) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
     grid-template-areas:
-      "photo head num"
-      "photo facts facts"
-      "photo version version"
-      "photo actions actions";
+      "photo text"
+      "photo actions";
   }
   .cars--first .car .car__photo { height: calc(30 * var(--u)); }
-  .cars--first .car .num { --nu: 1; }
-  .cars--first .car .num[data-digits="3"] { --nu: 0.5; }
-  .cars--first .car .car__name,
-  .cars--first .car .car__price { font-size: var(--t-head); letter-spacing: -0.022em; }
   .cars--first .car .car__actions { align-self: end; }
+  /* Beside the photograph on a desk there is room for a price of seven figures at the full size. */
+  .cars--first .car .num--price[data-digits="7"] { --nu: 0.5; }
+  .cars--first .car .car__name,
+  .cars--first .car .car__price--words { font-size: var(--t-head); letter-spacing: -0.022em; }
+  .cars--first .car .car__ref { font-size: var(--t-body); }
   .lot__foot { margin-top: calc(5 * var(--u)); }
 }
 
 /* ----------------------------------------------------------------- feed */
 /* What the business shows of itself on Instagram: its latest posts, from the
-   site's own copies, each in a 4:5 rectangle of whole cells. Nothing is
-   written on a photo: the day and the words stand on the paper beneath. */
+   site's own copies, each in a 4:5 rectangle of whole cells, on a plane of
+   ink cut on the diagonal. The newest is the largest; the others stand
+   smaller beside it, on the same foot. Nothing is written on a photo: the
+   day stands beneath, and the way to the profile is a cell of paper. */
 
-.feed { padding: calc(6 * var(--u)) var(--gut) 0; }
+.feed {
+  position: relative;
+  isolation: isolate;
+  margin-top: calc((var(--cut) + 2) * var(--u));
+  padding: 0 var(--gut) calc(2 * var(--u));
+  color: var(--paper);
+}
+.feed::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * (var(--cut) + 2) * var(--u));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--ink);
+  clip-path: polygon(0 calc(var(--cut) * var(--u)), 100% 0, 100% 100%, 0 100%);
+}
+.feed .intro { color: var(--on-ink-2); }
+.feed :focus-visible { outline-color: var(--paper); }
+.feed ::selection { background: var(--paper); color: var(--ink); }
 
 /* On a phone the posts stand in one row that slides sideways, cut at the edge of the screen. */
 .posts {
   display: flex;
+  align-items: flex-end;
   gap: var(--u);
   margin: calc(2 * var(--u)) calc(-1 * var(--gut)) 0;
   padding: 0 var(--gut);
@@ -954,58 +1049,62 @@ img { max-width: 100%; height: auto; }
 .post {
   position: relative; /* keeps the words left to screen readers inside the sliding row: loose, they would widen the page */
   flex: none;
-  width: calc(16 * var(--u));
+  width: calc(12 * var(--u));
   scroll-snap-align: start;
 }
+.post:first-child { width: calc(16 * var(--u)); }
 .post__photo {
   display: block;
-  height: calc(20 * var(--u));
+  height: calc(15 * var(--u));
   overflow: hidden;
   background: var(--tint);
 }
+.post:first-child .post__photo { height: calc(20 * var(--u)); }
 .post__photo img { width: 100%; height: 100%; object-fit: cover; }
+/* Inside the photograph, so the ring is not cut by the sliding row. */
+.post__photo:focus-visible { outline-offset: -4px; outline-color: var(--ink); box-shadow: inset 0 0 0 2px var(--paper); }
 
 .post__date {
   padding-top: var(--half);
-  color: var(--ink-2);
+  color: var(--on-ink-2);
   font-size: var(--t-small);
   line-height: var(--lh-snug);
   font-variant-numeric: tabular-nums lining-nums;
 }
-/* What was written under the post, cut after three lines. */
-.post__text {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: var(--t-small);
-  line-height: var(--lh-snug);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
-.post__text a { text-decoration: none; }
-.post__text a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
-/* Inside the cut lines, so the ring is not cut with them. */
-.post__text a:focus-visible { outline-offset: -2px; }
 
+/* The way to the profile: a cell of paper three cells tall, the whole measure on a phone. */
 .feed__foot { margin-top: calc(2 * var(--u)); }
+.feed__follow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--half);
+  width: 100%;
+  min-height: calc(3 * var(--u));
+  padding-block: var(--half);
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+.feed__handle { font-weight: 400; }
+.feed .btn:hover { border-color: var(--paper); }
 
 @media (min-width: 640px) {
   .posts {
     display: grid;
-    grid-template-columns: repeat(3, calc(14 * var(--u)));
-    gap: 0 calc(2 * var(--u));
+    grid-template-columns: calc(16 * var(--u)) repeat(2, calc(12 * var(--u)));
+    align-items: end;
+    gap: 0 calc(3 * var(--u));
     margin-inline: 0;
     padding: 0;
     overflow: visible;
   }
-  .post { width: auto; }
-  .post__photo { height: calc(18 * var(--u)); }
+  .post, .post:first-child { width: auto; }
+  .feed__follow { display: inline-flex; width: auto; padding-inline: calc(2 * var(--u)); }
 }
 
 @media (min-width: 1024px) {
-  .feed { padding-top: calc(8 * var(--u)); }
-  .posts { grid-template-columns: repeat(3, calc(20 * var(--u))); column-gap: calc(5 * var(--u)); }
+  .posts { grid-template-columns: calc(24 * var(--u)) repeat(2, calc(20 * var(--u))); }
   .post__photo { height: calc(25 * var(--u)); }
+  .post:first-child .post__photo { height: calc(30 * var(--u)); }
 }
 
 /* ----------------------------------------------------------------- rest */
@@ -1013,19 +1112,49 @@ img { max-width: 100%; height: auto; }
    of its own, and closes on the small print and the way to the whole stock. */
 
 .rest { padding: calc(6 * var(--u)) var(--gut) 0; }
+/* Under the plane of the posts the plane itself is the break: two cells of paper are enough. */
+.feed + .rest { padding-top: calc(2 * var(--u)); }
 .rest .cars { margin-top: calc(2 * var(--u)); }
 /* The link under the first car lands here, with two cells of paper above the heading. */
 .rest h2 { scroll-margin-top: calc(2 * var(--u)); }
-/* Under the heading, the order and the class in force, and the way back to change them. */
-.rest__state a { color: var(--ink); font-weight: 600; white-space: nowrap; }
+/* The heading of the others is the loud line of the lower page: how many
+   cars are still to see. */
+.rest h2 { font-size: 2.5rem; letter-spacing: -0.03em; }
+.rest h2[hidden] { display: none; }
+
+/* Under it, the order and the classes, with the cars they govern. On a phone
+   one row: the order stays put, the classes slide beside it. */
+.tools--rest { margin-top: var(--u); }
+/* The line that counts a class keeps its place while it has nothing to say: choosing a class moves no car. */
+.tools--rest .lot__count[hidden] { display: block; visibility: hidden; }
+.tools--rest .lot__count:empty::before { content: "\00a0"; }
+/* In the page the order is written after the classes (its cell in the table); in the phone's one row it stands first. */
+@media (max-width: 639px) {
+  .tools--rest .sort { order: -1; }
+}
+/* A class with one car leaves no other to show: the line says so. */
+.rest__state[hidden] { display: none; }
+
+/* A car under the pointer, or holding the keyboard, takes a heavier outline: the one being looked at. */
+@media (hover: hover) {
+  .cars:not(.cars--first) .car:hover { outline: 2px solid var(--ink); }
+}
+.cars:not(.cars--first) .car:focus-within { outline: 2px solid var(--ink); }
+
+@media (min-width: 640px) {
+  .rest h2 { font-size: 3.5rem; }
+  .tools--rest .lot__intro { padding-bottom: var(--u); }
+  /* One table across the whole measure: the classes, then the order in the cell after the last of them. */
+  .tools--rest .controls { grid-template-columns: repeat(2, calc(12 * var(--u))) repeat(2, calc(11 * var(--u))); }
+  .tools--rest .chip, .tools--rest .sort select { width: calc(100% + 1px); }
+}
 
 @media (min-width: 1024px) {
   .rest { padding-top: calc(8 * var(--u)); }
+  .feed + .rest { padding-top: calc(2 * var(--u)); }
   /* Under the row that stays. */
-  .rest h2 { scroll-margin-top: calc(6 * var(--u)); }
-  /* The heading at the left, the order and the class beside it from cell 27, as beside the count. */
-  .rest__head { display: grid; grid-template-columns: calc(24 * var(--u)) minmax(0, 1fr); align-items: end; }
-  .rest .intro { max-width: none; margin-top: 0; padding-left: calc(2 * var(--u)); }
+  .rest h2 { font-size: 4.5rem; scroll-margin-top: calc(6 * var(--u)); }
+  .tools--rest .controls { grid-template-columns: repeat(5, calc(14 * var(--u))); }
 }
 
 /* ---------------------------------------------------------------- terms */
@@ -1343,15 +1472,25 @@ body > .page { min-height: calc(100vh - var(--bar-h)); min-height: calc(100dvh -
     transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
   }
 
-  /* Numbers are built, not set. Arriving, the count draws itself along its
-     own stroke, a cell at a time, one digit after the other. The digits are
+  /* Numbers are built, not set. As the page opens, what the first car costs
+     draws itself along its own stroke, a unit at a time, one digit after the
+     other; so does the number of a page that is not found. The digits are
      whole by default: this only runs where motion is welcome. */
-  .num--count path:not(.num__solid), .num--lost path:not(.num__solid) {
+  .num--lead path:not(.num__solid) {
+    stroke-dasharray: calc(var(--len) * 1px);
+    animation: build 480ms steps(var(--steps), end) both;
+    animation-delay: calc(80ms + var(--i) * 80ms);
+  }
+  .num--lead .num__solid {
+    animation: place 480ms steps(1, end) both;
+    animation-delay: calc(80ms + var(--i) * 80ms);
+  }
+  .num--lost path:not(.num__solid) {
     stroke-dasharray: calc(var(--len) * 1px);
     animation: build 560ms steps(var(--steps), end) both;
     animation-delay: calc(80ms + var(--i) * 200ms);
   }
-  .num--count .num__solid, .num--lost .num__solid {
+  .num--lost .num__solid {
     animation: place 560ms steps(1, end) both;
     animation-delay: calc(80ms + var(--i) * 200ms);
   }
@@ -1360,11 +1499,22 @@ body > .page { min-height: calc(100vh - var(--bar-h)); min-height: calc(100dvh -
      view. The small script says when: it marks the number as it nears the
      screen (data-build, not yet drawn) and again as it enters ("run").
      Without the script, or with a printer, the number is simply there. */
-  .num--call[data-build] path:not(.num__solid) {
+  :is(.num--call, .num--arrive)[data-build] path:not(.num__solid) {
     stroke-dasharray: calc(var(--len) * 1px);
     stroke-dashoffset: calc(var(--len) * 1px);
   }
-  .num--call[data-build] .num__solid { visibility: hidden; }
+  :is(.num--call, .num--arrive)[data-build] .num__solid { visibility: hidden; }
+  /* What a car in the list costs closes its box, and is built the same way as
+     the box comes up the screen: quicker than the large numbers, once, and
+     never again for that car. */
+  .num--arrive[data-build="run"] path:not(.num__solid) {
+    animation: build 320ms steps(var(--steps), end) both;
+    animation-delay: calc(var(--i) * 50ms);
+  }
+  .num--arrive[data-build="run"] .num__solid {
+    animation: place 320ms steps(1, end) both;
+    animation-delay: calc(var(--i) * 50ms);
+  }
   .num--call[data-build="run"] path:not(.num__solid) {
     animation: build 480ms steps(var(--steps), end) both;
     animation-delay: calc(var(--start, 0ms) + var(--i) * 80ms);
@@ -1376,7 +1526,7 @@ body > .page { min-height: calc(100vh - var(--bar-h)); min-height: calc(100dvh -
 
   /* Built, a number is plain strokes again: nothing of the build (its dashes,
      its clock) stays on it. The small script says when the last digit is done. */
-  .num--count[data-built] path, .num--lost[data-built] path, .num--call[data-built] path {
+  .num--lead[data-built] path, .num--lost[data-built] path, .num--call[data-built] path, .num--arrive[data-built] path {
     animation: none;
     stroke-dasharray: none;
     stroke-dashoffset: 0;
@@ -1403,9 +1553,9 @@ body > .page { min-height: calc(100vh - var(--bar-h)); min-height: calc(100dvh -
   .sheet, .top { background-image: none; }
   .menu, .reach, .chips, .sort, .car__actions, .skip, .feed__foot, .foot__grid, .lot__more, .rest__state { display: none; }
   .top { position: static; border: 0; }
-  .cars--first .car, .terms, .call, .foot { color: var(--ink); }
-  .cars--first .car::before, .terms::before, .call::before { display: none; }
-  .terms .intro, .promises p, .terms__fine { color: var(--ink); }
+  .cars--first .car, .feed, .terms, .call, .foot { color: var(--ink); }
+  .cars--first .car::before, .feed::before, .terms::before, .call::before { display: none; }
+  .feed .intro, .post__date, .terms .intro, .promises p, .terms__fine { color: var(--ink); }
   .promises li, .promises li:last-child { border-color: var(--ink); }
   .foot { background: none; }
   .foot__legal li:first-child, .foot__missing, .foot__links { color: var(--ink); }

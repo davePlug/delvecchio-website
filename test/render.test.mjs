@@ -77,15 +77,52 @@ test('the car list is in the HTML, each car with its number, link and WhatsApp m
   for (const listing of listings) {
     assert.ok(markup.includes(`id="auto-${listing.number}"`));
     assert.ok(markup.includes(`href="${listing.url}"`));
-    // The number is drawn, and it is also there as words.
-    assert.match(markup, new RegExp(`<p class="car__num" data-snap><span class="sr">Numero ${listing.number}</span><span class="car__n" aria-hidden="true">N\\.</span><svg class="num" [^>]*data-digits="1" aria-hidden="true"`));
+    // The car's own number is set small, "N. 1", and read out as a word.
+    assert.ok(markup.includes(`<p class="car__ref"><span class="sr">Numero ${listing.number}</span><span aria-hidden="true">N. ${listing.number}</span></p>`));
   }
   assert.ok(markup.includes('https://wa.me/393990001122?text='));
   assert.ok(markup.includes(encodeURIComponent('per la n. 1: Jeep Renegade')));
   assert.ok(markup.includes('Aggiornato il 22/11 alle 20:33'), 'time is shown in Italian time');
 });
 
-test('what the numbers are for is said where the first of them stands: beside the count, or under the first car on a phone', () => {
+test('what a car costs is drawn in the house numerals, and written out beside the drawing', () => {
+  const markup = renderHome({ site: sentinelSite(), listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  // The dearer of two cars of the same age stands first: its price is the one built as the page opens.
+  assert.match(markup, /data-order="0"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 11\.900<\/span><svg class="num num--price num--lead" viewBox="0 0 [\d.]+ 7" [^>]*data-digits="5" aria-hidden="true" focusable="false">[\s\S]*?<\/svg><span class="car__euro" aria-hidden="true">€<\/span><\/p>/);
+  assert.match(markup, /data-order="1"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 8\.900<\/span><svg class="num num--price num--arrive" viewBox="0 0 [\d.]+ 7" [^>]*data-digits="4" aria-hidden="true" focusable="false">/);
+  assert.equal(count(markup, /num--lead/g), 1, 'one price is built on arrival: the first car\'s');
+  // The digits stand in groups of three, as the price is read: 11 900 is two digits, a wider gap, three digits.
+  const drawing = /<svg class="num num--price num--lead"[^>]*>([\s\S]*?)<\/svg>/.exec(markup)[1];
+  const starts = [...drawing.matchAll(/<g transform="translate\(([\d.]+) 0\)"/g)].map((match) => Number(match[1]));
+  assert.equal(starts.length, 5);
+  assert.ok(starts[2] - starts[1] > starts[1] - starts[0], 'the gap after the thousands is the wide one');
+  // No car's own number is drawn any more: the drawings on a car are prices.
+  assert.equal(count(markup, /<svg class="num"[ >]/g), 0);
+  // A car's words are held together, between its photograph and its two cells:
+  // beside the photograph of the first car they are one column.
+  assert.equal(count(markup, /<\/a>\s*<div class="car__text">\s*<div class="car__head" data-snap>[\s\S]*?<\/div>\s*<p class="car__actions">/g), 2);
+
+  // A car with no price says so in words; one whose price came only as text shows that text.
+  const [plain, textOnly] = assignNumbers([mapListing(makeRawListing()), mapListing(makeRawListing())]);
+  plain.price = null;
+  plain.priceText = null;
+  textOnly.price = null;
+  textOnly.priceText = '€ 9.500';
+  const wordy = renderHome({ site: sentinelSite(), listings: [plain, textOnly], checkedAt: '2026-11-22T19:33:00.000Z' });
+  assert.ok(wordy.includes('<p class="car__price car__price--words" data-snap>Prezzo su richiesta</p>'));
+  assert.ok(wordy.includes('<p class="car__price car__price--words" data-snap><span class="sr">Prezzo </span>€ 9.500</p>'));
+  assert.ok(!wordy.includes('num--price'), 'and nothing is drawn for them');
+  assert.match(wordy, /<h2 class="lot__total lot__total--lead" id="elenco-titolo">2 auto in vendita<\/h2>/, 'with no prices to read, the line that counts names none');
+  assert.deepEqual(checkPages({ 'index.html': wordy }), []);
+});
+
+test('the promises are not repeated under the first car: they stand once, in their own section', () => {
+  const markup = renderHome({ site: sentinelSite(), listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  assert.ok(!markup.includes('pledges'));
+  assert.ok(markup.includes('<section class="terms" id="acquisto"'));
+});
+
+test('what the numbers are for is said where the first of them stands: beside the opening lines, or under the first car on a phone', () => {
   const site = sentinelSite();
   site.texts.lotIntro = 'Riga sui numeri.';
   const markup = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
@@ -137,13 +174,27 @@ test('one car alone stands on its plane, with nothing to sort or filter', () => 
   assert.deepEqual(checkPages({ 'index.html': markup }), []);
 });
 
-test('the count of cars is the heading of the list: drawn large, and written out', () => {
-  const markup = renderHome({ site: sentinelSite(), listings, checkedAt: '2026-11-22T19:33:00.000Z' });
-  assert.match(markup, /<h2 class="count" id="elenco-titolo"><span class="count__figure"><span class="sr">2<\/span><svg class="num num--count" viewBox="0 0 5 7" [^>]*data-digits="1" aria-hidden="true" focusable="false">[\s\S]*?<\/svg><\/span> <span class="count__words">auto in vendita<\/span><\/h2>/);
-  // The heading, read as text, is the plain sentence.
-  const heading = /<h2 class="count"[^>]*>([\s\S]*?)<\/h2>/.exec(markup)[1].replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '');
-  assert.equal(heading, '2 auto in vendita');
+test('the count of cars is the heading of the list, in a line of type with the prices it runs between: never a drawing', () => {
+  const site = sentinelSite();
+  const markup = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  // With no sentence of the business's own, the line that counts opens the list.
+  assert.match(markup, /<div class="lot__title" data-snap>\s*<h2 class="lot__total lot__total--lead" id="elenco-titolo">2 auto in vendita, <a href="#auto-2" data-cheapest>da € 8\.900<\/a> a € 11\.900<\/h2>\s*<p class="lot__status">\s*<span class="lot__checked">Aggiornato il 22\/11 alle 20:33<\/span>\s*<span class="open" data-open-status>/);
+  assert.ok(!markup.includes('lot__say'));
+  assert.ok(!markup.includes('num--count') && !markup.includes('class="count'), 'the count is not drawn');
   assert.match(markup, /<main>\s*<section class="lot" id="elenco" aria-labelledby="elenco-titolo">/, 'the list opens the page');
+
+  // The business's own sentence opens the list when there is one; the line that counts follows it, small.
+  site.texts.lotTitle = 'Frase di apertura.';
+  const withSentence = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  assert.match(withSentence, /<div class="lot__title" data-snap>\s*<p class="lot__say">Frase di apertura\.<\/p>\s*<h2 class="lot__total" id="elenco-titolo">2 auto in vendita, <a href="#auto-2" data-cheapest>da € 8\.900<\/a> a € 11\.900<\/h2>\s*<p class="lot__status">/);
+  assert.equal(count(withSentence, /<h2 /g), count(markup, /<h2 /g), 'the sentence is not one more heading');
+  assert.deepEqual(checkPages({ 'index.html': withSentence }), []);
+
+  // One car, or cars at one price, run between nothing.
+  const one = renderHome({ site, listings: assignNumbers([mapListing(makeRawListing())]), checkedAt: '2026-11-22T19:33:00.000Z' });
+  assert.ok(one.includes('<h2 class="lot__total" id="elenco-titolo">1 auto in vendita</h2>'));
+  const same = renderHome({ site, listings: assignNumbers([mapListing(makeRawListing()), mapListing(makeRawListing())]), checkedAt: '2026-11-22T19:33:00.000Z' });
+  assert.ok(same.includes('<h2 class="lot__total" id="elenco-titolo">2 auto in vendita</h2>'));
 });
 
 test('only the first car of the list is offered the larger photo; a compound name is kept whole', () => {
@@ -254,31 +305,37 @@ test('the Instagram posts stand after the first car and before the others, shown
 
   // The count and the first car start the page; the posts come straight after them;
   // the other cars open again under a heading of their own, before the terms.
-  assert.match(markup, /<main>\s*<section class="lot" id="elenco"[^>]*>\s*<div class="lot__head" data-snap>[\s\S]*?<ol class="cars cars--first" data-first>\s*<li class="car"[\s\S]*?<\/ol>\s*<div class="tools tools--under">[\s\S]*?<\/div>\s*<p class="lot__more" data-more><a href="#altre-auto-titolo">Vai all&#39;altra auto<\/a><\/p>\s*<\/section>\s*<section class="feed" id="instagram" aria-labelledby="instagram-titolo">[\s\S]*?<\/section>\s*<section class="rest" aria-labelledby="altre-auto-titolo">\s*<div class="rest__head" data-snap>\s*<h2 id="altre-auto-titolo" data-rest-title>L&#39;altra auto<\/h2>\s*<p class="intro rest__state" data-rest-state hidden><span data-rest-words><\/span> <a href="#elenco" data-change>Cambia ordine o classe<\/a><\/p>\s*<\/div>\s*<ol class="cars" data-cars>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__none" data-none data-snap hidden>[\s\S]*?<div class="lot__foot" data-snap>[\s\S]*?<\/section>\s*<section class="terms" id="acquisto"/);
+  assert.match(markup, /<main>\s*<section class="lot" id="elenco"[^>]*>\s*<div class="lot__head lot__head--wide" data-snap>\s*<div class="lot__title" data-snap>[\s\S]*?<\/div>\s*<\/div>\s*<ol class="cars cars--first" data-first>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__more" data-more><a href="#altre-auto-titolo">Vai all&#39;altra auto<\/a><\/p>\s*<\/section>\s*<section class="feed" id="instagram" aria-labelledby="instagram-titolo">[\s\S]*?<\/section>\s*<section class="rest" aria-labelledby="altre-auto-titolo">\s*<div class="rest__head" data-snap>\s*<h2 id="altre-auto-titolo" data-rest-title>L&#39;altra auto<\/h2>\s*<\/div>\s*<div class="tools tools--rest">[\s\S]*?<\/div>\s*<p class="intro rest__state" data-rest-state data-snap hidden><span data-rest-words><\/span><\/p>\s*<ol class="cars" data-cars>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__none" data-none data-snap hidden>[\s\S]*?<div class="lot__foot" data-snap>[\s\S]*?<\/section>\s*<section class="terms" id="acquisto"/);
+  // With the posts in the page the order and the classes stand once, over the cars they govern, and nowhere above the posts.
+  assert.equal(count(markup, /<select data-sort>/g), 1);
+  assert.equal(count(markup, /class="tools tools--(head|under)"/g), 0);
+  assert.ok(!markup.includes('data-change'), 'no way back is needed: the order and the classes are right there');
   const lead = /<section class="lot" id="elenco"[\s\S]*?<\/section>/.exec(markup)[0];
   assert.equal(count(lead, /<li class="car"/g), 1, 'one car stands above the posts');
   assert.ok(!lead.includes('lot__foot'), 'and the small print waits for the end of the list');
   assert.equal(count(markup, /<li class="car"/g), 2);
   const three = renderHome({ site, listings: assignNumbers([mapListing(makeRawListing()), mapListing(makeRawListing()), mapListing(makeRawListing())]), checkedAt: '2026-11-22T19:33:00.000Z', posts });
-  // The posts stand between the order and classes and most of the cars they govern: a link
-  // under the first car leads to the others and says how many they are; their heading says the same.
+  // A link under the first car leads to the others and says how many they are; their heading says the same.
   assert.ok(three.includes('<p class="lot__more" data-more><a href="#altre-auto-titolo">Vai alle altre 2 auto</a></p>'));
   assert.ok(three.includes('<h2 id="altre-auto-titolo" data-rest-title>Le altre 2 auto</h2>'));
-  // The order and the class in force are shown at the others only once the script can change them.
-  assert.equal(count(three, /data-rest-state hidden/g), 1);
+  // The line that speaks when a class leaves no other car is the script's to show.
+  assert.equal(count(three, /data-rest-state data-snap hidden/g), 1);
   assert.deepEqual(checkPages({ 'index.html': three }), []);
   assert.ok(markup.includes('<h2 id="instagram-titolo">Titolo di prova</h2>'));
   assert.ok(markup.includes('<p class="intro">Riga di prova.</p>'));
   assert.equal(count(markup, /<li class="post"/g), 3);
   for (const post of posts) {
     assert.ok(markup.includes(`src="instagram/${post.image}" width="${post.width}" height="${post.height}"`), 'the photo is the site\'s own copy, with its measures');
-    assert.equal(count(markup, new RegExp(`href="${post.url}"`, 'g')), 2, 'photo and text both lead to the post');
+    assert.equal(count(markup, new RegExp(`href="${post.url}"`, 'g')), 1, 'the photo is the one link to the post');
   }
   assert.ok(!/cdninstagram|fbcdn/.test(markup), 'nothing is loaded from Instagram');
   assert.ok(markup.includes('<time datetime="2026-11-20">20 novembre 2026</time>'));
   assert.ok(markup.includes('Video, <time datetime="2026-09-23">23 settembre 2026</time>'), 'a video says so');
-  assert.ok(markup.includes('>Guarda il post<span class="sr">, foto su Instagram</span>'), 'a post with no caption still has a link with words');
-  assert.match(markup, /<a class="btn" href="https:\/\/www\.instagram\.com\/profilo\.sentinella\/" target="_blank" rel="noopener">Seguici su Instagram/);
+  assert.ok(markup.includes('<span class="sr">Guarda il post, foto su Instagram</span>'), 'a post with no caption still has a link with words');
+  assert.ok(markup.includes('<span class="sr">Prima consegna., foto su Instagram</span>'), 'what was written under a post names its link');
+  assert.ok(!markup.includes('post__text'), 'under a photo stands the day and nothing else');
+  assert.equal(count(markup, /<p class="post__date">/g), 3);
+  assert.match(markup, /<a class="btn btn--paper feed__follow" href="https:\/\/www\.instagram\.com\/profilo\.sentinella\/" target="_blank" rel="noopener">Seguici su Instagram <span class="feed__handle">@profilo\.sentinella<\/span>/);
   assert.deepEqual(checkPages({ 'index.html': markup }), []);
   for (const leaked of ['Vecchio', '3345973246', 'Filippis', 'Catanzaro', '_scuderiadelvecchio_']) {
     assert.ok(!markup.includes(leaked), `a template contains the hardcoded fact "${leaked}"`);
@@ -314,11 +371,14 @@ test('text read on Instagram is escaped', () => {
 });
 
 test('an empty lot still gives the visitor a way forward', () => {
-  const markup = renderHome({ site: sentinelSite(), listings: [], checkedAt: '2026-11-22T19:33:00.000Z' });
+  const site = sentinelSite();
+  site.texts.lotTitle = 'Frase di apertura.';
+  const markup = renderHome({ site, listings: [], checkedAt: '2026-11-22T19:33:00.000Z' });
   assert.ok(markup.includes('In questo momento l\'elenco è vuoto') || markup.includes('In questo momento l&#39;elenco è vuoto'));
   assert.ok(markup.includes('tel:+393990001122'));
   assert.ok(!markup.includes('<li class="car"'));
-  assert.ok(markup.includes('<span class="count__figure"><span class="sr">0</span>'), 'the count says zero');
+  assert.ok(markup.includes('<h2 class="lot__total lot__total--lead" id="elenco-titolo">Auto in vendita</h2>'), 'the heading counts nothing');
+  assert.ok(!markup.includes('lot__say'), 'and the sentence about cars and prices waits for a car');
   assert.ok(!markup.includes('data-sort') && !markup.includes('class="chip"'), 'and there is nothing to sort or filter');
 
   // The posts, when there are any, still follow.

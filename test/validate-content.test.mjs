@@ -117,6 +117,21 @@ test('items to confirm with the business surface as warnings', () => {
   assert.ok(result.warnings.some((message) => message.includes('Orario del mattino')));
 });
 
+test('the sentence that opens the car list is optional, short plain text', () => {
+  const site = makeSite();
+  assert.deepEqual(validateContent(site).errors, [], 'absent is fine');
+  site.texts.lotTitle = '';
+  assert.deepEqual(validateContent(site).errors, [], 'empty is fine');
+  site.texts.lotTitle = 'Prima il prezzo.';
+  assert.deepEqual(validateContent(site).errors, []);
+  site.texts.lotTitle = 'x'.repeat(91);
+  assert.ok(hasError(validateContent(site), 'texts.lotTitle'), 'a headline, not a paragraph');
+  site.texts.lotTitle = 7;
+  assert.ok(hasError(validateContent(site), 'texts.lotTitle'));
+  site.texts.lotTitle = '<b>Prima il prezzo</b>';
+  assert.ok(validateContent(site).errors.length > 0, 'and no HTML in it');
+});
+
 test('the two lines of the Instagram section are optional, short plain text', () => {
   const site = makeSite();
   assert.deepEqual(validateContent(site).errors, [], 'absent is fine');

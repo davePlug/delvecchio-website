@@ -18,7 +18,7 @@ import { numerals } from './lib/numerals.mjs';
 import { imageUrl } from '../scripts/lib/parse-listings.mjs';
 import {
   DAYS, DAY_NAMES, SCHEMA_DAYS, bodyLabel, capitalize, carName, formatCheckedAt, formatDate, formatKm,
-  formatPhone, formatPrice, formatRange, formatYear, hoursSummary, sortNewestFirst, whatsappDigits,
+  formatPhone, formatPrice, formatRange, formatYear, groupThousands, hoursSummary, sortNewestFirst, whatsappDigits,
 } from './lib/format.mjs';
 
 const NEW_TAB = trusted('target="_blank" rel="noopener"');
@@ -55,6 +55,16 @@ function unbroken(name) {
 /** The digits of a phone number in groups a drawn number can break between: "334 597 3246" stays, a long run is cut in fours. */
 function digitGroups(phone) {
   return formatPhone(phone).split(/\s+/).flatMap((group) => group.replace(/\D/g, '').match(/\d{1,4}/g) ?? []);
+}
+
+/** A price a drawing can show: a whole number of euro above zero. */
+function hasPrice(listing) {
+  return Number.isInteger(listing.price) && listing.price > 0;
+}
+
+/** The digits of a price as they are drawn, in groups of three: 36900 -> "36 900". */
+function priceDigits(price) {
+  return groupThousands(price).replace(/\./g, ' ');
 }
 
 /* ------------------------------------------------------------------ shell */
@@ -195,21 +205,30 @@ function car(site, listing, order) {
         width="480" height="360" alt="" decoding="async" referrerpolicy="no-referrer"
         loading="${order < 2 ? 'eager' : 'lazy'}" data-fallback="assets/foto-in-arrivo.svg">`
     : html`<img src="assets/foto-in-arrivo.svg" width="480" height="360" alt="">`;
+  // What a car costs is the number drawn on it, the euro sign set after it;
+  // the same price stands beside the drawing as text. The price of the car
+  // that opens the list is built as the page opens (`num--lead`). A car with
+  // no price says so in words.
+  const cost = hasPrice(listing)
+    ? html`<p class="car__price" data-snap><span class="sr">Prezzo ${price}</span>${numerals(priceDigits(listing.price), { className: first ? 'num num--price num--lead' : 'num num--price num--arrive' })}<span class="car__euro" aria-hidden="true">€</span></p>`
+    : html`<p class="car__price car__price--words" data-snap>${listing.priceText ? html`<span class="sr">Prezzo </span>` : ''}${price}</p>`;
   return html`<li class="car" id="auto-${listing.number}" data-number="${listing.number}" data-order="${order}"
       data-price="${listing.price ?? ''}" data-km="${listing.km ?? ''}" data-class="${slug(bodyLabel(listing.body))}">
     <a class="car__photo" href="${listing.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true">${photo}</a>
-    <p class="car__num" data-snap><span class="sr">Numero ${listing.number}</span><span class="car__n" aria-hidden="true">N.</span>${numerals(listing.number)}</p>
-    <div class="car__head" data-snap>
-      <h3 class="car__name" data-snap="lead"><a href="${listing.url}" ${NEW_TAB}>${unbroken(name)}<span class="sr">, scheda su AutoScout24</span>${NEW_TAB_NOTE}</a></h3>
-      <p class="car__price" data-snap="lead"><span class="sr">Prezzo </span>${price}</p>
+    <div class="car__text">
+      <div class="car__head" data-snap>
+        <h3 class="car__name"><a href="${listing.url}" ${NEW_TAB}>${unbroken(name)}<span class="sr">, scheda su AutoScout24</span>${NEW_TAB_NOTE}</a></h3>
+        <p class="car__ref"><span class="sr">Numero ${listing.number}</span><span aria-hidden="true">N. ${listing.number}</span></p>
+      </div>
+      ${cost}
+      <dl class="car__facts" data-snap>
+        <div><dt>Anno</dt><dd>${formatYear(listing)}</dd></div>
+        <div><dt>Chilometri</dt><dd>${formatKm(listing.km)}</dd></div>
+        <div><dt>Alimentazione</dt><dd>${listing.fuel ?? 'alimentazione non indicata'}</dd></div>
+        <div><dt>Cambio</dt><dd>${listing.gearbox ?? 'cambio non indicato'}</dd></div>
+      </dl>
+      ${listing.version ? html`<p class="car__version" data-snap>${listing.version}</p>` : ''}
     </div>
-    <dl class="car__facts" data-snap>
-      <div><dt>Anno</dt><dd>${formatYear(listing)}</dd></div>
-      <div><dt>Chilometri</dt><dd>${formatKm(listing.km)}</dd></div>
-      <div><dt>Alimentazione</dt><dd>${listing.fuel ?? 'alimentazione non indicata'}</dd></div>
-      <div><dt>Cambio</dt><dd>${listing.gearbox ?? 'cambio non indicato'}</dd></div>
-    </dl>
-    ${listing.version ? html`<p class="car__version" data-snap>${listing.version}</p>` : ''}
     <p class="car__actions">
       <a class="car__wa" href="${whatsappUrl(site, message)}" ${NEW_TAB}>Scrivi su WhatsApp<span class="sr"> per la numero ${listing.number}, ${name}</span>${NEW_TAB_NOTE}</a>
       <a class="car__more" href="${listing.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true">Scheda su AutoScout24</a>
@@ -220,12 +239,13 @@ function car(site, listing, order) {
 /**
  * What goes with the head of the list: the line that says what the cars'
  * numbers are for, the order and the classes, the line that counts a class.
- * They stand twice in the page and show once: beside the count from a tablet
- * up (`head`), under the first car on a phone (`under`), where above it they
- * would push that car off the first screen.
+ * With the Instagram posts in the page they stand once, over the other cars
+ * (`rest`). With none they stand twice and show once: beside the opening
+ * lines from a tablet up (`head`), under the first car on a phone (`under`),
+ * where above it they would push that car off the first screen.
  * Each is written in the order it is seen in: on a phone the order comes
- * first and the classes slide beside it; in the table beside the count the
- * order is the cell after the last class.
+ * first and the classes slide beside it; in the table beside the opening
+ * lines the order is the cell after the last class.
  * With one car alone there is nothing to sort or filter (`chips` is empty).
  */
 function tools(site, chips, total, place) {
@@ -247,17 +267,20 @@ function tools(site, chips, total, place) {
   return html`<div class="tools tools--${place}">
     ${intro ? html`<p class="lot__intro" data-snap>${intro}</p>` : ''}
     ${chips.length > 0 ? html`<div class="controls">
-      ${place === 'head' ? html`${classes}
-      ${sort}` : html`${sort}
-      ${classes}`}
+      ${place === 'under' ? html`${sort}
+      ${classes}` : html`${classes}
+      ${sort}`}
     </div>
     <p class="lot__count" data-count data-snap aria-live="polite" hidden></p>` : ''}
   </div>`;
 }
 
 /**
- * The cars. The first of the list stands alone on its plane, straight under
- * the count; the others follow in a list of their own. `between` is what
+ * The cars. The list opens on a sentence of the business's own
+ * (`texts.lotTitle`), then on how many cars there are and between which
+ * prices: a line of type, and the heading of the list. With no sentence that
+ * line is the opening line. The first car stands alone on its plane, straight
+ * under them; the others follow in a list of their own. `between` is what
  * stands after the first car and before the others (the Instagram posts):
  * when there is something, the others open again under a heading of their
  * own, and a link under the first car leads to them.
@@ -273,19 +296,31 @@ function lot(site, listings, checkedAt, between = '') {
   const chips = others.length === 0 ? [] : [...classes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'it'));
   // The count says "for sale", not "today": when the refresh fails the last
   // good list stays up, and the time of the last check beside it tells the truth.
-  // The number is drawn large; the same number is in the heading as text.
-  const title = html`<h2 class="count" id="elenco-titolo"><span class="count__figure"><span class="sr">${ordered.length}</span>${numerals(ordered.length, { className: 'num num--count' })}</span> <span class="count__words">auto in vendita</span></h2>`;
-  const status = html`<p class="lot__status">
-      ${checkedAt ? html`<span class="lot__checked">Aggiornato il ${formatCheckedAt(checkedAt)}</span>` : ''}
-      <span class="open" data-open-status>${hoursSummary(site.hours)}</span>
-    </p>`;
+  // With it, the lowest and the highest price of the list, read from the cars themselves.
+  const prices = ordered.filter(hasPrice).map((listing) => listing.price);
+  const low = Math.min(...prices);
+  const high = Math.max(...prices);
+  // The lowest price is the way to the cheapest car: a plain link to it, which
+  // the small script turns into "lowest price first".
+  const cheapest = ordered.filter(hasPrice).sort((a, b) => a.price - b.price || a.number - b.number)[0];
+  const range = prices.length > 1 && low < high
+    ? html`, <a href="#auto-${cheapest.number}" data-cheapest>da € ${groupThousands(low)}</a> a € ${groupThousands(high)}`
+    : '';
+  const total = ordered.length === 0 ? 'Auto in vendita' : html`${ordered.length} auto in vendita${range}`;
+  // The sentence speaks of cars and their prices: an empty list does not open on it.
+  const say = ordered.length === 0 ? '' : site.texts.lotTitle;
+  const title = html`${say ? html`<p class="lot__say">${say}</p>` : ''}
+      <h2 class="lot__total${say ? '' : ' lot__total--lead'}" id="elenco-titolo">${total}</h2>
+      <p class="lot__status">
+        ${checkedAt ? html`<span class="lot__checked">Aggiornato il ${formatCheckedAt(checkedAt)}</span>` : ''}
+        <span class="open" data-open-status>${hoursSummary(site.hours)}</span>
+      </p>`;
 
   if (ordered.length === 0) {
     return html`<section class="lot lot--empty" id="elenco" aria-labelledby="elenco-titolo">
   <div class="lot__head" data-snap>
     <div class="lot__title" data-snap>
       ${title}
-      ${status}
     </div>
   </div>
   <p class="lot__none" data-snap>In questo momento l'elenco è vuoto. Chiamaci al <a href="tel:${site.contact.phone}">${formatPhone(site.contact.phone)}</a>: ti diciamo noi quali auto stanno arrivando.</p>
@@ -296,17 +331,20 @@ function lot(site, listings, checkedAt, between = '') {
 ${between}`;
   }
 
-  const opening = html`<div class="lot__head" data-snap>
+  // With the posts between the first car and the others, the order and the
+  // classes stand once, with the others they govern (the owner, 2026-11-27):
+  // the opening lines then have the whole width to themselves.
+  const split = Boolean(between) && others.length > 0;
+  const opening = html`<div class="lot__head${split ? ' lot__head--wide' : ''}" data-snap>
     <div class="lot__title" data-snap>
       ${title}
-      ${status}
     </div>
-    ${tools(site, chips, ordered.length, 'head')}
+    ${split ? '' : tools(site, chips, ordered.length, 'head')}
   </div>
   <ol class="cars cars--first" data-first>
     ${car(site, first, 0)}
   </ol>
-  ${tools(site, chips, ordered.length, 'under')}`;
+  ${split ? '' : tools(site, chips, ordered.length, 'under')}`;
   const rest = others.length === 0 ? '' : html`<ol class="cars" data-cars>
     ${others.map((listing, index) => car(site, listing, index + 1))}
   </ol>
@@ -317,7 +355,7 @@ ${between}`;
   </div>`;
 
   // With nothing between them, or no other cars, the list is one section.
-  if (!between || others.length === 0) {
+  if (!split) {
     return html`<section class="lot" id="elenco" aria-labelledby="elenco-titolo">
   ${opening}
   ${rest}
@@ -326,11 +364,11 @@ ${between}`;
 ${between}`;
   }
 
-  // The posts stand between the first car and the others, and so between the
-  // order and the classes and most of what they govern. Two things bridge
-  // them: under the first car, a link to the others that says how many they
-  // are; at the others, the order and the class in force with a link back
-  // (shown by the script, which is what makes them changeable).
+  // The posts stand between the first car and the others. Under the first
+  // car a link leads to the others and says how many they are; the others
+  // open under a heading that says the same, with the order and the classes
+  // straight under it. A class with one car leaves no other to show: a line
+  // (filled by the script) says so.
   const howMany = others.length === 1 ? 'L\'altra auto' : `Le altre ${others.length} auto`;
   const goThere = others.length === 1 ? 'Vai all\'altra auto' : `Vai alle altre ${others.length} auto`;
   return html`<section class="lot" id="elenco" aria-labelledby="elenco-titolo">
@@ -341,21 +379,21 @@ ${between}
 <section class="rest" aria-labelledby="altre-auto-titolo">
   <div class="rest__head" data-snap>
     <h2 id="altre-auto-titolo" data-rest-title>${howMany}</h2>
-    <p class="intro rest__state" data-rest-state hidden><span data-rest-words></span> <a href="#elenco" data-change>Cambia ordine o classe</a></p>
   </div>
+  ${tools(site, chips, ordered.length, 'rest')}
+  <p class="intro rest__state" data-rest-state data-snap hidden><span data-rest-words></span></p>
   ${rest}
   ${closing}
 </section>`;
 }
 
-/** One Instagram post: its photo in a 4:5 rectangle of whole cells, then the day and what was written under it. */
+/** One Instagram post: its photo in a 4:5 rectangle of whole cells, which is the link, then the day. What was written under it is the link's name. */
 function post(item) {
   const day = formatDate(item.date);
   const what = item.kind === 'video' ? 'video' : item.kind === 'album' ? 'album di foto' : 'foto';
   return html`<li class="post" data-snap>
-    <a class="post__photo" href="${item.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true"><img src="instagram/${item.image}" width="${item.width}" height="${item.height}" alt="" loading="lazy" decoding="async"></a>
+    <a class="post__photo" href="${item.url}" ${NEW_TAB}><img src="instagram/${item.image}" width="${item.width}" height="${item.height}" alt="" loading="lazy" decoding="async"><span class="sr">${item.caption || 'Guarda il post'}, ${what} su Instagram</span>${NEW_TAB_NOTE}</a>
     <p class="post__date">${item.kind === 'video' ? 'Video, ' : ''}<time datetime="${item.date}">${day}</time></p>
-    <p class="post__text"><a href="${item.url}" ${NEW_TAB}>${item.caption || 'Guarda il post'}<span class="sr">, ${what} su Instagram</span>${NEW_TAB_NOTE}</a></p>
   </li>`;
 }
 
@@ -368,6 +406,9 @@ function post(item) {
 function feed(site, posts) {
   const profile = site.contact.instagramUrl;
   if (!profile || !Array.isArray(posts) || posts.length === 0) return '';
+  // The profile's name, read from its address: it stands in the button, so the visitor knows where it leads.
+  const name = profile.replace(/[/?#]+$/, '').split('/').pop() || '';
+  const handle = /^[\w.]+$/.test(name) && !name.includes('instagram.com') ? name : '';
   return html`<section class="feed" id="instagram" aria-labelledby="instagram-titolo">
   <div class="feed__head" data-snap>
     <h2 id="instagram-titolo">${site.texts.instagramTitle || 'Su Instagram'}</h2>
@@ -376,7 +417,7 @@ function feed(site, posts) {
   <ol class="posts">
     ${posts.map((item) => post(item))}
   </ol>
-  <p class="feed__foot" data-snap><a class="btn" href="${profile}" ${NEW_TAB}>Seguici su Instagram${NEW_TAB_NOTE}</a></p>
+  <p class="feed__foot" data-snap><a class="btn btn--paper feed__follow" href="${profile}" ${NEW_TAB}>Seguici su Instagram${handle ? html` <span class="feed__handle">@${handle}</span>` : ''}${NEW_TAB_NOTE}</a></p>
 </section>`;
 }
 

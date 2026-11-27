@@ -55,6 +55,7 @@ Open, to be supplied or confirmed by the business:
 - Showroom and team photos, a few lines of their story.
 - Morning opening time: AutoScout24 says 9:00, Subito says 8:30.
 - Permission to show Luigi's and Biagio's names.
+- Confirmation of the sentence that opens the car list (`texts.lotTitle`), and whatever the dealer wants said about what a price includes (warranty, transfer of ownership, a service before delivery): nothing is said about it today.
 - Domain name.
 
 ## Brand Commitments
@@ -63,6 +64,7 @@ Open, to be supplied or confirmed by the business:
 - Logo: two linked loops with a blue triangle between them, the mark on the dealer's Instagram graphics. The owner supplied it as an image on 2026-11-27; it was redrawn as a vector from that image (`content/images/logo.svg`, proportions measured on the dealer's own graphics, blue `#0071bc`) and the site uses it. The original vector file has not been supplied.
 - Tone of the look, in the owner's words (2026-11-25): "elegant and classy". Wrong would be too luxury, too plain, or still sporty. The first thing a visitor should believe: "people I can trust".
 - On 2026-11-27 the owner asked to "redesign the whole website to be more creative and artistic", said that nothing of the previous look had to survive and that no look was ruled out "as long as people still trust the dealer". Trust stays the first belief; the limits of 2026-11-25 on luxury and sport no longer bind.
+- On 2026-11-27, seeing that redesign built, the owner asked to "tone down the header with the number of cars available that shouldn't be so prominent" and to "focus more on communicating the price worthiness of the business". The site answers with prices and with what the dealer has promised, not with adjectives: each price is the number drawn on its car, the list is headed by the lowest and the highest price, and the opening sentence (`texts.lotTitle`) invites the buyer to have the car checked by their own mechanic. The business has given no claim that its prices are low, fair or the best, and the site makes none.
 
 ## Evidence on Hand
 
@@ -72,11 +74,11 @@ Open, to be supplied or confirmed by the business:
 - Ad boilerplate text stating the inspection, trade-in and financing promises.
 - Instagram `_scuderiadelvecchio_`, Facebook page "Scuderia Del Vecchio S.a.s.", Subito shop page.
 
-Absent, never to be fabricated: years in business, customer reviews or ratings, official-dealer status for any brand, financing rates, warranties, awards.
+Absent, never to be fabricated: years in business, customer reviews or ratings, official-dealer status for any brand, financing rates, warranties, awards, and any grading of the prices (lowest, best, fair).
 
 ## Product Principles
 
-1. The lot is the proof: real cars at real prices come before any claim about the business. The count of cars opens the home page and the first car stands on the first screen; the dealer's latest Instagram posts follow that car, and the other cars follow the posts (the owner's choices of 2026-11-27).
+1. The lot is the proof: real cars at real prices come before any claim about the business. The home page opens on one sentence that restates a promise of the dealer's own, and on the first car with what it costs drawn large; how many cars there are is a line of type. The dealer's latest Instagram posts follow that car, and the other cars follow the posts (the owner's choices of 2026-11-27).
 2. One number, one tap: every route ends at a call or a WhatsApp message to the dealer.
 3. Say only what the business has said itself; mark what still needs their confirmation.
 4. One file to change: an update must never require touching a template.

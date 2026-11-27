@@ -98,8 +98,9 @@ export function validateContent(site, { imageExists } = {}) {
   }
 
   for (const key of ['lotIntro', 'promisesIntro', 'contactIntro']) need(isText(site.texts[key]), `"texts.${key}" è obbligatorio.`);
-  // The Instagram section: both lines are optional (an empty title falls back to a plain one).
-  for (const [key, max] of [['instagramTitle', 60], ['instagramIntro', 160]]) {
+  // The sentence that opens the car list is optional (with none, the line that counts the cars opens it).
+  // So are both lines of the Instagram section (an empty title falls back to a plain one).
+  for (const [key, max] of [['lotTitle', 90], ['instagramTitle', 60], ['instagramIntro', 160]]) {
     const value = site.texts[key];
     if (value !== undefined && value !== '') need(typeof value === 'string' && value.length <= max, `"texts.${key}" deve essere un testo di al massimo ${max} caratteri, oppure vuoto.`);
   }
