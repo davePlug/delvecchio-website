@@ -4,6 +4,9 @@ dist/
 # This project has no dependencies; keep it that way.
 node_modules/
 
+# What the assistant read on the Instagram profile, before scripts/sync-instagram.mjs checks it
+.instagram-capture/
+
 # Local noise
 .DS_Store
 *.tmp

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { renderHome, renderNotFound, renderPrivacy } from '../src/render.mjs';
 import { checkPages, imageSize } from '../scripts/build.mjs';
 import { assignNumbers, mapListing } from '../scripts/lib/parse-listings.mjs';
-import { makeRawListing, makeSite } from './helpers.mjs';
+import { makePost, makeRawListing, makeSite } from './helpers.mjs';
 
 function sentinelSite() {
   return makeSite({
@@ -109,6 +109,73 @@ test('the home page opens its fascia onto the masthead and closes that with a tr
     assert.ok(page.includes('<header class="fascia">'));
     assert.ok(!page.includes('fascia--open') && !page.includes('class="trim"') && !page.includes('class="mast'));
   }
+});
+
+function sentinelSiteWithInstagram() {
+  const site = sentinelSite();
+  site.contact.instagramUrl = 'https://www.instagram.com/profilo.sentinella/';
+  site.texts.instagramTitle = 'Titolo di prova';
+  site.texts.instagramIntro = 'Riga di prova.';
+  return site;
+}
+
+test('the Instagram posts stand before the car list, shown from the site\'s own copies', () => {
+  const site = sentinelSiteWithInstagram();
+  const posts = [
+    makePost({ caption: 'Prima consegna.' }),
+    makePost({ kind: 'video', width: 1080, height: 1920, date: '2026-09-23' }),
+    makePost({ caption: '' }),
+  ];
+  posts[1].url = `https://www.instagram.com/reel/${posts[1].code}/`;
+  const markup = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z', posts });
+
+  assert.match(markup, /<main>\s*<section class="feed" id="instagram" aria-labelledby="instagram-titolo">[\s\S]*?<\/section>\s*<section class="lot" id="elenco"/);
+  assert.ok(markup.includes('<h2 id="instagram-titolo">Titolo di prova</h2>'));
+  assert.ok(markup.includes('<p class="intro">Riga di prova.</p>'));
+  assert.equal((markup.match(/<li class="post">/g) ?? []).length, 3);
+  for (const post of posts) {
+    assert.ok(markup.includes(`src="instagram/${post.image}"`), 'the photo is the site\'s own copy');
+    assert.equal((markup.match(new RegExp(`href="${post.url}"`, 'g')) ?? []).length, 2, 'photo and text both lead to the post');
+  }
+  assert.ok(!/cdninstagram|fbcdn/.test(markup), 'nothing is loaded from Instagram');
+  assert.ok(markup.includes('<time datetime="2026-11-20">20 novembre 2026</time>'));
+  assert.ok(markup.includes('Video, <time datetime="2026-09-23">23 settembre 2026</time>'), 'a video says so');
+  assert.equal((markup.match(/post__photo--tall/g) ?? []).length, 1, 'only the photo taller than its opening may slip');
+  assert.equal((markup.match(/style="--spare: /g) ?? []).length, 1);
+  assert.ok(markup.includes('style="--spare: 29.7"'), 'a 9:16 cover in a 4:5 opening has 29.7% of its height to spare');
+  assert.ok(markup.includes('>Guarda il post<span class="sr">, foto su Instagram</span>'), 'a post with no caption still has a link with words');
+  assert.match(markup, /<a class="btn" href="https:\/\/www\.instagram\.com\/profilo\.sentinella\/" target="_blank" rel="noopener">Seguici su Instagram/);
+  assert.deepEqual(checkPages({ 'index.html': markup }), []);
+  for (const leaked of ['Vecchio', '3345973246', 'Filippis', 'Catanzaro', '_scuderiadelvecchio_']) {
+    assert.ok(!markup.includes(leaked), `a template contains the hardcoded fact "${leaked}"`);
+  }
+
+  // The title is optional; the sentence too.
+  site.texts.instagramTitle = '';
+  site.texts.instagramIntro = '';
+  const plain = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z', posts });
+  assert.ok(plain.includes('<h2 id="instagram-titolo">Su Instagram</h2>'));
+  assert.ok(!/<div class="feed__head">[\s\S]*?class="intro"[\s\S]*?<\/div>\s*<ol class="posts">/.test(plain));
+});
+
+test('with no posts, or no profile address, the page is the one without the section', () => {
+  const site = sentinelSiteWithInstagram();
+  const without = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  assert.ok(!without.includes('class="feed"') && !without.includes('id="instagram"'));
+  assert.equal(renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z', posts: [] }), without);
+  assert.match(without, /<main>\s*<section class="lot" id="elenco"/);
+
+  site.contact.instagramUrl = '';
+  assert.ok(!renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z', posts: [makePost()] }).includes('class="feed"'));
+});
+
+test('text read on Instagram is escaped', () => {
+  const site = sentinelSiteWithInstagram();
+  const posts = [makePost({ caption: '"><img src=x onerror=alert(1)><script>alert(2)</script>' })];
+  const markup = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z', posts });
+  assert.ok(!markup.includes('<script>alert') && !markup.includes('<img src=x'));
+  assert.ok(markup.includes('&quot;&gt;&lt;img src=x onerror=alert(1)&gt;'));
+  assert.deepEqual(checkPages({ 'index.html': markup }), []);
 });
 
 test('an empty lot still gives the visitor a way forward', () => {

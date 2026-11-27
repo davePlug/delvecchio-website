@@ -100,3 +100,21 @@ test('items to confirm with the business surface as warnings', () => {
   const result = validateContent(site);
   assert.ok(result.warnings.some((message) => message.includes('Orario del mattino')));
 });
+
+test('the two lines of the Instagram section are optional, short plain text', () => {
+  const site = makeSite();
+  assert.deepEqual(validateContent(site).errors, [], 'absent is fine');
+  site.texts.instagramTitle = '';
+  site.texts.instagramIntro = '';
+  assert.deepEqual(validateContent(site).errors, [], 'empty is fine');
+  site.texts.instagramTitle = 'Su Instagram';
+  site.texts.instagramIntro = 'Le ultime consegne.';
+  assert.deepEqual(validateContent(site).errors, []);
+  site.texts.instagramTitle = 'x'.repeat(61);
+  assert.ok(hasError(validateContent(site), 'texts.instagramTitle'));
+  site.texts.instagramTitle = 7;
+  assert.ok(hasError(validateContent(site), 'texts.instagramTitle'));
+  site.texts.instagramTitle = 'Su Instagram';
+  site.texts.instagramIntro = '<b>Le ultime consegne</b>';
+  assert.ok(hasError(validateContent(site), 'texts.instagramIntro'));
+});

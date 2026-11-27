@@ -88,6 +88,11 @@ export function validateContent(site, { imageExists } = {}) {
   need(isText(site.business.tagline), '"business.tagline" è obbligatorio.');
 
   for (const key of ['lotIntro', 'promisesIntro', 'contactIntro']) need(isText(site.texts[key]), `"texts.${key}" è obbligatorio.`);
+  // The Instagram section: both lines are optional (an empty title falls back to a plain one).
+  for (const [key, max] of [['instagramTitle', 60], ['instagramIntro', 160]]) {
+    const value = site.texts[key];
+    if (value !== undefined && value !== '') need(typeof value === 'string' && value.length <= max, `"texts.${key}" deve essere un testo di al massimo ${max} caratteri, oppure vuoto.`);
+  }
 
   // Contact
   need(PHONE_RE.test(site.contact.phone ?? ''), '"contact.phone" va scritto con prefisso e senza spazi, per esempio "+393331234567".');

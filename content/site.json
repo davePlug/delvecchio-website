@@ -5,12 +5,15 @@
     "Orari: una lista di fasce per ogni giorno, scritte \"09:00-13:00\". Lista vuota [] = chiuso.",
     "Telefono: con prefisso e senza spazi, per esempio \"+393331234567\".",
     "Le auto NON si modificano qui: arrivano da sole da AutoScout24 (file data/listings.json, generato).",
+    "Nemmeno i post di Instagram si modificano qui: li legge un assistente dal profilo (file data/instagram.json, generato).",
     "Dopo ogni modifica esegui: npm run verify. Le istruzioni complete sono in AGENTS.md."
   ],
   "_toConfirm": [
     "Partita IVA e sede legale: la P.IVA è obbligatoria nella home page (finché manca, il sito mostra \"P.IVA non ancora inserita\").",
     "Orario di apertura del mattino: AutoScout24 indica 9:00, Subito indica 8:30.",
     "Indirizzo esatto del profilo Instagram e della pagina Facebook.",
+    "Consenso a mostrare sul sito i post di Instagram, anche quelli in cui compaiono clienti.",
+    "Titolo e frase della sezione Instagram nella home page (\"texts.instagramTitle\" e \"texts.instagramIntro\").",
     "Consenso a mostrare i nomi di Luigi e Biagio Del Vecchio.",
     "Consenso a ripubblicare sul sito dati e foto delle auto.",
     "Servizi di officina, carrozzeria e gommista: confermare l'elenco e se sono nella stessa sede.",
@@ -26,7 +29,9 @@
   "texts": {
     "lotIntro": "Ogni auto ha il suo numero: per informazioni basta dircelo.",
     "promisesIntro": "Prima di decidere puoi controllare tutto, con chi vuoi tu.",
-    "contactIntro": "Le auto si vedono meglio dal vivo: passa a trovarci in Viale De Filippis."
+    "contactIntro": "Le auto si vedono meglio dal vivo: passa a trovarci in Viale De Filippis.",
+    "instagramTitle": "La Scuderia su Instagram",
+    "instagramIntro": "Una tradizione di famiglia: le consegne e le novità, raccontate da noi."
   },
   "contact": {
     "phone": "+393345973246",

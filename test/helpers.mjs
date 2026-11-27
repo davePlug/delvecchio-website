@@ -41,6 +41,52 @@ export function makePage({ listings = [], total = listings.length, slug = 'scude
     + `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify(data)}</script></body></html>`;
 }
 
+let postCounter = 0;
+
+/** One post as the agent writes it in a capture: invented values, real shapes. */
+export function makeRawPost(overrides = {}) {
+  postCounter += 1;
+  const code = overrides.code ?? `Dtest${String(postCounter).padStart(6, '0')}`;
+  return {
+    url: `https://www.instagram.com/profilo.prova/p/${code}/`,
+    postedAt: '2026-11-20T09:15:00.000Z',
+    kind: 'photo',
+    caption: 'Tanta buona strada!\n\nUn\'altra consegna in sede. #consegna',
+    imageUrl: `https://scontent-fco2-1.cdninstagram.com/v/t51.2885-15/${code}_n.jpg?stp=dst-jpg_e35&_nc_ht=scontent-fco2-1.cdninstagram.com&oh=00_Abc&oe=6750AAAA`,
+    ...overrides,
+  };
+}
+
+export function makeCapture({ posts = [makeRawPost()], account = 'profilo.prova', capturedAt = '2026-11-27T08:40:00.000Z' } = {}) {
+  return { account, capturedAt, posts };
+}
+
+/** The first bytes of a PNG of the given size, padded to `bytes`. */
+export function makePng(width = 1080, height = 1350, bytes = 64) {
+  const png = Buffer.alloc(Math.max(bytes, 32));
+  png.writeUInt32BE(0x89504e47, 0);
+  png.writeUInt32BE(width, 16);
+  png.writeUInt32BE(height, 20);
+  return png;
+}
+
+/** One stored post, as it stands in data/instagram.json. */
+export function makePost(overrides = {}) {
+  postCounter += 1;
+  const code = overrides.code ?? `Dsite${String(postCounter).padStart(6, '0')}`;
+  return {
+    code,
+    url: `https://www.instagram.com/p/${code}/`,
+    date: '2026-11-20',
+    kind: 'photo',
+    caption: 'Didascalia di prova.',
+    image: `${code}.jpg`,
+    width: 1080,
+    height: 1350,
+    ...overrides,
+  };
+}
+
 export function makeSite(overrides = {}) {
   return {
     business: { name: 'Scuderia Del Vecchio', signName: 'Del Vecchio', city: 'Catanzaro', tagline: 'Auto usate a Catanzaro.' },

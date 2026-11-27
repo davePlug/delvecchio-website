@@ -38,6 +38,20 @@ Per aggiornarle subito: su github.com vai su **Actions → Sito → Run workflow
 
 Se AutoScout24 non risponde, il sito continua a mostrare l'ultimo elenco valido e GitHub manda un'email di avviso.
 
+## I post di Instagram
+
+In cima alla home page, prima delle auto, ci sono gli **ultimi tre post** del profilo Instagram. Nemmeno questi si modificano qui: si pubblicano su Instagram, come sempre.
+
+Instagram non offre un elenco pubblico dei post. Per questo li legge un assistente (Claude) una volta al giorno, aprendo il profilo in un normale browser, senza accedere: copia data, testo e foto dei post più recenti, e uno script del sito controlla tutto prima di salvarlo. Le foto vengono copiate nel sito: chi visita il sito non viene mai collegato a Instagram.
+
+Cose da sapere:
+
+- La lettura parte dal computer dove è aperta l'app Claude, non da GitHub. Se il computer è spento, parte alla prossima apertura.
+- Se Instagram chiede di accedere o blocca la lettura, l'assistente si ferma e avvisa: il sito continua a mostrare gli ultimi post validi. Non è un servizio ufficiale di Instagram e può smettere di funzionare.
+- Per aggiornarli subito chiedi a Claude: *"aggiorna i post di Instagram adesso"*.
+- I post mostrano clienti, con nome e foto: serve il vostro consenso a ripeterli sul sito (è nell'elenco qui sotto).
+- Il titolo e la frase accanto ai post stanno in `content/site.json` (`texts.instagramTitle`, `texts.instagramIntro`).
+
 ## Prima di pubblicare: cose che mancano
 
 Il comando di controllo le elenca ogni volta come "attenzione". Oggi sono:
@@ -45,6 +59,7 @@ Il comando di controllo le elenca ogni volta come "attenzione". Oggi sono:
 - **Partita IVA** e sede legale (per legge la P.IVA deve stare nella home page).
 - Orario di apertura del mattino: AutoScout24 dice 9:00, Subito dice 8:30.
 - Indirizzo esatto del profilo Instagram e della pagina Facebook.
+- Consenso a mostrare sul sito i post di Instagram, anche quelli in cui compaiono clienti; titolo e frase di quella sezione.
 - Consenso a mostrare i nomi delle persone e a ripubblicare dati e foto delle auto.
 - Logo, foto vere della sede e delle persone, qualche riga sulla vostra storia.
 - Il testo della pagina Privacy va fatto verificare.
@@ -63,6 +78,7 @@ GitHub sospende gli aggiornamenti programmati dopo 60 giorni senza attività. Se
 npm run verify   # controlli: va eseguito dopo ogni modifica
 npm run dev      # anteprima su http://localhost:4321
 npm run sync     # aggiorna subito le auto da AutoScout24
+npm run sync:instagram   # controlla e salva una nuova lettura del profilo Instagram (vedi AGENTS.md)
 ```
 
 Serve Node 20 o più recente. Non c'è niente da installare. Le regole per gli assistenti AI sono in [`AGENTS.md`](AGENTS.md); l'aspetto del sito è descritto in `DESIGN.md`.

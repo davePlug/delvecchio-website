@@ -1,0 +1,40 @@
+{
+  "_readme": "GENERATO da scripts/sync-instagram.mjs a partire da una lettura del profilo Instagram. Non modificare a mano: le modifiche vengono sovrascritte.",
+  "source": "https://www.instagram.com/_scuderiadelvecchio_/",
+  "account": "_scuderiadelvecchio_",
+  "checkedAt": "2026-11-27T00:55:19.800Z",
+  "changedAt": "2026-11-27T00:55:19.800Z",
+  "count": 3,
+  "posts": [
+    {
+      "code": "DgIH2AYNoti",
+      "url": "https://www.instagram.com/p/DgIH2AYNoti/",
+      "date": "2026-11-24",
+      "kind": "photo",
+      "caption": "🚘🔥 IN CONSEGNA! 🔥🚘 È il momento di uno splendido Volkswagen T-Roc pari al nuovo! 🚙✨ Carattere deciso, linee sportive e grande piacere di guida: è l’auto ideale per accompagnare ogni viaggio con stile e sicurezza. Apprezziamo di cuore la fiducia di Orlando per aver scelto questa vettura! 🤝🍀 TANTA BUONA STRADA! 🚘❤️ Per fissare un appuntamento: 📞 334 3937422 📞 334 5973246 📞 335 5996704 #Volkswagen…",
+      "image": "DgIH2AYNoti.jpg",
+      "width": 1088,
+      "height": 1344
+    },
+    {
+      "code": "DgFuB7etKRC",
+      "url": "https://www.instagram.com/p/DgFuB7etKRC/",
+      "date": "2026-11-23",
+      "kind": "photo",
+      "caption": "🚘🔥 IN CONSEGNA! 🔥🚘 È il momento di una splendida Volkswagen T-Cross pari al nuovo! 🚙✨ Un SUV compatto moderno e versatile, perfetto per unire stile, praticità e comfort in ogni spostamento. Apprezziamo di cuore la fiducia di Serena per aver scelto questa vettura! 🤝🍀 TANTA BUONA STRADA! 🚘❤️ Per fissare un appuntamento: 📞 334 3937422 📞 334 5973246 📞 335 5996704 #Volkswagen #TCross #VolkswagenTCross…",
+      "image": "DgFuB7etKRC.jpg",
+      "width": 1088,
+      "height": 1344
+    },
+    {
+      "code": "Df2A7h2xJXP",
+      "url": "https://www.instagram.com/p/Df2A7h2xJXP/",
+      "date": "2026-11-17",
+      "kind": "photo",
+      "caption": "🚘🔥 IN CONSEGNA Volkswagen T-Roc 🔥🚘 Un SUV apprezzato per il suo comfort, la posizione di guida rialzata e la grande praticità. Spaziosa e versatile, è l’ideale sia per la città che per i viaggi. I nostri complimenti vanno a Salvatore, siamo felicissimi di vederti pronto a goderti la tua nuova Volkswagen T-Roc! La tua fiducia per noi vale davvero moltissimo ed è un piacere immenso averti tra i…",
+      "image": "Df2A7h2xJXP.jpg",
+      "width": 1088,
+      "height": 1344
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// BUILD: content/site.json + data/listings.json -> dist/ (the published site)
+// BUILD: content/site.json + data/listings.json (+ data/instagram.json) -> dist/ (the published site)
 //
 //   node scripts/build.mjs
 //   SITE_URL=https://example.org node scripts/build.mjs   (sets absolute URLs)
@@ -17,6 +17,8 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateContent } from './lib/validate-content.mjs';
 import { validateListingsFile } from './lib/parse-listings.mjs';
+import { InstagramError, checkImageBytes, validateInstagramFile } from './lib/parse-instagram.mjs';
+import { imageSize } from './lib/image-size.mjs';
 import { renderHome, renderNotFound, renderPrivacy } from '../src/render.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,7 +38,11 @@ async function readJsonFile(path, label) {
   try {
     text = await readFile(path, 'utf8');
   } catch (error) {
-    if (error.code === 'ENOENT') throw new BuildError(`Manca il file ${label}.`, label.includes('listings') ? ['Esegui: npm run sync'] : []);
+    if (error.code === 'ENOENT') {
+      const problem = new BuildError(`Manca il file ${label}.`, label.includes('listings') ? ['Esegui: npm run sync'] : []);
+      problem.missing = true;
+      throw problem;
+    }
     throw error;
   }
   try {
@@ -65,32 +71,7 @@ async function listFiles(dir) {
   return out;
 }
 
-/** Pixel size of a JPEG, PNG or WebP, read from the file header. */
-export function imageSize(buffer) {
-  if (buffer.length > 24 && buffer.readUInt32BE(0) === 0x89504e47) {
-    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
-  }
-  if (buffer.length > 4 && buffer[0] === 0xff && buffer[1] === 0xd8) {
-    let offset = 2;
-    while (offset + 9 < buffer.length) {
-      if (buffer[offset] !== 0xff) { offset += 1; continue; }
-      const marker = buffer[offset + 1];
-      const isFrame = marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker);
-      if (isFrame) return { width: buffer.readUInt16BE(offset + 7), height: buffer.readUInt16BE(offset + 5) };
-      offset += 2 + buffer.readUInt16BE(offset + 2);
-    }
-  }
-  if (buffer.length > 30 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
-    const kind = buffer.toString('ascii', 12, 16);
-    if (kind === 'VP8X') return { width: 1 + buffer.readUIntLE(24, 3), height: 1 + buffer.readUIntLE(27, 3) };
-    if (kind === 'VP8 ') return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff };
-    if (kind === 'VP8L') {
-      const bits = buffer.readUInt32LE(21);
-      return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) };
-    }
-  }
-  return null;
-}
+export { imageSize };
 
 /**
  * Checks on the finished pages. They catch the ways this project usually gets
@@ -154,6 +135,41 @@ export async function loadContent(root = ROOT) {
   return { site: { ...site, photos }, photos, imagesDir, warnings };
 }
 
+/**
+ * Reads data/instagram.json and checks that every photo it names is there and
+ * is a photo. No file means no posts. A broken file stops the build.
+ */
+export async function loadPosts(root = ROOT, instagramDir = join(root, 'data/instagram')) {
+  let file;
+  try {
+    file = await readJsonFile(join(root, 'data/instagram.json'), 'data/instagram.json');
+  } catch (error) {
+    if (error instanceof BuildError && error.missing) return [];
+    throw error;
+  }
+  const regenerate = 'Rigeneralo con: npm run sync:instagram (dopo una nuova lettura del profilo, vedi AGENTS.md)';
+  const problems = validateInstagramFile(file);
+  if (problems.length > 0) {
+    throw new BuildError('data/instagram.json non supera i controlli (non va modificato a mano).', [...problems, regenerate]);
+  }
+  for (const post of file.posts) {
+    let bytes;
+    try {
+      bytes = await readFile(join(instagramDir, post.image));
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      throw new BuildError(`Manca la foto data/instagram/${post.image} del post ${post.code}.`, [regenerate]);
+    }
+    try {
+      checkImageBytes(bytes);
+    } catch (error) {
+      if (!(error instanceof InstagramError)) throw error;
+      throw new BuildError(`La foto data/instagram/${post.image} non supera i controlli: ${error.message}`, [regenerate]);
+    }
+  }
+  return file.posts;
+}
+
 export async function build({ root = ROOT, outDir = join(root, 'dist'), siteUrl = process.env.SITE_URL ?? '', log = console.log } = {}) {
   const major = Number(process.versions.node.split('.')[0]);
   if (major < 20) throw new BuildError(`Serve Node 20 o più recente (questo è ${process.versions.node}).`);
@@ -173,6 +189,10 @@ export async function build({ root = ROOT, outDir = join(root, 'dist'), siteUrl 
     throw new BuildError('data/listings.json non supera i controlli (non va modificato a mano).', [...listingProblems, 'Rigeneralo con: npm run sync']);
   }
 
+  // 2b. Instagram posts. Optional: without the file the page simply has no such section.
+  const instagramDir = join(root, 'data/instagram');
+  const posts = await loadPosts(root, instagramDir);
+
   // 3. Assets
   const staticDir = join(root, 'src/static');
   const staticFiles = await listFiles(staticDir);
@@ -182,7 +202,7 @@ export async function build({ root = ROOT, outDir = join(root, 'dist'), siteUrl 
 
   // 4. Pages
   const pages = {
-    'index.html': renderHome({ site: siteForPages, listings: listingsFile.listings, checkedAt: listingsFile.checkedAt, siteUrl: normalizedUrl, assetVersion }),
+    'index.html': renderHome({ site: siteForPages, listings: listingsFile.listings, checkedAt: listingsFile.checkedAt, posts, siteUrl: normalizedUrl, assetVersion }),
     'privacy.html': renderPrivacy({ site: siteForPages, siteUrl: normalizedUrl, assetVersion }),
     '404.html': renderNotFound({ site: siteForPages, basePath, assetVersion }),
   };
@@ -207,6 +227,7 @@ export async function build({ root = ROOT, outDir = join(root, 'dist'), siteUrl 
   for (const [name, markup] of Object.entries(pages)) await put(name, markup);
   for (const file of staticFiles) await copy(file, join('assets', relative(staticDir, file)));
   for (const photo of photos) await copy(join(imagesDir, photo.file), join('images', photo.file));
+  for (const post of posts) await copy(join(instagramDir, post.image), join('instagram', post.image));
 
   const robots = ['User-agent: *', 'Allow: /'];
   if (normalizedUrl) {
@@ -236,8 +257,8 @@ export async function build({ root = ROOT, outDir = join(root, 'dist'), siteUrl 
   for (const warning of warnings) {
     log(process.env.GITHUB_ACTIONS ? `::warning title=Da completare::${warning}` : `  attenzione: ${warning}`);
   }
-  log(`Sito costruito in ${relative(root, outDir) || outDir}: ${listingsFile.listings.length} auto, ${Object.keys(pages).length} pagine${normalizedUrl ? `, indirizzo ${normalizedUrl}` : ''}.`);
-  return { warnings, pages, count: listingsFile.listings.length };
+  log(`Sito costruito in ${relative(root, outDir) || outDir}: ${listingsFile.listings.length} auto, ${posts.length} post Instagram, ${Object.keys(pages).length} pagine${normalizedUrl ? `, indirizzo ${normalizedUrl}` : ''}.`);
+  return { warnings, pages, count: listingsFile.listings.length, posts: posts.length };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

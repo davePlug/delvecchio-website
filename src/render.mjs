@@ -1,10 +1,10 @@
-// PAGES — turns content/site.json and data/listings.json into HTML.
+// PAGES — turns content/site.json, data/listings.json and data/instagram.json into HTML.
 //
 // Rules for anyone (person or AI) editing this file:
 //  - No business facts here (names, phone, address, hours, prices, claims):
 //    they all come from content/site.json. Only layout and interface labels.
 //  - Every value goes through the `html` template, which escapes it. Never use
-//    `trusted()` on text from site.json or from AutoScout24.
+//    `trusted()` on text from site.json, from AutoScout24 or from Instagram.
 //  - No third-party embeds (fonts, maps, analytics, social widgets): they
 //    would require a cookie banner. Links are fine, embeds are not.
 //  - The car list is rendered here, once. The browser script only sorts and
@@ -160,6 +160,41 @@ function car(site, listing, order) {
       <a class="car__more" href="${listing.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true">Scheda su AutoScout24</a>
     </p>
   </li>`;
+}
+
+/** One Instagram post: its photo through an opening in the wall, then the day and what was written under it. */
+function post(item) {
+  const day = formatDate(item.date);
+  const what = item.kind === 'video' ? 'video' : item.kind === 'album' ? 'album di foto' : 'foto';
+  // The opening is 4:5. A photo taller than that has spare height (a share of its own
+  // height, in percent) and may slip inside the opening; one that fits stands still.
+  const spare = (1 - (5 / 4) / (item.height / item.width)) * 100;
+  const tall = spare >= 14;
+  return html`<li class="post">
+    <a class="${tall ? 'post__photo post__photo--tall' : 'post__photo'}" href="${item.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true"><img src="instagram/${item.image}" width="${item.width}" height="${item.height}" alt="" loading="lazy" decoding="async"${tall ? html` style="--spare: ${spare.toFixed(1)}"` : ''}></a>
+    <p class="post__date">${item.kind === 'video' ? 'Video, ' : ''}<time datetime="${item.date}">${day}</time></p>
+    <p class="post__text"><a href="${item.url}" ${NEW_TAB}>${item.caption || 'Guarda il post'}<span class="sr">, ${what} su Instagram</span>${NEW_TAB_NOTE}</a></p>
+  </li>`;
+}
+
+/**
+ * What the business shows of itself on Instagram: the latest posts, from the
+ * site's own copies of the photos (nothing is loaded from Instagram).
+ * With no posts, or no profile address, the section is not there at all.
+ */
+function feed(site, posts) {
+  const profile = site.contact.instagramUrl;
+  if (!profile || !Array.isArray(posts) || posts.length === 0) return '';
+  return html`<section class="feed" id="instagram" aria-labelledby="instagram-titolo">
+  <div class="feed__head">
+    <h2 id="instagram-titolo">${site.texts.instagramTitle || 'Su Instagram'}</h2>
+    ${site.texts.instagramIntro ? html`<p class="intro">${site.texts.instagramIntro}</p>` : ''}
+  </div>
+  <ol class="posts">
+    ${posts.map((item) => post(item))}
+  </ol>
+  <p class="feed__foot"><a class="btn" href="${profile}" ${NEW_TAB}>Seguici su Instagram${NEW_TAB_NOTE}</a></p>
+</section>`;
 }
 
 function lot(site, listings, checkedAt) {
@@ -345,7 +380,7 @@ function hoursData(site) {
   return { hours, closures: (site.hours.closures ?? []).map((closure) => closure.date) };
 }
 
-export function renderHome({ site, listings, checkedAt, siteUrl = '', assetVersion = 'dev' }) {
+export function renderHome({ site, listings, checkedAt, posts = [], siteUrl = '', assetVersion = 'dev' }) {
   const name = site.business.name;
   const sign = site.business.signName;
   // The words that stand on the real sign are marked, so the name can be set like it.
@@ -375,6 +410,7 @@ ${fascia(site, menu, 'Sezioni della pagina', { open: true })}
 </div>
 <div class="trim"></div>
 <main>
+${feed(site, posts)}
 ${lot(site, listings, checkedAt)}
 ${terms(site)}
 ${ground(site)}

@@ -446,6 +446,122 @@ img { display: block; max-width: 100%; height: auto; }
 .front--page .btn { margin-top: 24px; }
 body > main { flex: 1 0 auto; }
 
+/* ----------------------------------------------------------------- feed */
+/* What the business shows of itself on Instagram, first on the wall: its
+   latest posts as photographs seen through openings, from the site's own
+   copies. A 2px rule opens it, as it opens the car list under it. Nothing is
+   written on a photo: the day and the words stand on the wall beneath. */
+
+.feed { padding: 10px var(--side) clamp(36px, 5vw, 64px); }
+
+.feed__head {
+  padding-top: 8px;
+  border-top: var(--rule) solid var(--fascia);
+}
+.feed h2 {
+  font-size: var(--t-section);
+  line-height: 1.1;
+  letter-spacing: -0.008em;
+}
+
+/* On a phone the posts stand in one row that slides sideways, cut at the edge
+   of the screen so it is plain there is more, and the cars stay close. The
+   padding leaves room for a focus ring inside the sliding row. */
+.posts {
+  display: flex;
+  gap: 12px;
+  margin: 11px calc(var(--gutter) * -1) 0 -5px;
+  padding: 5px var(--gutter) 5px 5px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 5px;
+  scrollbar-width: none;
+}
+.posts::-webkit-scrollbar { display: none; }
+
+.post {
+  position: relative; /* keeps the words left to screen readers inside the sliding row: loose, they would widen the page */
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  width: min(66vw, 280px);
+  scroll-snap-align: start;
+}
+
+/* The opening has the shape Instagram gives a post, so the whole photo shows. */
+.post__photo {
+  display: block;
+  aspect-ratio: 4 / 5;
+  min-height: 0; /* the opening keeps its shape when the photo inside it is taller */
+  overflow: hidden;
+  overflow: clip;
+  background: var(--concrete);
+}
+.post__photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.post__date {
+  margin-top: 10px;
+  color: var(--on-wall-2);
+  font-size: var(--t-small);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* What was written under the post, cut after two lines (three with more room). */
+.post__text {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: var(--t-small);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.post__text a { text-decoration: none; }
+.post__text a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+/* Inside the cut lines, so the ring is not cut with them. */
+.post__text a:focus-visible { outline-offset: -2px; }
+
+.feed__foot { margin-top: 14px; }
+
+@media (min-width: 640px) {
+  .feed { padding-top: 28px; }
+  .feed__head { padding-top: 16px; }
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin: 22px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .post { width: auto; }
+  .post__text { -webkit-line-clamp: 3; line-clamp: 3; }
+  .feed__foot { margin-top: 24px; }
+}
+
+/* On a desk the heading stands beside the posts, as the tagline stands beside
+   the name, under one rule: the cars stay one short scroll away. */
+@media (min-width: 1024px) {
+  .feed {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-rows: auto 1fr;
+    padding-top: 20px;
+  }
+  .feed__head { grid-area: 1 / 1; padding-right: 36px; }
+  .feed__foot { grid-area: 2 / 1; align-self: start; }
+  .posts {
+    grid-area: 1 / 2 / 3 / 3;
+    gap: 36px;
+    margin-top: 0;
+    padding-top: 22px;
+    border-top: var(--rule) solid var(--fascia);
+  }
+}
+
 /* ------------------------------------------------------------------ lot */
 /* The forecourt: every car with its number, price and four facts. */
 
@@ -968,10 +1084,10 @@ body > main { flex: 1 0 auto; }
   .trim::before { transform-origin: 0 50%; }
   .trim::after { transform-origin: 100% 50%; }
 
-  /* A pointer over a car brings it a little nearer. */
+  /* A pointer over a car, or over a post, brings it a little nearer. */
   @media (hover: hover) {
-    .car__photo img { transition: scale 520ms cubic-bezier(0.16, 1, 0.3, 1); }
-    .car:hover .car__photo img { scale: 1.035; }
+    .car__photo img, .post__photo img { transition: scale 520ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .car:hover .car__photo img, .post:hover .post__photo img { scale: 1.035; }
   }
 
   /* Scrolling: every photo stands behind the wall and has depth. The browser
@@ -1015,6 +1131,20 @@ body > main { flex: 1 0 auto; }
       animation-range: cover 0% cover 100%;
     }
 
+    /* An Instagram post usually has the shape of its opening and stands still.
+       One that is taller (the cover of a video) has spare height, written on
+       it by the build as --spare, a percentage of its own height: it slips
+       across the middle of that, like a car. Not in the sideways row of a
+       phone, which is a scroller of its own. */
+    @media (min-width: 640px) {
+      .post__photo--tall img {
+        height: auto;
+        animation: slip 1ms linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+    }
+
     .terms::before, .terms::after {
       animation: run-trim 1ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
       animation-timeline: view(block 0px var(--bar-h));
@@ -1042,11 +1172,18 @@ body > main { flex: 1 0 auto; }
   to { translate: 0 -2.33%; }
 }
 
+/* A tall post: 6% of its own height either side of the middle of its spare
+   height, downwards while its opening goes up the screen. */
+@keyframes slip {
+  from { translate: 0 calc(var(--spare) * -0.5% - 6%); }
+  to { translate: 0 calc(var(--spare) * -0.5% + 6%); }
+}
+
 /* ---------------------------------------------------------------- print */
 
 @media print {
   body { padding-bottom: 0; }
-  .fascia, .trim, .chips, .sort, .car__actions, .skip { display: none; }
+  .fascia, .trim, .chips, .sort, .car__actions, .skip, .feed__foot { display: none; }
   .mast, .terms, .ground, .foot { background: var(--wall); color: var(--fascia); }
   .mast__photo { display: none; }
   .mast__in, .mast--photo .mast__in { position: static; padding: 0 var(--side) 12px; background: none; }
@@ -1057,5 +1194,7 @@ body > main { flex: 1 0 auto; }
   .car__price { background: var(--wall); color: var(--fascia); }
   .foot__legal li:first-child, .foot__missing, .foot__links { color: var(--fascia); }
   .cars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .car { break-inside: avoid; }
+  .car, .post { break-inside: avoid; }
+  .posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 12px 0 0; padding: 0; overflow: visible; }
+  .post { width: auto; }
 }

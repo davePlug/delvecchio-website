@@ -33,6 +33,7 @@ From the dealer's own public ads (to be confirmed by the business):
 
 - Cars are published by the dealer on AutoScout24; that page is the source of truth for stock. The site reads it on a schedule and keeps the last good copy.
 - A car card links out to its AutoScout24 listing. There are no on-site car pages.
+- The dealer posts on Instagram (mostly deliveries: a customer beside the car, named in the caption). The home page repeats the three latest posts before the car list, at the owner's request of 2026-11-27 ("very prominent, before the listing, consolidating the family vibe of the business"). They are read once a day by an AI agent with a browser on the maintainer's computer, checked by `scripts/sync-instagram.mjs`, and shown from the site's own copies of the photos.
 - Contact happens by phone and WhatsApp on one mobile number. No contact form.
 - The site is built by a third party on the dealer's behalf (confirmed 2026-11-22).
 
@@ -44,6 +45,8 @@ From the dealer's own public ads (to be confirmed by the business):
 - No third-party embeds (fonts, maps, analytics, social widgets), so no cookie banner is needed.
 - No official AutoScout24 API is used; the sync reads the public dealer page. It may stop working from GitHub's servers or when AutoScout24 changes its page.
 - Publishing the site requires the business's explicit approval: their ads warn third parties against reusing their car data and photos.
+- No official Instagram API is used either; the reading of the public profile is not an Instagram service, is outside Instagram's terms for automated collection, and may stop working. The agent never logs in and stops when refused. The durable alternative is Meta's API with a Page access token.
+- The Instagram posts show customers by first name and in photographs: repeating them on the site needs the dealer's consent (on the `_toConfirm` list).
 
 Open, to be supplied or confirmed by the business:
 
@@ -56,7 +59,7 @@ Open, to be supplied or confirmed by the business:
 ## Brand Commitments
 
 - Name: Scuderia Del Vecchio (company: Scuderia Del Vecchio S.a.s.). The building sign reads "Del Vecchio".
-- No logo file is known to exist.
+- No logo file is known to exist. The dealer's Instagram graphics carry a mark (two linked loops with a blue triangle over "Scuderia Del Vecchio"); it has not been supplied as a file and is not used by the site.
 - Tone of the look, in the owner's words (2026-11-25): "elegant and classy". Wrong would be too luxury, too plain, or still sporty. The first thing a visitor should believe: "people I can trust".
 
 ## Evidence on Hand
@@ -70,7 +73,7 @@ Absent, never to be fabricated: years in business, customer reviews or ratings, 
 
 ## Product Principles
 
-1. The lot is the proof: real cars at real prices come before any claim about the business.
+1. The lot is the proof: real cars at real prices come before any claim about the business. (Since 2026-11-27 the dealer's own latest Instagram posts stand before the lot, by the owner's choice: they are real deliveries, not claims.)
 2. One number, one tap: every route ends at a call or a WhatsApp message to the dealer.
 3. Say only what the business has said itself; mark what still needs their confirmation.
 4. One file to change: an update must never require touching a template.
