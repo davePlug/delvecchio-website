@@ -136,7 +136,7 @@ test('what the numbers are for is said where the first of them stands: beside th
   // Each is written in the order it is seen in: beside the count the order is the last cell of the table, on a phone it comes first.
   assert.match(markup, /<div class="tools tools--head">[\s\S]*?<div class="chips"[\s\S]*?<\/div>\s*<label class="sort" data-controls hidden>[\s\S]*?<\/label>\s*<\/div>\s*<p class="lot__count"/);
   assert.match(markup, /<div class="tools tools--under">[\s\S]*?<div class="controls">\s*<label class="sort" data-controls hidden>[\s\S]*?<\/label>\s*<div class="chips"/);
-  assert.match(markup, /<div class="lot__foot" data-snap>\s*<p class="lot__fine">/, 'the foot of the list keeps the small print');
+  assert.match(markup, /<div class="lot__foot" data-snap>\s*<p class="lot__fine" data-snap>/, 'the foot of the list keeps the small print');
   site.texts.lotIntro = '';
   const bare = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
   assert.ok(!bare.includes('lot__intro'));

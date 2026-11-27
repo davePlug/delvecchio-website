@@ -129,3 +129,13 @@ Evidence (local, never committed): `.impeccable/review/`, from the build that pa
 A two-reviewer critique (22 of 32; saved in `.impeccable/critique/`) found that the page showed price as size, not as worth. The owner chose that point first. Done: the four facts stand straight under each price, above the photograph, the year and the kilometres in ink at 600; the lowest price in the line that counts the cars is a link that puts the cheapest car first. Not done: what a price includes (the dealer has not said); the other four points of the critique. Checked in Chrome only, at phone and desk width; the first-screen measures in DESIGN.md were not taken again.
 
 Second point of that critique, done the same day at the owner's word: the three promises are named under the first car (`ul.pledges`), each cell a link to "Prima di comprare". Looked at in Chrome at 500, 768 and 1440 wide; a first draft carried a small triangle in each cell, taken out because it read as a menu and broke the rule that keeps the triangle for the open state.
+
+## Polish pass of 2026-11-27 (evening)
+
+Independent pass after the boxed cars and the posts on ink. Measured in Chrome at 390, 768 and 1440 by reading every edged element against the grid. Fixed:
+- Every box in the list of the others was a whole number of cells plus one pixel tall (both its rules lie on lines), so each row pushed the next one a pixel off the grid and everything after the list stood 4px off its lines on a phone, 7px on a desk. A box now gives that pixel back (`margin-bottom: -1px`): 210 edged elements on the grid at all three widths.
+- The rule meant for a car with no version (`.car__head:last-of-type`) matched every car, so a cell of paper stood between each name and its version. Now `:not(:has(~ .car__version))`: the version stands under the name, each box one cell shorter.
+- Today's row of the hours, set bold, pushed its two ranges out of the columns of the other days: each range now has the width of the widest one set bold.
+- "Seguici su Instagram" took two lines on a phone in a cell 65px tall: it is four cells there (60px), three from 640px.
+- The small print under the list was of free height, so the button under it missed the line on a phone: it now snaps, and the rule above it takes its pixel from the padding.
+`npm run verify` passed (68 tests). Not checked: Firefox, WebKit, an iPhone.

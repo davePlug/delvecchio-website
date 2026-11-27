@@ -825,11 +825,15 @@ img { max-width: 100%; height: auto; }
   grid-template-rows: auto 1fr auto auto auto auto;
   border: 1px solid var(--ink);
   background: var(--paper);
+  /* Both rules of the box lie on lines, so it is a whole number of cells
+     plus one pixel tall. The pixel is given back here, or every row of boxes
+     would push the next one (and all that follows the list) a pixel off the grid. */
+  margin-bottom: -1px;
 }
 .cars:not(.cars--first) .car__head { padding: var(--u) var(--u) 0; }
 .cars:not(.cars--first) .car__version { padding: var(--quarter) var(--u) var(--u); }
 /* A car with no version line still keeps a cell between its name and its photograph. */
-.cars:not(.cars--first) .car__head:last-of-type { padding-bottom: var(--u); }
+.cars:not(.cars--first) .car__head:not(:has(~ .car__version)) { padding-bottom: var(--u); }
 .cars:not(.cars--first) .car__photo { margin-top: 0; }
 .cars:not(.cars--first) .car__facts { margin-top: 0; padding: 1px 0; }
 .cars:not(.cars--first) .car__facts div { padding-inline: var(--u); }
@@ -888,7 +892,7 @@ img { max-width: 100%; height: auto; }
   justify-content: space-between;
   gap: var(--u) calc(2 * var(--u));
   margin-top: calc(4 * var(--u));
-  padding-top: var(--u);
+  padding-top: calc(var(--u) - 1px); /* the rule takes the pixel: the small print and the button start on a line */
   border-top: 1px solid var(--ink);
 }
 .lot__fine { max-width: 58ch; color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-snug); }
@@ -1072,17 +1076,20 @@ img { max-width: 100%; height: auto; }
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* The way to the profile: a cell of paper three cells tall, the whole measure on a phone. */
+/* The way to the profile: a cell of paper the whole measure on a phone, four
+   cells tall there (its words take two lines), three from a tablet up. */
 .feed__foot { margin-top: calc(2 * var(--u)); }
 .feed__follow {
   display: flex;
   flex-wrap: wrap;
+  align-content: center;
   gap: 0 var(--half);
   width: 100%;
-  min-height: calc(3 * var(--u));
-  padding-block: var(--half);
+  min-height: calc(4 * var(--u));
+  padding-block: 0;
   font-size: var(--t-body);
   font-weight: 700;
+  line-height: var(--lh-snug);
 }
 .feed__handle { font-weight: 400; }
 .feed .btn:hover { border-color: var(--paper); }
@@ -1098,7 +1105,7 @@ img { max-width: 100%; height: auto; }
     overflow: visible;
   }
   .post, .post:first-child { width: auto; }
-  .feed__follow { display: inline-flex; width: auto; padding-inline: calc(2 * var(--u)); }
+  .feed__follow { display: inline-flex; width: auto; min-height: calc(3 * var(--u)); padding-inline: calc(2 * var(--u)); }
 }
 
 @media (min-width: 1024px) {
@@ -1310,7 +1317,9 @@ img { max-width: 100%; height: auto; }
   vertical-align: middle;
 }
 .hours td { text-align: right; }
-.hours td span { display: inline-block; }
+/* Each range has the width of the widest one set bold, so the ranges stand
+   in two columns from row to row, today's included. */
+.hours td span { display: inline-block; min-width: 6.1em; }
 .hours td span + span { margin-left: 1em; }
 .hours tr[data-today] th, .hours tr[data-today] td { font-weight: 700; }
 /* Today's row carries the triangle: azure while the dealer is open, grey when the door is shut. */

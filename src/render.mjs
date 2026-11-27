@@ -350,7 +350,7 @@ ${between}`;
   </ol>
   <p class="lot__none" data-none data-snap hidden>Nessuna auto in questa classe, per ora.</p>`;
   const closing = html`<div class="lot__foot" data-snap>
-    <p class="lot__fine">${site.listings.disclaimer}</p>
+    <p class="lot__fine" data-snap>${site.listings.disclaimer}</p>
     <a class="btn" href="${site.listings.sourceUrl}" ${NEW_TAB}>Tutte le auto su AutoScout24${NEW_TAB_NOTE}</a>
   </div>`;
 
