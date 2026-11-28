@@ -357,8 +357,12 @@ test('the Instagram posts stand after the first car and before the others, shown
   assert.ok(!/cdninstagram|fbcdn/.test(markup), 'nothing is loaded from Instagram');
   assert.ok(markup.includes('<time datetime="2026-11-20">20 novembre 2026</time>'));
   assert.ok(markup.includes('Video, <time datetime="2026-09-23">23 settembre 2026</time>'), 'a video says so');
-  assert.ok(markup.includes('<span class="sr">Guarda il post, foto su Instagram</span>'), 'a post with no caption still has a link with words');
-  assert.ok(markup.includes('<span class="sr">Prima consegna., foto su Instagram</span>'), 'what was written under a post names its link');
+  // The photo says what it is for image search: whose post, what kind, which day; what was written under the post follows it in the link's name.
+  assert.equal(count(markup, /alt="Officina Sentinella, foto su Instagram del 20 novembre 2026"/g), 2);
+  assert.equal(count(markup, /alt="Officina Sentinella, video su Instagram del 23 settembre 2026"/g), 1);
+  assert.ok(!/<img src="instagram\/[^>]*alt=""/.test(markup), 'no post photo is left without words');
+  assert.ok(markup.includes('<span class="sr">: Prima consegna.</span>'), 'what was written under a post names its link');
+  assert.equal(count(markup, /<span class="sr">: /g), 2, 'a post with no caption is named by its photo alone');
   assert.ok(!markup.includes('post__text'), 'under a photo stands the day and nothing else');
   assert.equal(count(markup, /<p class="post__date">/g), 3);
   assert.match(markup, /<a class="btn btn--paper feed__follow" href="https:\/\/www\.instagram\.com\/profilo\.sentinella\/" target="_blank" rel="noopener">Seguici su Instagram <span class="feed__handle">@profilo\.sentinella<\/span>/);
@@ -457,4 +461,12 @@ test('reads image sizes from file headers', () => {
   png.writeUInt32BE(480, 20);
   assert.deepEqual(imageSize(png), { width: 640, height: 480 });
   assert.equal(imageSize(Buffer.from('not an image at all, just text padding here')), null);
+});
+
+test('the structured data says between which prices the cars on sale run, read from the cars themselves', () => {
+  const site = sentinelSite();
+  const read = (markup) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(markup)[1]);
+  assert.equal(read(renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' })).priceRange, '€ 8.900 – € 11.900');
+  assert.equal(read(renderHome({ site, listings: listings.slice(0, 1), checkedAt: '2026-11-22T19:33:00.000Z' })).priceRange, '€ 11.900', 'one price is a range of one');
+  assert.ok(!('priceRange' in read(renderHome({ site, listings: [], checkedAt: '2026-11-22T19:33:00.000Z' }))), 'no cars, no range');
 });

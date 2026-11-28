@@ -414,11 +414,15 @@ ${between}
 }
 
 /** One Instagram post: its photo in a 4:5 rectangle of whole cells, which is the link, then the day. What was written under it is the link's name. */
-function post(item) {
+function post(site, item) {
   const day = formatDate(item.date);
   const what = item.kind === 'video' ? 'video' : item.kind === 'album' ? 'album di foto' : 'foto';
+  // The photo says whose post it is, what kind and which day, for image search
+  // and as the start of the link's name; what was written under the post
+  // follows it. "=" is dropped for the reason given at `car`.
+  const alt = `${site.business.name}, ${what} su Instagram del ${day}`.replace(/=/g, ' ');
   return html`<li class="post" data-snap>
-    <a class="post__photo" href="${item.url}" ${NEW_TAB}><img src="instagram/${item.image}" width="${item.width}" height="${item.height}" alt="" loading="lazy" decoding="async"><span class="sr">${item.caption || 'Guarda il post'}, ${what} su Instagram</span>${NEW_TAB_NOTE}</a>
+    <a class="post__photo" href="${item.url}" ${NEW_TAB}><img src="instagram/${item.image}" width="${item.width}" height="${item.height}" alt="${alt}" loading="lazy" decoding="async">${item.caption ? html`<span class="sr">: ${item.caption}</span>` : ''}${NEW_TAB_NOTE}</a>
     <p class="post__date">${item.kind === 'video' ? 'Video, ' : ''}<time datetime="${item.date}">${day}</time></p>
   </li>`;
 }
@@ -441,7 +445,7 @@ function feed(site, posts) {
     ${site.texts.instagramIntro ? html`<p class="intro">${site.texts.instagramIntro}</p>` : ''}
   </div>
   <ol class="posts">
-    ${posts.map((item) => post(item))}
+    ${posts.map((item) => post(site, item))}
   </ol>
   <p class="feed__foot" data-snap><a class="btn btn--paper feed__follow" href="${profile}" ${NEW_TAB}>Seguici su Instagram${handle ? html` <span class="feed__handle">@${handle}</span>` : ''}${NEW_TAB_NOTE}</a></p>
 </section>`;
@@ -538,7 +542,7 @@ function visit(site) {
 </section>`;
 }
 
-function structuredData(site, { siteUrl, ogImage }) {
+function structuredData(site, { siteUrl, ogImage, listings = [] }) {
   const { address, contact } = site;
   const sameAs = [contact.instagramUrl, contact.facebookUrl, site.listings.sourceUrl].filter(Boolean);
   const data = {
@@ -569,6 +573,13 @@ function structuredData(site, { siteUrl, ogImage }) {
   if (siteUrl && site.logo) data.logo = `${siteUrl}/images/${site.logo.file}`;
   if (site.legal.vatNumber) data.vatID = `IT${site.legal.vatNumber}`;
   if (contact.email) data.email = contact.email;
+  // Between which prices the cars on sale run, read from the cars as the line at the top of the list is.
+  const prices = listings.filter(hasPrice).map((listing) => listing.price);
+  if (prices.length > 0) {
+    const low = Math.min(...prices);
+    const high = Math.max(...prices);
+    data.priceRange = low < high ? `€ ${groupThousands(low)} – € ${groupThousands(high)}` : `€ ${groupThousands(low)}`;
+  }
   return data;
 }
 
@@ -606,7 +617,7 @@ ${footer(site, { homeHref: '#elenco', privacyHref: 'privacy.html' })}`)}
     assets: { base: 'assets/', version: assetVersion },
     canonical: siteUrl ? `${siteUrl}/` : '',
     ogImage,
-    structuredData: structuredData(site, { siteUrl, ogImage }),
+    structuredData: structuredData(site, { siteUrl, ogImage, listings }),
   });
 }
 
