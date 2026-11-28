@@ -1,10 +1,29 @@
 {
   "_readme": "GENERATO da scripts/sync-listings.mjs leggendo AutoScout24. Non modificare a mano: le modifiche vengono sovrascritte.",
   "source": "https://www.autoscout24.it/concessionari/scuderia-del-vecchio",
-  "checkedAt": "2026-11-28T00:34:56.505Z",
-  "changedAt": "2026-11-28T00:34:56.505Z",
-  "count": 19,
+  "checkedAt": "2026-11-28T14:18:27.329Z",
+  "changedAt": "2026-11-28T14:18:27.329Z",
+  "count": 20,
   "listings": [
+    {
+      "number": 4,
+      "id": "01f919a5-c8fc-4f75-a0c1-9b20b9f6f56a",
+      "url": "https://www.autoscout24.it/annunci/land-rover-range-rover-evoque-range-rover-evoque-2-2-td4-5p-pure-tech-pack-diesel-grigio-cat_ma15641mo19600-01f919a5-c8fc-4f75-a0c1-9b20b9f6f56a",
+      "make": "Land Rover",
+      "model": "Range Rover Evoque",
+      "version": "Range Rover Evoque 2.2 TD4 5p. Pure Tech Pack",
+      "price": 13900,
+      "priceText": "€ 13.900",
+      "km": 105000,
+      "registered": "2014-10",
+      "powerHp": 150,
+      "powerKw": 110,
+      "fuel": "Diesel",
+      "gearbox": "Manuale",
+      "body": "SUV/Fuoristrada/Pick-up",
+      "offerType": "Usato",
+      "image": "https://prod.pictures.autoscout24.net/listing-images/01f919a5-c8fc-4f75-a0c1-9b20b9f6f56a_6878ca1a-92ad-40f9-8dd4-d2aae749d198.jpg"
+    },
     {
       "number": 1,
       "id": "04f87773-2aa2-4447-a63b-f8a7649531b6",
