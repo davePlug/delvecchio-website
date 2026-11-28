@@ -40,7 +40,7 @@ Se AutoScout24 non risponde, il sito continua a mostrare l'ultimo elenco valido 
 
 ## I post di Instagram
 
-Nella home page, subito dopo la prima auto dell'elenco e prima delle altre, ci sono gli **ultimi tre post** del profilo Instagram. Nemmeno questi si modificano qui: si pubblicano su Instagram, come sempre.
+Nella home page, subito dopo l'auto più recente (che sta da sola in cima) e prima dell'elenco completo delle auto (dove quell'auto compare di nuovo), ci sono gli **ultimi tre post** del profilo Instagram. Nemmeno questi si modificano qui: si pubblicano su Instagram, come sempre.
 
 Instagram non offre un elenco pubblico dei post. Per questo li legge un assistente (Claude) una volta al giorno, aprendo il profilo in un normale browser, senza accedere: copia data, testo e foto dei post più recenti, e uno script del sito controlla tutto prima di salvarlo. Le foto vengono copiate nel sito: chi visita il sito non viene mai collegato a Instagram.
 
@@ -62,7 +62,7 @@ Il comando di controllo le elenca ogni volta come "attenzione". Oggi sono:
 - Consenso a mostrare sul sito i post di Instagram, anche quelli in cui compaiono clienti; titolo e frase di quella sezione.
 - Consenso a mostrare i nomi delle persone e a ripubblicare dati e foto delle auto.
 - Il logo è stato ridisegnato dall'immagine ricevuta: va confermato, oppure sostituito con il file originale del grafico.
-- La frase che apre l'elenco delle auto ("Prima il prezzo. Poi falla vedere al tuo meccanico.") l'abbiamo scritta noi, a partire dalla vostra promessa del controllo dal meccanico: va confermata, cambiata o tolta.
+- La frase che apre l'elenco delle auto (oggi "Le auto della famiglia Del Vecchio: falle vedere al tuo meccanico.", in `texts.lotTitle`) l'abbiamo scritta noi, a partire dalla vostra promessa del controllo dal meccanico: va confermata, cambiata o tolta.
 - Foto vere della sede e delle persone, qualche riga sulla vostra storia.
 - Il testo della pagina Privacy va fatto verificare.
 
