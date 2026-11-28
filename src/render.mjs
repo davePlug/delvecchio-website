@@ -203,11 +203,16 @@ ${reach(site, 'bar')}`;
 
 /* ------------------------------------------------------------------- home */
 
-function car(site, listing, order) {
+/**
+ * One car. `lead` is the car that stands large on its plane; `eager` asks for
+ * its photo at once; `anchor` gives it its address (#auto-N), which a car has
+ * once in the page even when it stands twice.
+ */
+function car(site, listing, order, { lead = order === 0, eager = order < 2, anchor = true } = {}) {
   const name = carName(listing);
   const price = formatPrice(listing);
   const message = `Ciao, vi scrivo dal sito per la n. ${listing.number}: ${name} (${price}). È ancora disponibile?`;
-  const first = order === 0;
+  const first = lead;
   // The first car stands large on a desk: it is offered a larger photo, and
   // on a phone it is the largest image of the first screen, so it is fetched
   // first. The photo's alt names the car for image search; screen readers
@@ -220,7 +225,7 @@ function car(site, listing, order) {
         srcset="${imageUrl(listing.image, '250x188')} 250w, ${imageUrl(listing.image, '480x360')} 480w, ${imageUrl(listing.image, '800x600')} 800w, ${imageUrl(listing.image, '1280x960')} 1280w"
         sizes="${first ? '(min-width: 1024px) 54vw, (min-width: 640px) 88vw, 85vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 85vw'}"
         width="480" height="360" alt="${photoAlt}" decoding="async" referrerpolicy="no-referrer"
-        loading="${order < 2 ? 'eager' : 'lazy'}"${first ? html` fetchpriority="high"` : ''} data-fallback="assets/foto-in-arrivo.svg">`
+        loading="${eager ? 'eager' : 'lazy'}"${first ? html` fetchpriority="high"` : ''} data-fallback="assets/foto-in-arrivo.svg">`
     : html`<img src="assets/foto-in-arrivo.svg" width="480" height="360" alt="">`;
   // What a car costs is the number drawn on it, the euro sign set after it;
   // the same price stands beside the drawing as text. A car with no price
@@ -228,7 +233,7 @@ function car(site, listing, order) {
   const cost = hasPrice(listing)
     ? html`<p class="car__price" data-snap><span class="sr">Prezzo ${price}</span>${numerals(priceDigits(listing.price), { className: 'num num--price' })}<span class="car__euro" aria-hidden="true">€</span></p>`
     : html`<p class="car__price car__price--words" data-snap>${listing.priceText ? html`<span class="sr">Prezzo </span>` : ''}${price}</p>`;
-  return html`<li class="car" id="auto-${listing.number}" data-number="${listing.number}" data-order="${order}"
+  return html`<li class="car"${anchor ? html` id="auto-${listing.number}"` : ''} data-number="${listing.number}" data-order="${order}"
       data-price="${listing.price ?? ''}" data-km="${listing.km ?? ''}" data-class="${slug(bodyLabel(listing.body))}">
     <a class="car__photo" href="${listing.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true">${photo}</a>
     <div class="car__text">
@@ -296,8 +301,9 @@ function tools(site, chips, total, place) {
  * line is the opening line. The first car stands alone on its plane, straight
  * under them; the others follow in a list of their own. `between` is what
  * stands after the first car and before the others (the Instagram posts):
- * when there is something, the others open again under a heading of their
- * own, and a link under the first car leads to them.
+ * when there is something, the top car stays fixed and the whole list, that
+ * car again among them, opens under a heading of its own, with a link under
+ * the top car that leads to it.
  */
 function lot(site, listings, checkedAt, between = '') {
   const ordered = sortNewestFirst(listings);
@@ -355,12 +361,18 @@ ${between}`;
     </div>
     ${split ? '' : tools(site, chips, ordered.length, 'head')}
   </div>
-  <ol class="cars cars--first" data-first>
-    ${car(site, first, 0)}
+  <ol class="cars cars--first" ${split ? 'data-fixed' : 'data-first'}>
+    ${car(site, first, 0, { anchor: !split })}
   </ol>
   ${split ? '' : tools(site, chips, ordered.length, 'under')}`;
+  // With the posts between, the list after them holds every car, the top one
+  // again among them (the owner, 2026-11-28: far from the others it confused);
+  // its photos wait until the list is reached.
+  const listed = split
+    ? ordered.map((listing, index) => car(site, listing, index, { lead: false, eager: false }))
+    : others.map((listing, index) => car(site, listing, index + 1));
   const rest = others.length === 0 ? '' : html`<ol class="cars" data-cars>
-    ${others.map((listing, index) => car(site, listing, index + 1))}
+    ${listed}
   </ol>
   <p class="lot__none" data-none data-snap hidden>Nessuna auto in questa classe, per ora.</p>`;
   const closing = html`<div class="lot__foot" data-snap>
@@ -378,13 +390,13 @@ ${between}`;
 ${between}`;
   }
 
-  // The posts stand between the first car and the others. Under the first
-  // car a link leads to the others and says how many they are; the others
-  // open under a heading that says the same, with the order and the classes
-  // straight under it. A class with one car leaves no other to show: a line
-  // (filled by the script) says so.
-  const howMany = others.length === 1 ? 'L\'altra auto' : `Le altre ${others.length} auto`;
-  const goThere = others.length === 1 ? 'Vai all\'altra auto' : `Vai alle altre ${others.length} auto`;
+  // The posts stand between the top car and the list. The top car stays put:
+  // it is the newest, whatever the list below is sorted or filtered by. Under
+  // it a link leads to the whole list and says how many cars it holds; the
+  // list opens under a heading that says the same, with the order and the
+  // classes straight under it.
+  const howMany = `Tutte le ${ordered.length} auto`;
+  const goThere = `Vedi tutte le ${ordered.length} auto`;
   return html`<section class="lot" id="elenco" aria-labelledby="elenco-titolo">
   ${opening}
   <p class="lot__more" data-more><a href="#altre-auto-titolo">${goThere}</a></p>

@@ -202,14 +202,17 @@
   // others further down the page. The order and the classes stand twice in
   // the page and show once (beside the opening lines, or under the first car
   // on a phone): whichever is used, the other is kept the same.
+  // With the posts between, the top car stands still (`data-fixed`): it is
+  // repeated in the list, and only the list is sorted and filtered.
   const firstPlace = document.querySelector('[data-first]');
+  const fixed = !firstPlace;
   const list = document.querySelector('[data-cars]');
   const controls = Array.from(document.querySelectorAll('[data-controls]'));
   const sortSelects = Array.from(document.querySelectorAll('[data-sort]'));
   const chips = Array.from(document.querySelectorAll('.chip'));
-  if (!firstPlace || !list || sortSelects.length === 0 || chips.length === 0) return;
+  if (!list || sortSelects.length === 0 || chips.length === 0) return;
 
-  const rows = [...firstPlace.children, ...list.children];
+  const rows = fixed ? [...list.children] : [...firstPlace.children, ...list.children];
   const countLines = Array.from(document.querySelectorAll('[data-count]'));
   const noneLine = document.querySelector('[data-none]');
   // Where the posts stand between the two lists: the link under the first car
@@ -237,14 +240,14 @@
     const move = animate && !reduceMotion.matches && typeof list.animate === 'function';
     const before = new Map();
     if (move) for (const row of rows) if (!row.hidden) before.set(row, row.getBoundingClientRect());
-    const firstBefore = firstPlace.firstElementChild;
+    const firstBefore = fixed ? null : firstPlace.firstElementChild;
 
     const sorted = rows.slice().sort(sorters[state.sort] || byOrder);
     let shown = 0;
     for (const row of sorted) {
       row.hidden = state.cls !== '' && row.dataset.class !== state.cls;
       if (!row.hidden) shown += 1;
-      if (!row.hidden && shown === 1) {
+      if (!fixed && !row.hidden && shown === 1) {
         const photo = row.querySelector('img[srcset]');
         if (photo && photo.sizes !== FIRST_SIZES) photo.sizes = FIRST_SIZES;
         firstPlace.append(row);
@@ -269,7 +272,7 @@
     const screenHeight = window.innerHeight;
     const EDGE = 24;
     const seen = (box) => box.bottom > 0 && box.top < screenHeight;
-    const firstNow = firstPlace.firstElementChild;
+    const firstNow = fixed ? null : firstPlace.firstElementChild;
     for (const row of sorted) {
       if (row.hidden) continue;
       // The first place is a window of its own (the stylesheet cuts it at its
@@ -329,6 +332,9 @@
   // others the order and the class in force. A class with one car leaves no
   // other to show: the link and the heading go, and the line says so.
   function describe(shown) {
+    // With the top fixed the list holds every car: the heading and the link
+    // keep the page's own words, and the line under the table counts a class.
+    if (fixed) return;
     const others = Math.max(shown - 1, 0);
     if (moreLine) {
       moreLine.hidden = others === 0;
@@ -367,13 +373,16 @@
 
 
   // The lowest price in the line that counts the cars: instead of jumping to
-  // one car, it puts the cheapest first and shows the first place.
+  // one car, it puts the cheapest first and shows the first place (with the
+  // top fixed, the head of the list).
   const cheapest = document.querySelector('[data-cheapest]');
   if (cheapest) {
     cheapest.addEventListener('click', (event) => {
       event.preventDefault();
       order('prezzo-su', { animate: true });
-      firstPlace.scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      const behavior = reduceMotion.matches ? 'auto' : 'smooth';
+      if (fixed) (restTitle || list).scrollIntoView({ block: 'start', behavior });
+      else firstPlace.scrollIntoView({ block: 'center', behavior });
     });
   }
 

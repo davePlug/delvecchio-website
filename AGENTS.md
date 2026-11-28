@@ -104,7 +104,7 @@ The site keeps showing the last good posts in all these cases. To take the secti
 
 ## The Instagram posts
 
-The home page shows the three latest posts of the dealer's Instagram profile (`contact.instagramUrl` in `content/site.json`), after the first car of the list and before the others (the owner's choice; with no posts the car list is one piece again). Instagram has no public feed, so the posts are read in two steps that never mix:
+The home page shows the three latest posts of the dealer's Instagram profile (`contact.instagramUrl` in `content/site.json`), after the newest car, which stands alone at the top, and before the full list of cars, where that car stands again (the owner's choices; with no posts the car list is one piece again). Instagram has no public feed, so the posts are read in two steps that never mix:
 
 1. **An assistant with a browser reads the profile and writes a capture file.** Text only.
 2. **`npm run sync:instagram` checks the capture, downloads the photos and writes `data/instagram.json` and `data/instagram/`.** Everything the site shows comes from this script, never from the assistant's hands.

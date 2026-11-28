@@ -361,7 +361,7 @@
       "**Don't** place anything off the grid: no loose pixel margins between blocks, no control that is not a whole number of cells tall.",
       "**Don't** put a number, a price, a label or a logo on a photograph, or frame, tint or move a photograph.",
       "**Don't** fade things in, tie movement to the scroll, leave the list blank while the cars change places, or animate a drawn number or any text.",
-      "**Don't** send a car across the posts when the list changes: the first place is a window, and the car that takes it rises from its foot.",
+      "**Don't** send a car across the posts when the list changes: with the posts between, the top car is fixed and only the list moves; with none, the first place is a window, and the car that takes it rises from its foot.",
       "**Don't** put anything between the top and the opening lines of the car list (the two lines under the name are all that stands there), nor, on a phone, between the opening lines and the first car.",
       "**Don't** show state as a badge or a pill; print it as a sentence, with the triangle when it is live.",
       "**Don't** cut a label short with an ellipsis, or break a phone number over two lines.",
