@@ -318,7 +318,7 @@ img { max-width: 100%; height: auto; }
   bottom: 0;
   left: 0;
   display: grid;
-  grid-template-columns: 15fr 11fr;
+  grid-template-columns: 1fr 1fr;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   /* A rule of paper along its upper edge: over the ink of a plane or of the foot the bar is still a bar. */
   border-top: 1px solid var(--paper);
