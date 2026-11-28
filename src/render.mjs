@@ -102,13 +102,25 @@ ${body}
 `.toString();
 }
 
+/** The two drawn signs of the bar: a handset and a square speech balloon, in one stroke, in the colour of their words. */
+const ICON_CALL = trusted('<svg class="reach__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>');
+const ICON_WRITE = trusted('<svg class="reach__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v13H10l-5 4v-4H3z"/><path d="M7 9h10M7 13h6"/></svg>');
+
 /**
  * Call and WhatsApp. They stand twice in the page and show once: in the top
  * row on a desk (`top`), in a bar fixed to the bottom of a phone (`bar`).
+ * In the bar each is a sign and two lines: the small one says what to do,
+ * the large one with what (the number, WhatsApp).
  */
 function reach(site, place) {
   const phone = site.contact.phone;
   const message = `Ciao, vi scrivo dal sito di ${site.business.name}.`;
+  if (place === 'bar') {
+    return html`<div class="reach reach--bar" role="group" aria-label="Contatti">
+    <a class="reach__call" href="tel:${phone}">${ICON_CALL}<span class="reach__words"><span class="reach__small">Chiama</span> <span class="reach__big">${formatPhone(phone)}</span></span></a>
+    <a class="reach__wa" href="${whatsappUrl(site, message)}" ${NEW_TAB}>${ICON_WRITE}<span class="reach__words"><span class="reach__small">Scrivici su</span> <span class="reach__big">WhatsApp</span></span>${NEW_TAB_NOTE}</a>
+  </div>`;
+  }
   return html`<div class="reach reach--${place}" role="group" aria-label="Contatti">
     <a class="reach__call" href="tel:${phone}"><span class="reach__verb">Chiama</span> <span>${formatPhone(phone)}</span></a>
     <a class="reach__wa" href="${whatsappUrl(site, message)}" ${NEW_TAB}>WhatsApp${NEW_TAB_NOTE}</a>
@@ -178,7 +190,6 @@ function footer(site, { homeHref, privacyHref }) {
     ${lines.map((line) => html`<li>${line}</li>`)}
   </ul>
   <p class="foot__links"><a href="${homeHref}">Auto in vendita</a> <a href="${privacyHref}">Privacy</a></p>
-  <p class="foot__grid" data-grid-switch hidden><button type="button" aria-pressed="true">Griglia</button></p>
 </footer>`;
 }
 
@@ -248,9 +259,8 @@ function car(site, listing, order) {
  * (`rest`). With none they stand twice and show once: beside the opening
  * lines from a tablet up (`head`), under the first car on a phone (`under`),
  * where above it they would push that car off the first screen.
- * Each is written in the order it is seen in: on a phone the order comes
- * first and the classes slide beside it; in the table beside the opening
- * lines the order is the cell after the last class.
+ * The classes and the order are one table of equal cells at every width
+ * (two across on a phone): the order is the cell after the last class.
  * With one car alone there is nothing to sort or filter (`chips` is empty).
  */
 function tools(site, chips, total, place) {
@@ -272,9 +282,8 @@ function tools(site, chips, total, place) {
   return html`<div class="tools tools--${place}">
     ${intro ? html`<p class="lot__intro" data-snap>${intro}</p>` : ''}
     ${chips.length > 0 ? html`<div class="controls">
-      ${place === 'under' ? html`${sort}
-      ${classes}` : html`${classes}
-      ${sort}`}
+      ${classes}
+      ${sort}
     </div>
     <p class="lot__count" data-count data-snap aria-live="polite" hidden></p>` : ''}
   </div>`;

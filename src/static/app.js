@@ -85,19 +85,6 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
   }
 
-  // The switch in the foot: the grid is a state of the page, shown or put away.
-  const gridSwitch = document.querySelector('[data-grid-switch]');
-  const gridButton = gridSwitch ? gridSwitch.querySelector('button') : null;
-  if (gridButton) {
-    gridButton.addEventListener('click', () => {
-      const show = gridButton.getAttribute('aria-pressed') !== 'true';
-      gridButton.setAttribute('aria-pressed', String(show));
-      if (show) delete document.documentElement.dataset.grid;
-      else document.documentElement.dataset.grid = 'off';
-    });
-    gridSwitch.hidden = false;
-  }
-
   /* ---------------------------------------------------------- open now */
 
   const DAY_LABELS = {

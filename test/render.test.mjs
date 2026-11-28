@@ -133,9 +133,9 @@ test('what the numbers are for is said where the first of them stands: beside th
   assert.equal(count(markup, /<select data-sort>/g), 2);
   assert.equal(count(markup, /class="chip" data-class="" data-label="" aria-pressed="true">Tutte <span>2<\/span>/g), 2);
   assert.equal(count(markup, /data-controls hidden/g), 4, 'the order and the classes are hidden until the script shows them');
-  // Each is written in the order it is seen in: beside the count the order is the last cell of the table, on a phone it comes first.
+  // The classes and the order are one table at every width: the order is the cell after the last class, in both places.
   assert.match(markup, /<div class="tools tools--head">[\s\S]*?<div class="chips"[\s\S]*?<\/div>\s*<label class="sort" data-controls hidden>[\s\S]*?<\/label>\s*<\/div>\s*<p class="lot__count"/);
-  assert.match(markup, /<div class="tools tools--under">[\s\S]*?<div class="controls">\s*<label class="sort" data-controls hidden>[\s\S]*?<\/label>\s*<div class="chips"/);
+  assert.match(markup, /<div class="tools tools--under">[\s\S]*?<div class="chips"[\s\S]*?<\/div>\s*<label class="sort" data-controls hidden>[\s\S]*?<\/label>\s*<\/div>\s*<p class="lot__count"/);
   assert.match(markup, /<div class="lot__foot" data-snap>\s*<p class="lot__fine" data-snap>/, 'the foot of the list keeps the small print');
   site.texts.lotIntro = '';
   const bare = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
@@ -221,7 +221,7 @@ test('every page stands on one sheet: the top, the content, the foot; Call and W
     assert.equal(count(page, /<h1[\s>]/g), 1, 'one title per page');
     assert.equal(count(page, /class="reach reach--top"/g), 1);
     assert.equal(count(page, /class="reach reach--bar"/g), 1);
-    assert.match(page, /<p class="foot__grid" data-grid-switch hidden><button type="button" aria-pressed="true">Griglia<\/button><\/p>/, 'the grid switch is hidden until the script shows it');
+    assert.ok(!/data-grid|foot__grid/.test(page), 'the grid is always there: nothing puts it away');
     assert.match(page, /<head>[\s\S]*<script src="[^"]*assets\/app\.js\?v=dev" defer><\/script>[\s\S]*<\/head>/, 'the script is asked for early and runs after the page is read');
     assert.equal(count(page, /<script src=/g), 1);
   }

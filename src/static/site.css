@@ -69,7 +69,7 @@
 
   /* The bar with Call and WhatsApp is fixed outside the sheet: it measures its own cell. */
   --bar-u: calc(100vw / 26);
-  --bar-h: min(calc(4 * var(--bar-u)), 60px);
+  --bar-h: min(calc(5 * var(--bar-u)), 75px);
 }
 
 @supports (width: round(down, 1px, 1px)) {
@@ -77,7 +77,7 @@
 }
 
 @media (min-width: 640px) {
-  :root { --cols: 50; --in: 46; --cut: 5; --t-head: 2.125rem; --bar-h: 56px; }
+  :root { --cols: 50; --in: 46; --cut: 5; --t-head: 2.125rem; --bar-h: 72px; }
 }
 
 @media (min-width: 1024px) {
@@ -203,10 +203,6 @@ img { max-width: 100%; height: auto; }
   }
 }
 
-/* The grid can be put away (the switch is in the foot). */
-:root[data-grid="off"] .sheet { background-image: none; }
-:root[data-grid="off"] .top { background-size: 100% 1px, 0 0, 0 0; }
-
 /* A block of free height is rounded up to whole cells, so that what follows
    it starts on a line. Where the browser cannot do this by itself the small
    script does the same sum. */
@@ -328,16 +324,37 @@ img { max-width: 100%; height: auto; }
   border-top: 1px solid var(--paper);
   background: var(--ink);
 }
-.reach--bar a { min-height: var(--bar-h); font-size: var(--t-small); }
+/* Five cells tall, each a sign and two lines: what to do, small; with what, large. */
+.reach--bar a {
+  gap: calc(0.6 * var(--bar-u));
+  min-height: var(--bar-h);
+  padding: 0 calc(0.6 * var(--bar-u));
+}
+/* The call is the first thing to do: it stands in the blue of the mark. */
+.reach--bar .reach__call { background: var(--azure); }
 .reach--bar .reach__wa { box-shadow: inset 0 0 0 2px var(--ink); }
-/* Under a pointer the two cells change places: the filled one empties, the empty one fills. */
-.reach--bar .reach__call:hover { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.reach__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.reach__words { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.reach__small { font-size: var(--t-small); font-weight: 500; }
+.reach__big { font-size: var(--t-title); font-weight: 700; letter-spacing: -0.01em; }
+/* Under a pointer the blue cell turns ink and the empty one fills with ink. */
+.reach--bar .reach__call:hover { background: var(--ink); }
 .reach--bar .reach__wa:hover { background: var(--ink); color: var(--paper); }
 .reach--bar :focus-visible { outline-offset: -5px; }
 .reach--bar .reach__call:focus-visible { outline-color: var(--paper); }
 
+/* On a small phone the signs give their room to the words. */
 @media (max-width: 359px) {
-  .reach__verb { display: none; }
+  .reach--bar .reach__icon { display: none; }
+  .reach__big { font-size: 1.125rem; }
 }
 
 @media (min-width: 640px) {
@@ -524,19 +541,19 @@ img { max-width: 100%; height: auto; }
 .tools--head { display: none; }
 .tools--under { margin-top: calc(2 * var(--u)); }
 
-/* Order and classes share one row of cells. On a phone the order stays put
-   and the classes slide sideways beside it, cut at the edge of the screen so
-   it is plain there is more. */
+/* The classes and the order make one table of equal cells, ruled like the
+   services: each class with its count at the far end of its cell, the order
+   in the cell after the last class (it is written there in the page). On a
+   phone the table is two cells across, eleven cells each, so every class is
+   on screen and nothing slides. */
 .controls {
-  display: flex;
-  margin-right: calc(-1 * var(--gut));
+  display: grid;
+  grid-template-columns: repeat(2, calc(11 * var(--u)));
 }
 .lot__intro + .controls { margin-top: var(--u); }
 
 .sort {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
+  display: block;
   font-size: var(--t-small);
 }
 .sort__word {
@@ -548,14 +565,11 @@ img { max-width: 100%; height: auto; }
   white-space: nowrap;
 }
 /* The line is as tall as the box, so every browser centres the words in it.
-   The box is as many whole cells wide as its longest order needs ("Prezzo più
-   basso", 7.7em) with its margins: eleven on most phones, more on a small one. */
+   In a cell of the table the words may run as far as the arrow. */
 .sort select {
   appearance: none;
-  width: calc(11 * var(--u));
-  width: round(up, calc(7.9em + 3 * var(--u) + 2px), var(--u));
   height: var(--ctl);
-  padding: 0 calc(2 * var(--u)) 0 var(--u);
+  padding: 0 calc(var(--u) + 5px) 0 var(--u);
   border: 1px solid var(--ink);
   border-radius: 0;
   background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%230e0e10' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right calc(var(--u) - 5px) center / 10px 6px;
@@ -563,28 +577,25 @@ img { max-width: 100%; height: auto; }
   font: inherit;
   font-weight: 500;
   line-height: calc(var(--ctl) - 2px);
-  text-overflow: ellipsis;
   cursor: pointer;
 }
 .sort select:hover { background-color: var(--tint); }
 
-.chips {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  padding: 0 var(--gut) 0 var(--u);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.chips::-webkit-scrollbar { display: none; }
+.chips { display: contents; }
 .chips[hidden], .sort[hidden] { display: none; }
 
-/* The cells of a row share their rules. */
+/* The cells of the table share their rules: each is a pixel wider and taller
+   than its cells and gives that pixel back, so neighbours draw one line. */
+.chip, .sort select {
+  width: calc(11 * var(--u) + 1px);
+  height: calc(var(--ctl) + 1px);
+  margin: 0 -1px -1px 0;
+}
 .chip {
   appearance: none;
-  flex: none;
-  height: var(--ctl);
-  margin-left: -1px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 0 var(--u);
   border: 1px solid var(--ink);
   border-radius: 0;
@@ -594,15 +605,20 @@ img { max-width: 100%; height: auto; }
   font-size: var(--t-small);
   font-weight: 500;
   line-height: 1;
+  text-align: left;
   white-space: nowrap;
   cursor: pointer;
 }
-.chip:first-child { margin-left: 0; }
-.chip span { margin-left: 0.3em; font-variant-numeric: tabular-nums lining-nums; }
+.chip span { margin-left: var(--half); font-variant-numeric: tabular-nums lining-nums; }
 .chip:hover { background: var(--tint); }
 .chip[aria-pressed="true"] { position: relative; background: var(--ink); color: var(--paper); }
 .chip:focus-visible, .sort select:focus-visible { outline-offset: -4px; }
 .chip[aria-pressed="true"]:focus-visible { outline-color: var(--paper); }
+/* On a small phone eleven cells are narrow: the words keep half a cell from the rules. */
+@media (max-width: 359px) {
+  .chip { padding: 0 var(--half); }
+  .sort select { padding-left: var(--half); background-position: right var(--half) center; padding-right: calc(var(--half) + 11px); }
+}
 
 .lot__count {
   padding-top: var(--half);
@@ -913,27 +929,9 @@ img { max-width: 100%; height: auto; }
   .lot__more { margin-top: var(--u); }
   .lot__intro { grid-area: 1 / 25 / 2 / -1; padding-bottom: var(--u); font-size: var(--t-small); }
 
-  /* The classes and the order make one table of equal cells, ruled like the
-     services: each class with its count at the far end of its cell, the
-     order in the cell after the last class (it is written there in the page). */
-  .controls {
-    grid-area: 2 / 25 / 3 / -1;
-    display: grid;
-    grid-template-columns: repeat(2, calc(11 * var(--u)));
-    margin: 0;
-  }
+  /* The table of classes and order stands beside the opening lines. */
+  .controls { grid-area: 2 / 25 / 3 / -1; }
   .lot__intro + .controls { margin-top: 0; }
-  .chips { display: contents; }
-  .chip, .sort select {
-    width: calc(11 * var(--u) + 1px);
-    height: calc(var(--ctl) + 1px);
-    margin: 0 -1px -1px 0;
-  }
-  .chip { display: flex; align-items: center; justify-content: space-between; text-align: left; }
-  .chip span { margin-left: var(--half); }
-  .sort { display: block; }
-  /* In a cell of the table the words may run as far as the arrow. */
-  .sort select { padding-right: calc(var(--u) + 5px); }
   /* The line that counts a class hangs under the table, out of the flow:
      choosing a class moves nothing, least of all the cell that was just clicked. */
   .lot__head { position: relative; }
@@ -1129,16 +1127,11 @@ img { max-width: 100%; height: auto; }
 .rest h2 { font-size: 2.5rem; letter-spacing: -0.03em; }
 .rest h2[hidden] { display: none; }
 
-/* Under it, the order and the classes, with the cars they govern. On a phone
-   one row: the order stays put, the classes slide beside it. */
+/* Under it, the classes and the order, with the cars they govern: the same table, two cells across on a phone. */
 .tools--rest { margin-top: var(--u); }
 /* The line that counts a class keeps its place while it has nothing to say: choosing a class moves no car. */
 .tools--rest .lot__count[hidden] { display: block; visibility: hidden; }
 .tools--rest .lot__count:empty::before { content: "\00a0"; }
-/* In the page the order is written after the classes (its cell in the table); in the phone's one row it stands first. */
-@media (max-width: 639px) {
-  .tools--rest .sort { order: -1; }
-}
 /* A class with one car leaves no other to show: the line says so. */
 .rest__state[hidden] { display: none; }
 
@@ -1422,24 +1415,8 @@ img { max-width: 100%; height: auto; }
 .foot__links { display: flex; gap: calc(2 * var(--u)); color: var(--paper); }
 .foot__links a { display: inline-flex; align-items: center; min-height: var(--ctl); }
 
-/* The switch that puts the grid away: a cell, filled while the grid shows. */
-.foot__grid[hidden] { display: none; }
-.foot__grid button {
-  appearance: none;
-  min-height: var(--ctl);
-  padding: 0 var(--u);
-  border: 1px solid var(--paper);
-  border-radius: 0;
-  background: transparent;
-  color: var(--paper);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.foot__grid button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
-
 @media (min-width: 640px) {
-  .foot { grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; }
+  .foot { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
 }
 
 /* ------------------------------------------------------------------ doc */
@@ -1477,7 +1454,7 @@ body > .page { min-height: calc(100vh - var(--bar-h)); min-height: calc(100dvh -
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 
-  .btn, .chip, .reach a, .sort select, .car__actions a, .foot__grid button {
+  .btn, .chip, .reach a, .sort select, .car__actions a {
     transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
   }
 }
@@ -1487,7 +1464,7 @@ body > .page { min-height: calc(100vh - var(--bar-h)); min-height: calc(100dvh -
 @media print {
   body { padding-bottom: 0; }
   .sheet, .top { background-image: none; }
-  .menu, .reach, .chips, .sort, .car__actions, .skip, .feed__foot, .foot__grid, .lot__more, .rest__state { display: none; }
+  .menu, .reach, .chips, .sort, .car__actions, .skip, .feed__foot, .lot__more, .rest__state { display: none; }
   .top { position: static; border: 0; }
   .cars--first .car, .feed, .terms, .call, .foot { color: var(--ink); }
   .cars--first .car::before, .feed::before, .terms::before, .call::before { display: none; }
