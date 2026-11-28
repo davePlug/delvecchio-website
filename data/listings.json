@@ -1,9 +1,9 @@
 {
   "_readme": "GENERATO da scripts/sync-listings.mjs leggendo AutoScout24. Non modificare a mano: le modifiche vengono sovrascritte.",
   "source": "https://www.autoscout24.it/concessionari/scuderia-del-vecchio",
-  "checkedAt": "2026-11-26T11:06:19.907Z",
-  "changedAt": "2026-11-26T11:06:19.907Z",
-  "count": 20,
+  "checkedAt": "2026-11-28T00:34:56.505Z",
+  "changedAt": "2026-11-28T00:34:56.505Z",
+  "count": 19,
   "listings": [
     {
       "number": 1,
@@ -270,25 +270,6 @@
       "body": "Berlina",
       "offerType": "Usato",
       "image": "https://prod.pictures.autoscout24.net/listing-images/b8cba785-6b40-411b-b89f-b1bf17c20804_12ff32cc-4d96-4bb0-86eb-c250e78c3057.jpg"
-    },
-    {
-      "number": 18,
-      "id": "cf167c08-bb42-4e6b-b52d-23d9c4ad13b3",
-      "url": "https://www.autoscout24.it/annunci/fiat-500x-500x-1-3-multijet-95-cv-lounge-diesel-bianco-cat_ma28mo20628-cf167c08-bb42-4e6b-b52d-23d9c4ad13b3",
-      "make": "Fiat",
-      "model": "500X",
-      "version": "500X 1.3 MultiJet 95 CV Lounge",
-      "price": 9900,
-      "priceText": "€ 9.900",
-      "km": 109000,
-      "registered": "2017-05",
-      "powerHp": 95,
-      "powerKw": 70,
-      "fuel": "Diesel",
-      "gearbox": "Manuale",
-      "body": "SUV/Fuoristrada/Pick-up",
-      "offerType": "Usato",
-      "image": "https://prod.pictures.autoscout24.net/listing-images/cf167c08-bb42-4e6b-b52d-23d9c4ad13b3_3224ad86-de6e-4235-afaf-504d22438998.jpg"
     },
     {
       "number": 19,
