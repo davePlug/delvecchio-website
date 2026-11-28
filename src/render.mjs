@@ -397,7 +397,7 @@ ${between}`;
   // classes straight under it.
   const howMany = `Tutte le ${ordered.length} auto`;
   const goThere = `Vedi tutte le ${ordered.length} auto`;
-  return html`<section class="lot" id="elenco" aria-labelledby="elenco-titolo">
+  return html`<section class="lot lot--split" id="elenco" aria-labelledby="elenco-titolo">
   ${opening}
   <p class="lot__more" data-more><a href="#altre-auto-titolo">${goThere}</a></p>
 </section>

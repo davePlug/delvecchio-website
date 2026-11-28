@@ -636,10 +636,25 @@ img { max-width: 100%; height: auto; }
   line-height: var(--lh-snug);
 }
 
-/* The way to the other cars, under the first one: the posts stand between.
-   A line as tall as a control, so a thumb finds it. */
-.lot__more { font-size: var(--t-small); font-weight: 600; }
+/* The way to all the cars, under the first one, when the posts stand
+   between. A line as tall as a control, so a thumb finds it. No paper parts
+   the two planes (the owner, 2026-11-28): the ink plane of the posts is laid
+   over the foot of the azure one, so the line stands on the azure, in paper,
+   at the left, where the azure runs deepest under the car. It is held out of
+   the flow, and the ink plane starts where the azure plane used to end. */
+.lot--split { position: relative; }
+.lot__more {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 2 * var(--u)); /* straight under the car: the plane's two cells under it are where the ink begins */
+  left: var(--gut);
+  color: var(--paper);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
 .lot__more a { display: inline-flex; align-items: center; min-height: var(--ctl); }
+.lot__more :focus-visible { outline-color: var(--paper); }
+.lot__more ::selection { background: var(--ink); color: var(--paper); }
 .lot__more[hidden] { display: none; }
 
 /* The entries, in two lists: the first car alone, then the others. */
@@ -877,6 +892,13 @@ img { max-width: 100%; height: auto; }
   background: var(--azure);
   clip-path: polygon(0 calc(var(--cut) * var(--u)), 100% 0, 100% 100%, 0 100%);
 }
+/* With the posts between, the top car stands still and nothing rises into
+   its place, so the window is open at its foot: the plane runs on down under
+   the ink plane of the posts, which is laid over it on the same diagonal.
+   What shows of the azure ends on that diagonal, two cells under the car at
+   the right edge of the screen. */
+.cars--first[data-fixed] { clip-path: none; }
+.cars--first[data-fixed] .car::before { bottom: calc(-1 * (var(--cut) + 4) * var(--u)); }
 .cars--first .car ::selection { background: var(--ink); color: var(--paper); }
 .cars--first .car :focus-visible { outline-color: var(--paper); }
 .cars--first .car .car__facts,

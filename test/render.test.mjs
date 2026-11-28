@@ -157,6 +157,7 @@ test('the first car has a place to itself, the others a list of their own', () =
   assert.match(markup, /<section class="lot" id="elenco"[^>]*>[\s\S]*?<ol class="cars cars--first" data-first>[\s\S]*?<ol class="cars" data-cars>[\s\S]*?<p class="lot__none" data-none data-snap hidden>[\s\S]*?<div class="lot__foot" data-snap>[\s\S]*?<\/section>\s*<section class="terms"/);
   assert.ok(!markup.includes('class="rest"') && !markup.includes('altre-auto-titolo'));
   assert.ok(!markup.includes('lot__more') && !markup.includes('rest__state'), 'with the two lists together nothing needs bridging');
+  assert.ok(!markup.includes('lot--split'), 'and the first plane ends as the list goes on, with no ink plane over its foot');
   assert.deepEqual(checkPages({ 'index.html': markup }), []);
 });
 
@@ -326,12 +327,12 @@ test('the Instagram posts stand after the first car and before the others, shown
 
   // The count and the first car start the page; the posts come straight after them;
   // the whole list opens again under a heading of its own, the top car with it, before the terms.
-  assert.match(markup, /<main>\s*<section class="lot" id="elenco"[^>]*>\s*<div class="lot__head lot__head--wide" data-snap>\s*<div class="lot__title" data-snap>[\s\S]*?<\/div>\s*<\/div>\s*<ol class="cars cars--first" data-fixed>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__more" data-more><a href="#altre-auto-titolo">Vedi tutte le 2 auto<\/a><\/p>\s*<\/section>\s*<section class="feed" id="instagram" aria-labelledby="instagram-titolo">[\s\S]*?<\/section>\s*<section class="rest" aria-labelledby="altre-auto-titolo">\s*<div class="rest__head" data-snap>\s*<h2 id="altre-auto-titolo" data-rest-title>Tutte le 2 auto<\/h2>\s*<\/div>\s*<div class="tools tools--rest">[\s\S]*?<\/div>\s*<p class="intro rest__state" data-rest-state data-snap hidden><span data-rest-words><\/span><\/p>\s*<ol class="cars" data-cars>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__none" data-none data-snap hidden>[\s\S]*?<div class="lot__foot" data-snap>[\s\S]*?<\/section>\s*<section class="terms" id="acquisto"/);
+  assert.match(markup, /<main>\s*<section class="lot lot--split" id="elenco"[^>]*>\s*<div class="lot__head lot__head--wide" data-snap>\s*<div class="lot__title" data-snap>[\s\S]*?<\/div>\s*<\/div>\s*<ol class="cars cars--first" data-fixed>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__more" data-more><a href="#altre-auto-titolo">Vedi tutte le 2 auto<\/a><\/p>\s*<\/section>\s*<section class="feed" id="instagram" aria-labelledby="instagram-titolo">[\s\S]*?<\/section>\s*<section class="rest" aria-labelledby="altre-auto-titolo">\s*<div class="rest__head" data-snap>\s*<h2 id="altre-auto-titolo" data-rest-title>Tutte le 2 auto<\/h2>\s*<\/div>\s*<div class="tools tools--rest">[\s\S]*?<\/div>\s*<p class="intro rest__state" data-rest-state data-snap hidden><span data-rest-words><\/span><\/p>\s*<ol class="cars" data-cars>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__none" data-none data-snap hidden>[\s\S]*?<div class="lot__foot" data-snap>[\s\S]*?<\/section>\s*<section class="terms" id="acquisto"/);
   // With the posts in the page the order and the classes stand once, over the cars they govern, and nowhere above the posts.
   assert.equal(count(markup, /<select data-sort>/g), 1);
   assert.equal(count(markup, /class="tools tools--(head|under)"/g), 0);
   assert.ok(!markup.includes('data-change'), 'no way back is needed: the order and the classes are right there');
-  const lead = /<section class="lot" id="elenco"[\s\S]*?<\/section>/.exec(markup)[0];
+  const lead = /<section class="lot lot--split" id="elenco"[\s\S]*?<\/section>/.exec(markup)[0];
   assert.equal(count(lead, /<li class="car"/g), 1, 'one car stands above the posts');
   assert.ok(!lead.includes('lot__foot'), 'and the small print waits for the end of the list');
   assert.equal(count(markup, /<li class="car"/g), 3, 'and it stands again in the list, with every other car');
