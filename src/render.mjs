@@ -127,35 +127,25 @@ function reach(site, place) {
   </div>`;
 }
 
-/*
- * Five stars in a row, each in a box 24 wide with 4 between: the row is 136
- * wide. The point of each star spans 2 to 22 of its box. The row is drawn
- * twice: empty, then yellow, the yellow cut at the width of the score.
+/**
+ * The star of the Google score: one five-pointed star, its inner points half
+ * way in, yellow outlined in ink. The page tilts it a little, a sticker
+ * pressed onto the paper (the owner, 2026-12-01).
  */
-const STAR = 'M12 2l2.81 6.63L22 9.24l-5.46 4.73L18.18 21 12 17.27 5.82 21l1.64-7.03L2 9.24l7.19-.61z';
-const STAR_ROW = trusted(`<svg class="stars__row" viewBox="0 0 136 24" focusable="false">${
-  [0, 1, 2, 3, 4].map((index) => `<path transform="translate(${index * 28} 0)" d="${STAR}"/>`).join('')
-}</svg>`);
-
-/** How much of the row of stars is yellow for a score: 4.8 fills four stars and 80% of the fifth. */
-export function starFill(rating) {
-  const whole = Math.floor(rating);
-  const part = Math.round((rating - whole) * 10) / 10;
-  const edge = part === 0 ? whole * 28 - 4 : whole * 28 + 2 + part * 20;
-  return `${(Math.min(136, Math.max(0, edge)) / 136 * 100).toFixed(2)}%`;
-}
+const STAR = trusted('<svg class="rating__star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2L15.23 8.55L22.46 9.6L17.23 14.7L18.47 21.9L12 18.5L5.53 21.9L6.77 14.7L1.54 9.6L8.77 8.55z"/></svg>');
 
 /**
  * The Google score, as the business read it on Google and wrote it in the
- * content file: the stars, the score, how many reviews, one link to them.
- * With the score or the count missing it is not shown at all.
+ * content file: the star, the score out of 5, how many reviews, one link to
+ * them. It stands with the sentence that opens the list: above it on a phone,
+ * at its right on a desk. With the score or the count missing it is not shown.
  */
-function score(site) {
+function rating(site) {
   const reviews = site.reviews;
   if (!reviews || typeof reviews.rating !== 'number' || !Number.isInteger(reviews.count) || !reviews.url) return '';
-  const { rating, count, url } = reviews;
-  const stars = html`<span class="stars" style="--fill: ${starFill(rating)}" aria-hidden="true">${STAR_ROW}<span class="stars__fill">${STAR_ROW}</span></span>`;
-  return html`<p class="brand__score"><a href="${url}" ${NEW_TAB}>${stars}${formatRating(rating)}<span class="sr"> su 5</span><span aria-hidden="true"> · </span><span class="sr">, </span>${groupThousands(count)} ${count === 1 ? 'recensione' : 'recensioni'} su Google${NEW_TAB_NOTE}</a></p>`;
+  const { rating: score, count, url } = reviews;
+  const reviewsWord = count === 1 ? 'recensione' : 'recensioni';
+  return html`<p class="rating"><a href="${url}" ${NEW_TAB}>${STAR}<span class="rating__words"><span class="rating__score"><strong>${formatRating(score)}</strong> su 5</span><span class="rating__dot" aria-hidden="true"> · </span><span class="sr">, </span><span class="rating__count">${groupThousands(count)} ${reviewsWord} su Google</span></span>${NEW_TAB_NOTE}</a></p>`;
 }
 
 /** The name: the words that stand on the real sign are marked, so they can carry the weight. */
@@ -169,10 +159,8 @@ function businessName(site) {
 
 /**
  * The top of every page: the menu, the mark with the name beside it, Call and
- * WhatsApp; under the name where the firm is, who you meet there and, when the
- * content file has it, the Google score. On the home page the name is the
- * page's title; elsewhere the mark and the name lead back to the home page
- * (`homeHref`).
+ * WhatsApp. On the home page the name is the page's title; elsewhere the mark
+ * and the name lead back to the home page (`homeHref`).
  */
 function top(site, { menu, label, homeHref = '', imagesBase = 'images/' }) {
   const mark = site.logo
@@ -181,8 +169,7 @@ function top(site, { menu, label, homeHref = '', imagesBase = 'images/' }) {
   // Who you meet there: the last line beside the mark.
   const note = site.people.length > 0 ? `In sede trovi ${peopleNames(site.people)}.` : '';
   const lines = html`<p class="brand__lead">${site.business.tagline}</p>
-      ${note ? html`<p class="brand__note">${note}</p>` : ''}
-      ${score(site)}`;
+      ${note ? html`<p class="brand__note">${note}</p>` : ''}`;
   const brand = homeHref
     ? html`<div class="brand">
     ${mark ? html`<a class="brand__home" href="${homeHref}" tabindex="-1" aria-hidden="true">${mark}</a>` : ''}
@@ -363,7 +350,9 @@ function lot(site, listings, checkedAt, between = '') {
   const total = ordered.length === 0 ? 'Auto in vendita' : html`${ordered.length} auto in vendita${range}`;
   // The sentence speaks of cars and their prices: an empty list does not open on it.
   const say = ordered.length === 0 ? '' : site.texts.lotTitle;
-  const title = html`${say ? html`<p class="lot__say">${say}</p>` : ''}
+  // The Google score stands first: above the sentence on a phone, at its right on a desk.
+  const title = html`${rating(site)}
+      ${say ? html`<p class="lot__say">${say}</p>` : ''}
       <h2 class="lot__total${say ? '' : ' lot__total--lead'}" id="elenco-titolo">${total}</h2>
       <p class="lot__status">
         ${checkedAt ? html`<span class="lot__checked">Aggiornato il ${formatCheckedAt(checkedAt)}</span>` : ''}

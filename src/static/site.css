@@ -49,7 +49,7 @@
   --tint: #e9f2fa;           /* a cell under the pointer; a photo not yet loaded */
   --ink-2: #4a4d55;          /* secondary text on paper */
   --on-ink-2: #c2c5cc;       /* secondary text on ink */
-  --star: #fbbc04;           /* the stars of the Google score, and nothing else (the owner's exception, 2026-12-01) */
+  --star: #fbbc04;           /* the star of the Google score, and nothing else (the owner's exception, 2026-12-01) */
 
   --font: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
@@ -296,32 +296,6 @@ img { max-width: 100%; height: auto; }
 /* Who you meet there: the family is named in ink, a step heavier than the line above. */
 .brand__note { font-weight: 600; }
 
-/* The Google score: yellow stars filled to the score, then the score and how
-   many reviews, one link to them. The stars are the only yellow of the sheet. */
-.brand__score {
-  grid-column: 1 / -1;
-  font-size: var(--t-micro);
-  line-height: var(--lh-snug);
-  font-variant-numeric: tabular-nums lining-nums;
-  white-space: nowrap;
-}
-.stars {
-  position: relative;
-  display: inline-block;
-  width: calc(136em / 24);
-  height: 1em;
-  margin-right: 0.4em;
-  vertical-align: -0.125em;
-}
-.stars__row { width: calc(136em / 24); height: 1em; fill: var(--tint); }
-.stars__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--fill);
-  overflow: hidden;
-}
-.stars__fill .stars__row { fill: var(--star); }
-
 /* Call and WhatsApp stand twice in the page and show once: in the top row on
    a desk, in a bar fixed to the bottom of the screen below that width. */
 .reach { display: none; }
@@ -388,7 +362,7 @@ img { max-width: 100%; height: auto; }
   .menu { justify-content: flex-start; gap: calc(3 * var(--u)); font-size: var(--t-small); }
   .menu__more { display: inline; margin-left: 0.3em; }
   .brand__name { font-size: var(--t-sub); }
-  .brand__lead, .brand__note, .brand__score { font-size: var(--t-small); }
+  .brand__lead, .brand__note { font-size: var(--t-small); }
 }
 
 /* On a desk the top is two rows: a line of words that scrolls away, then the
@@ -419,12 +393,6 @@ img { max-width: 100%; height: auto; }
   .brand:not(:has(.brand__mark)) .brand__name { grid-column: 1 / span 25; }
   .brand__lead { grid-area: 1 / 1 / 2 / span 34; padding-top: 0; color: var(--ink-2); font-size: var(--t-micro); white-space: nowrap; }
   .brand__note { grid-area: 1 / 36 / 2 / -1; justify-self: end; color: var(--ink); font-size: var(--t-micro); white-space: nowrap; }
-  /* With the Google score the line holds three: where the firm is at the left,
-     who you meet there from cell 27 (over the menu), the score at the right
-     (over Call and WhatsApp). */
-  .brand__text:has(.brand__score) .brand__lead { grid-column: 1 / span 25; }
-  .brand__text:has(.brand__score) .brand__note { grid-column: 27 / span 22; justify-self: start; }
-  .brand__score { grid-area: 1 / 50 / 2 / -1; justify-self: end; font-size: var(--t-micro); }
   .menu { grid-area: 2 / 27 / 3 / span 22; gap: calc(1.5 * var(--u)); }
   .menu a { min-height: calc(4 * var(--u)); }
   /* On a narrow desk the last link keeps to one word, so the menu stays clear of the two actions. */
@@ -537,6 +505,52 @@ img { max-width: 100%; height: auto; }
 }
 @media (min-width: 1024px) {
   .lot__head--wide .lot__say { font-size: 4rem; }
+}
+
+/* The Google score, first in the opening lines: one yellow star outlined in
+   ink and tilted a little, a sticker pressed onto the paper (the owner,
+   2026-12-01: "yellow star, slightly tilted"), then the score out of 5 and how
+   many reviews, one link to them. Its box is on the grid; only the star in it
+   turns. On a phone and a tablet it is a row two cells tall over the sentence. */
+.rating { display: flex; align-items: center; min-height: calc(2 * var(--u)); }
+.rating a {
+  display: flex;
+  align-items: center;
+  gap: var(--half);
+  text-decoration: none;
+}
+.rating__star {
+  flex: none;
+  width: calc(2 * var(--u));
+  height: calc(2 * var(--u));
+  transform: rotate(-10deg);
+  fill: var(--star);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+}
+.rating__star path { vector-effect: non-scaling-stroke; }
+.rating__words { font-size: var(--t-small); line-height: var(--lh-snug); font-variant-numeric: lining-nums; }
+.rating__score strong { font-size: var(--t-title); font-weight: 700; letter-spacing: -0.012em; }
+.rating__count { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.rating a:hover .rating__count { text-decoration-thickness: 2px; }
+.rating + .lot__say { padding-top: var(--half); }
+
+/* On a desk, with the opening lines across the whole measure, the score stands
+   at their right, level with the first line of the sentence, against the
+   margin: the star four cells, the score at the headline step, how many reviews
+   under it. The sentence keeps clear of it. */
+@media (min-width: 1024px) {
+  .lot__head--wide .rating { position: absolute; top: 0; right: 0; min-height: calc(4 * var(--u)); }
+  .lot__head--wide .rating a { gap: var(--u); }
+  .lot__head--wide .rating__star { width: calc(4 * var(--u)); height: calc(4 * var(--u)); }
+  .lot__head--wide .rating__score { display: block; }
+  .lot__head--wide .rating__score strong { font-size: var(--t-head); line-height: var(--lh-tight); letter-spacing: -0.022em; }
+  .lot__head--wide .rating__dot { display: none; }
+  .lot__head--wide .rating__count { display: block; }
+  .lot__head--wide .rating + .lot__say { padding-top: 0; }
+  .lot__head--wide .lot__title:has(.rating) .lot__say { max-width: min(22ch, calc(100% - 20 * var(--u))); }
 }
 
 /* When the list was last checked, and whether the door is open now. */

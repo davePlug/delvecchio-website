@@ -77,7 +77,7 @@ Open, to be supplied or confirmed by the business:
 
 Absent, never to be fabricated: years in business, customer reviews or ratings, official-dealer status for any brand, financing rates, warranties, awards, and any grading of the prices (lowest, best, fair).
 
-The Google score is the one rating the site shows, at the owner's request of 2026-12-01 ("show my Google reviews and score somewhere in the header"): the average and the number of reviews, as the owner reads them on Google, with one link to the reviews there. The owner chose the score and the count over quotes, yellow stars beside them, and updating them by hand. No review text is copied onto the site, and the score is never put in the structured data.
+The Google score is the one rating the site shows, at the owner's request of 2026-12-01 ("show my Google reviews and score somewhere in the header"): the average and the number of reviews, as the owner reads them on Google, with one link to the reviews there. The owner chose the score and the count over quotes, updated by hand, and set them beside the sentence that opens the car list (above it on a phone, at its right on a computer) with one yellow star, slightly tilted. No review text is copied onto the site, and the score is never put in the structured data.
 
 ## Product Principles
 

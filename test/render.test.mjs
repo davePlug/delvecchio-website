@@ -472,46 +472,42 @@ test('the structured data says between which prices the cars on sale run, read f
   assert.ok(!('priceRange' in read(renderHome({ site, listings: [], checkedAt: '2026-11-22T19:33:00.000Z' }))), 'no cars, no range');
 });
 
-test('the Google score stands in the top of every page: yellow stars, the score, how many reviews, one link to them', () => {
+test('the Google score stands first in the opening lines of the home page: one star, the score out of 5, how many reviews, one link to them', () => {
   const site = sentinelSite();
+  site.texts.lotTitle = 'Frase che apre la lista.';
   site.reviews = { rating: 4.8, count: 1234, url: 'https://www.google.com/search?q=prova&si=abc', checkedOn: '2026-12-01' };
-  const pages = [
-    renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' }),
-    renderPrivacy({ site }),
-    renderNotFound({ site }),
-  ];
-  for (const page of pages) {
-    const line = /<p class="brand__score">([\s\S]*?)<\/p>/.exec(page)?.[1];
-    assert.ok(line, 'the score is in the top');
-    assert.match(page, /<p class="brand__note">[^<]*<\/p>\s*<p class="brand__score">/, 'under who you meet there');
-    assert.equal(count(line, /<a /g), 1, 'one link');
-    assert.ok(line.includes('href="https://www.google.com/search?q=prova&amp;si=abc" target="_blank" rel="noopener"'));
-    assert.ok(line.includes('<span class="stars" style="--fill: 95.59%" aria-hidden="true">'), 'four stars and 80% of the fifth; hidden from screen readers');
-    assert.equal(count(line, /<svg class="stars__row"/g), 2, 'the row drawn empty, then yellow');
-    assert.ok(line.includes('4,8<span class="sr"> su 5</span>'), 'the score in Italian, out of 5 for screen readers');
-    assert.ok(line.includes('1.234 recensioni su Google'));
-    assert.ok(line.includes('(si apre in una nuova scheda)'));
-    const data = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)?.[1];
-    if (data) assert.ok(!('aggregateRating' in JSON.parse(data)), 'never marked up as the business\'s own rating');
-  }
-  assert.deepEqual(checkPages({ 'index.html': pages[0], 'privacy.html': pages[1] }), []);
+  const home = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  const line = /<p class="rating">([\s\S]*?)<\/p>/.exec(home)?.[1];
+  assert.ok(line, 'the score is on the home page');
+  assert.match(home, /<div class="lot__title" data-snap>\s*<p class="rating">[\s\S]*?<\/p>\s*<p class="lot__say">Frase che apre la lista\.<\/p>/, 'first in the opening lines, before the sentence');
+  assert.equal(count(home, /class="rating"/g), 1, 'once');
+  assert.equal(count(line, /<a /g), 1, 'one link');
+  assert.ok(line.includes('href="https://www.google.com/search?q=prova&amp;si=abc" target="_blank" rel="noopener"'));
+  assert.equal(count(line, /<svg class="rating__star"[^>]*aria-hidden="true"/g), 1, 'one star, hidden from screen readers');
+  assert.ok(line.includes('<strong>4,8</strong> su 5'), 'the score in Italian, out of 5');
+  assert.ok(line.includes('<span class="rating__dot" aria-hidden="true"> · </span><span class="sr">, </span>'));
+  assert.ok(line.includes('1.234 recensioni su Google'));
+  assert.ok(line.includes('(si apre in una nuova scheda)'));
+  assert.ok(!/<header class="top"[\s\S]*?rating[\s\S]*?<\/header>/.test(home), 'not in the top');
+  const data = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(home)[1]);
+  assert.ok(!('aggregateRating' in data), 'never marked up as the business\'s own rating');
+  assert.deepEqual(checkPages({ 'index.html': home }), []);
+
+  // It stands with the sentence, so only on the home page.
+  for (const page of [renderPrivacy({ site }), renderNotFound({ site })]) assert.ok(!page.includes('class="rating"'));
+  // With no sentence, or no car, it still opens the list.
+  site.texts.lotTitle = '';
+  assert.match(renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' }), /<div class="lot__title" data-snap>\s*<p class="rating">/);
+  assert.match(renderHome({ site, listings: [], checkedAt: '2026-11-22T19:33:00.000Z' }), /<div class="lot__title" data-snap>\s*<p class="rating">/);
 
   site.reviews = { ...site.reviews, rating: 5, count: 1 };
   const one = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
-  assert.ok(one.includes('style="--fill: 100.00%"'));
+  assert.ok(one.includes('<strong>5,0</strong> su 5'));
   assert.ok(one.includes('1 recensione su Google'), 'one review is singular');
 
-  // Empty or absent, the line is left out, not left empty.
+  // Empty or absent, it is left out, not left empty.
   for (const reviews of [{ rating: '', count: '', url: 'https://www.google.com/search?q=prova', checkedOn: '' }, undefined]) {
     site.reviews = reviews;
-    assert.ok(!renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' }).includes('brand__score'));
+    assert.ok(!renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' }).includes('class="rating"'));
   }
-});
-
-test('the stars are filled to the score: whole stars whole, the part of the last one across its point', async () => {
-  const { starFill } = await import('../src/render.mjs');
-  assert.equal(starFill(5), '100.00%');
-  assert.equal(starFill(4), '79.41%', 'four whole stars, up to the end of the fourth box');
-  assert.equal(starFill(4.8), '95.59%');
-  assert.equal(starFill(1), '17.65%');
 });
