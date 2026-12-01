@@ -18,7 +18,7 @@ import { numerals } from './lib/numerals.mjs';
 import { imageUrl } from '../scripts/lib/parse-listings.mjs';
 import {
   DAYS, DAY_NAMES, SCHEMA_DAYS, bodyLabel, capitalize, carName, formatCheckedAt, formatDate, formatKm,
-  formatPhone, formatPrice, formatRange, formatYear, groupThousands, hoursSummary, sortNewestFirst, whatsappDigits,
+  formatPhone, formatPrice, formatRange, formatRating, formatYear, groupThousands, hoursSummary, sortNewestFirst, whatsappDigits,
 } from './lib/format.mjs';
 
 const NEW_TAB = trusted('target="_blank" rel="noopener"');
@@ -127,6 +127,37 @@ function reach(site, place) {
   </div>`;
 }
 
+/*
+ * Five stars in a row, each in a box 24 wide with 4 between: the row is 136
+ * wide. The point of each star spans 2 to 22 of its box. The row is drawn
+ * twice: empty, then yellow, the yellow cut at the width of the score.
+ */
+const STAR = 'M12 2l2.81 6.63L22 9.24l-5.46 4.73L18.18 21 12 17.27 5.82 21l1.64-7.03L2 9.24l7.19-.61z';
+const STAR_ROW = trusted(`<svg class="stars__row" viewBox="0 0 136 24" focusable="false">${
+  [0, 1, 2, 3, 4].map((index) => `<path transform="translate(${index * 28} 0)" d="${STAR}"/>`).join('')
+}</svg>`);
+
+/** How much of the row of stars is yellow for a score: 4.8 fills four stars and 80% of the fifth. */
+export function starFill(rating) {
+  const whole = Math.floor(rating);
+  const part = Math.round((rating - whole) * 10) / 10;
+  const edge = part === 0 ? whole * 28 - 4 : whole * 28 + 2 + part * 20;
+  return `${(Math.min(136, Math.max(0, edge)) / 136 * 100).toFixed(2)}%`;
+}
+
+/**
+ * The Google score, as the business read it on Google and wrote it in the
+ * content file: the stars, the score, how many reviews, one link to them.
+ * With the score or the count missing it is not shown at all.
+ */
+function score(site) {
+  const reviews = site.reviews;
+  if (!reviews || typeof reviews.rating !== 'number' || !Number.isInteger(reviews.count) || !reviews.url) return '';
+  const { rating, count, url } = reviews;
+  const stars = html`<span class="stars" style="--fill: ${starFill(rating)}" aria-hidden="true">${STAR_ROW}<span class="stars__fill">${STAR_ROW}</span></span>`;
+  return html`<p class="brand__score"><a href="${url}" ${NEW_TAB}>${stars}${formatRating(rating)}<span class="sr"> su 5</span><span aria-hidden="true"> · </span><span class="sr">, </span>${groupThousands(count)} ${count === 1 ? 'recensione' : 'recensioni'} su Google${NEW_TAB_NOTE}</a></p>`;
+}
+
 /** The name: the words that stand on the real sign are marked, so they can carry the weight. */
 function businessName(site) {
   const name = site.business.name;
@@ -138,8 +169,10 @@ function businessName(site) {
 
 /**
  * The top of every page: the menu, the mark with the name beside it, Call and
- * WhatsApp. On the home page the name is the page's title; elsewhere the mark
- * and the name lead back to the home page (`homeHref`).
+ * WhatsApp; under the name where the firm is, who you meet there and, when the
+ * content file has it, the Google score. On the home page the name is the
+ * page's title; elsewhere the mark and the name lead back to the home page
+ * (`homeHref`).
  */
 function top(site, { menu, label, homeHref = '', imagesBase = 'images/' }) {
   const mark = site.logo
@@ -148,7 +181,8 @@ function top(site, { menu, label, homeHref = '', imagesBase = 'images/' }) {
   // Who you meet there: the last line beside the mark.
   const note = site.people.length > 0 ? `In sede trovi ${peopleNames(site.people)}.` : '';
   const lines = html`<p class="brand__lead">${site.business.tagline}</p>
-      ${note ? html`<p class="brand__note">${note}</p>` : ''}`;
+      ${note ? html`<p class="brand__note">${note}</p>` : ''}
+      ${score(site)}`;
   const brand = homeHref
     ? html`<div class="brand">
     ${mark ? html`<a class="brand__home" href="${homeHref}" tabindex="-1" aria-hidden="true">${mark}</a>` : ''}
@@ -573,6 +607,8 @@ function structuredData(site, { siteUrl, ogImage, listings = [] }) {
   if (siteUrl && site.logo) data.logo = `${siteUrl}/images/${site.logo.file}`;
   if (site.legal.vatNumber) data.vatID = `IT${site.legal.vatNumber}`;
   if (contact.email) data.email = contact.email;
+  // No `aggregateRating` from the Google score: Google's rules forbid a
+  // business marking up ratings of itself, least of all ones copied from Google.
   // Between which prices the cars on sale run, read from the cars as the line at the top of the list is.
   const prices = listings.filter(hasPrice).map((listing) => listing.price);
   if (prices.length > 0) {

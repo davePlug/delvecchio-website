@@ -164,3 +164,47 @@ test('the two lines of the Instagram section are optional, short plain text', ()
   site.texts.instagramIntro = '<b>Le ultime consegne</b>';
   assert.ok(hasError(validateContent(site), 'texts.instagramIntro'));
 });
+
+test('the Google score is optional; when given it is a real score, a count, a Google link and the day it was read', () => {
+  const today = new Date('2026-12-01T10:00:00Z');
+  const good = { rating: 4.8, count: 63, url: 'https://www.google.com/search?q=prova&si=abc', checkedOn: '2026-12-01' };
+  const check = (reviews) => {
+    const site = makeSite();
+    if (reviews !== undefined) site.reviews = reviews;
+    return validateContent(site, { today });
+  };
+  const noScoreWarning = (result) => !result.warnings.some((message) => message.includes('reviews'));
+
+  for (const reviews of [undefined, { rating: '', count: '', url: '', checkedOn: '' }, { rating: null, count: null, url: 'https://www.google.com/search?q=prova', checkedOn: '' }]) {
+    const result = check(reviews);
+    assert.deepEqual(result.errors, [], 'absent or empty is fine');
+    assert.ok(noScoreWarning(result));
+  }
+  assert.deepEqual(check(good).errors, []);
+  assert.ok(noScoreWarning(check(good)));
+  assert.deepEqual(check({ ...good, rating: 5, count: 1, url: 'https://maps.app.goo.gl/AbCdEf' }).errors, []);
+
+  assert.ok(hasError(check({ ...good, rating: '4,8' }), '4.8'), 'a comma is explained, not just refused');
+  assert.ok(hasError(check({ ...good, rating: '4.8' }), 'reviews.rating'));
+  assert.ok(hasError(check({ ...good, rating: 6 }), 'reviews.rating'));
+  assert.ok(hasError(check({ ...good, rating: 0.5 }), 'reviews.rating'));
+  assert.ok(hasError(check({ ...good, rating: 4.85 }), 'reviews.rating'), 'one decimal, as Google shows it');
+  assert.ok(hasError(check({ ...good, rating: '' }), 'reviews.rating'), 'a count without a score');
+  assert.ok(hasError(check({ ...good, count: '' }), 'reviews.count'), 'a score without a count');
+  assert.ok(hasError(check({ ...good, count: 6.5 }), 'reviews.count'));
+  assert.ok(hasError(check({ ...good, count: '63' }), 'reviews.count'));
+  assert.ok(hasError(check({ ...good, url: '' }), 'reviews.url'));
+  assert.ok(hasError(check({ ...good, url: 'https://www.trustpilot.com/review/prova' }), 'reviews.url'), 'the line says Google: the link goes there');
+  assert.ok(hasError(check({ ...good, url: 'http://www.google.com/search?q=prova' }), 'reviews.url'));
+  assert.ok(hasError(check({ ...good, url: 'https://www.google.com.evil.example/search' }), 'reviews.url'));
+  assert.ok(hasError(check({ ...good, checkedOn: '' }), 'reviews.checkedOn'));
+  assert.ok(hasError(check({ ...good, checkedOn: '01/12/2026' }), 'reviews.checkedOn'));
+  assert.ok(hasError(check({ ...good, checkedOn: '2026-12-02' }), 'reviews.checkedOn'), 'not read in the future');
+  assert.ok(hasError(check('4.8'), '"reviews"'));
+
+  // Old is a warning, never an error: the scheduled car update must not stop on it.
+  const old = check({ ...good, checkedOn: '2026-09-01' });
+  assert.deepEqual(old.errors, []);
+  assert.ok(old.warnings.some((message) => message.includes('reviews') && message.includes('2026-09-01')));
+  assert.ok(noScoreWarning(check({ ...good, checkedOn: '2026-09-02' })), 'ninety days is still fresh');
+});

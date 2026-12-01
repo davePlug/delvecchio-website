@@ -73,8 +73,11 @@ Open, to be supplied or confirmed by the business:
 - The logo, as an image supplied by the owner on 2026-11-27.
 - Ad boilerplate text stating the inspection, trade-in and financing promises.
 - Instagram `_scuderiadelvecchio_`, Facebook page "Scuderia Del Vecchio S.a.s.", Subito shop page.
+- The dealer's Google reviews, linked by the owner on 2026-12-01 (a Google search page for the business).
 
 Absent, never to be fabricated: years in business, customer reviews or ratings, official-dealer status for any brand, financing rates, warranties, awards, and any grading of the prices (lowest, best, fair).
+
+The Google score is the one rating the site shows, at the owner's request of 2026-12-01 ("show my Google reviews and score somewhere in the header"): the average and the number of reviews, as the owner reads them on Google, with one link to the reviews there. The owner chose the score and the count over quotes, yellow stars beside them, and updating them by hand. No review text is copied onto the site, and the score is never put in the structured data.
 
 ## Product Principles
 

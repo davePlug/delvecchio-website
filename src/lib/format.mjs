@@ -27,6 +27,11 @@ export function groupThousands(value) {
   return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
+/** 4.8 -> "4,8"; 5 -> "5,0" (a score out of 5, always with its one decimal) */
+export function formatRating(value) {
+  return Number(value).toFixed(1).replace('.', ',');
+}
+
 /** "+393345973246" -> "334 597 3246" */
 export function formatPhone(e164) {
   const national = String(e164).replace(/^\+39/, '');

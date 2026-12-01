@@ -19,6 +19,13 @@ const IMAGE_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp)$/;
 const SHARE_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png)$/; // link previews do not all read WebP
 const LOGO_FILE_RE =/^[a-z0-9][a-z0-9-]*\.(svg|png|webp)$/;
 const FOCUS_RE = /^(100|\d{1,2})% (100|\d{1,2})%$/;
+// The Google score links to the business's reviews on Google: only Google's own addresses.
+const GOOGLE_HOSTS = ['www.google.com', 'www.google.it', 'google.com', 'google.it', 'maps.google.com', 'maps.google.it', 'maps.app.goo.gl', 'g.page'];
+const REVIEWS_STALE_DAYS = 90;
+
+function isEmpty(value) {
+  return value === undefined || value === null || value === '';
+}
 
 function isText(value) {
   return typeof value === 'string' && value.trim() !== '';
@@ -63,8 +70,9 @@ function walkStrings(node, path, visit) {
  * @param {object} site       parsed content/site.json
  * @param {object} [options]
  * @param {(file: string) => boolean} [options.imageExists] exact-case check for content/images/<file>
+ * @param {Date} [options.today] the day the check is made (for the age of the Google score)
  */
-export function validateContent(site, { imageExists } = {}) {
+export function validateContent(site, { imageExists, today = new Date() } = {}) {
   const errors = [];
   const warnings = [];
   const need = (condition, message) => { if (!condition) errors.push(message); };
@@ -209,6 +217,42 @@ export function validateContent(site, { imageExists } = {}) {
   for (const [index, section] of (Array.isArray(site.privacy.sections) ? site.privacy.sections : []).entries()) {
     need(isText(section?.title), `"privacy.sections[${index}].title" è obbligatorio.`);
     need(Array.isArray(section?.paragraphs) && section.paragraphs.length > 0 && section.paragraphs.every(isText), `"privacy.sections[${index}].paragraphs" deve essere una lista di paragrafi di testo.`);
+  }
+
+  // The Google score: optional, written by hand from what Google shows. With
+  // the score and the count empty nothing is shown. Too old is a warning, not
+  // an error: the scheduled car update runs this same check and must not stop.
+  const reviews = site.reviews;
+  if (reviews !== undefined && reviews !== null) {
+    if (typeof reviews !== 'object' || Array.isArray(reviews)) {
+      errors.push('"reviews" deve essere una sezione con "rating", "count", "url" e "checkedOn".');
+    } else if (!isEmpty(reviews.rating) || !isEmpty(reviews.count)) {
+      const { rating, count, url, checkedOn } = reviews;
+      if (typeof rating === 'string' && rating.trim() !== '') {
+        errors.push(`"reviews.rating": scrivi il voto come numero, con il punto e senza virgolette, per esempio 4.8 (non "${rating.slice(0, 10)}").`);
+      } else {
+        need(typeof rating === 'number' && rating >= 1 && rating <= 5 && Math.abs(rating * 10 - Math.round(rating * 10)) < 1e-9,
+          '"reviews.rating" è il voto medio su Google: un numero da 1 a 5 con al massimo un decimale, scritto con il punto (per esempio 4.8).');
+      }
+      need(Number.isInteger(count) && count >= 1,
+        '"reviews.count" è il numero di recensioni su Google: un numero intero, senza punti e senza virgolette (per esempio 63).');
+      let host = '';
+      if (typeof url === 'string' && /^https:\/\/[^\s"'<>]+$/.test(url)) {
+        try { host = new URL(url).hostname; } catch { host = ''; }
+      }
+      need(GOOGLE_HOSTS.includes(host),
+        '"reviews.url" è il link alle recensioni su Google: deve iniziare con https:// ed essere un indirizzo di Google (google.com, google.it, maps.app.goo.gl o g.page).');
+      if (!DATE_RE.test(checkedOn ?? '') || Number.isNaN(Date.parse(checkedOn))) {
+        errors.push('"reviews.checkedOn" è il giorno in cui hai letto voto e recensioni su Google, scritto così: "2026-12-01".');
+      } else {
+        const day = today.toISOString().slice(0, 10);
+        need(checkedOn <= day, `"reviews.checkedOn": la data ${checkedOn} è nel futuro.`);
+        const age = (Date.parse(day) - Date.parse(checkedOn)) / 86_400_000;
+        if (age > REVIEWS_STALE_DAYS) {
+          warnings.push(`Il voto di Google ("reviews") è stato letto il ${checkedOn}, più di ${REVIEWS_STALE_DAYS} giorni fa: ricontrollalo su Google e aggiorna voto, numero di recensioni e data.`);
+        }
+      }
+    }
   }
 
   // Things still to confirm with the business.

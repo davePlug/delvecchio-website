@@ -6,6 +6,7 @@
     "Telefono: con prefisso e senza spazi, per esempio \"+393331234567\".",
     "Le auto NON si modificano qui: arrivano da sole da AutoScout24 (file data/listings.json, generato).",
     "Nemmeno i post di Instagram si modificano qui: li legge un assistente dal profilo (file data/instagram.json, generato).",
+    "Voto di Google (\"reviews\"): si aggiorna a mano, leggendolo su Google. Il voto con il punto (4.8), il numero di recensioni (63) e la data in cui li hai letti (\"2026-12-01\"). Vuoti = la riga non compare.",
     "Dopo ogni modifica esegui: npm run verify. Le istruzioni complete sono in AGENTS.md."
   ],
   "_toConfirm": [
@@ -44,6 +45,12 @@
     "email": "",
     "instagramUrl": "https://www.instagram.com/_scuderiadelvecchio_/",
     "facebookUrl": ""
+  },
+  "reviews": {
+    "rating": "",
+    "count": "",
+    "url": "https://www.google.com/search?q=scuderia+del+vecchio+catanzaro+reviews&si=AE1YtOqiKPb2pdLXAi8quZ9vbH4aVq_aX8-3H9iFBLpRNK95c2uk6RVT6y_XXMAsxlChcJWBab_eDOJkNty36dTk7i0i9ZXZ2BCAKuxPIa3SJP5cY2k-25B8JDKSFQqIo8jPyF1xCkKuY8BvUeiRmHLAKEtIbCvFpw%3D%3D",
+    "checkedOn": ""
   },
   "address": {
     "street": "Viale De Filippis",
