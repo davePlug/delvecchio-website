@@ -2,10 +2,10 @@
    The whole page is ruled paper. One square cell (--u) is the unit of
    everything: margins, photos, controls and numerals are whole cells, and a
    sheet is always a whole number of cells wide (26 on a phone, 50 on a
-   tablet, 74 on a desk). Numbers that matter are drawn large in the stroke of
-   the firm's mark; everything written is Archivo and never taller than two
-   cells. Ink for type and rules, the mark's azure for planes and for what is
-   open now, nothing else.
+   tablet, 74 on a desk). Numbers that matter are set large; everything
+   written is Archivo, and words are never taller than two cells. Ink for type
+   and rules, the mark's azure for planes and for what is open now, yellow for
+   the stamp of the Google score, nothing else.
    No business facts in this file. */
 
 /* ---------------------------------------------------------------- fonts */
@@ -45,6 +45,7 @@
   --paper: #ffffff;          /* the sheet */
   --ink: #0e0e10;            /* type, rules, numerals, filled cells */
   --azure: #0071bc;          /* the mark's blue: planes, and the triangle for what is open now */
+  --yellow: #ffd60a;         /* the Google score stamp, and nothing else (the owner, 2026-12-02) */
   --line: #e2edf8;           /* the ruling of the paper: faint, so it is felt before it is seen */
   --tint: #e9f2fa;           /* a cell under the pointer; a photo not yet loaded */
   --ink-2: #4a4d55;          /* secondary text on paper */
@@ -65,7 +66,7 @@
   --cols: 26;                /* cells across the sheet */
   --in: 22;                  /* cells across the content: the sheet less a margin of 2 on each side */
   --m: 2;
-  --cut: 4;                  /* cells a plane's upper edge rises across the sheet */
+  --cut: 2;                  /* cells a plane's upper edge rises across the sheet (halved on 2026-12-02: the owner found the planes too far apart) */
 
   /* The bar with Call and WhatsApp is fixed outside the sheet: it measures its own cell. */
   --bar-u: calc(100vw / 26);
@@ -77,11 +78,11 @@
 }
 
 @media (min-width: 640px) {
-  :root { --cols: 50; --in: 46; --cut: 5; --t-head: 2.125rem; --bar-h: 72px; }
+  :root { --cols: 50; --in: 46; --cut: 3; --t-head: 2.125rem; --bar-h: 72px; }
 }
 
 @media (min-width: 1024px) {
-  :root { --cols: 74; --in: 70; --cut: 8; --t-head: 2.25rem; --bar-h: 0px; }
+  :root { --cols: 74; --in: 70; --cut: 4; --t-head: 2.25rem; --bar-h: 0px; }
 }
 
 /* ----------------------------------------------------------------- base */
@@ -211,23 +212,24 @@ img { max-width: 100%; height: auto; }
 }
 
 /* --------------------------------------------------------------- numerals */
-/* The house numerals: strokes one unit thick, in the colour of the text
-   around them. A digit's box is 5 by 7 units; --nu is the unit, in cells. */
+/* The large figures (a price, the number to call, the score, 404): Archivo
+   at its heaviest but one, in the colour of the text around them. Until
+   2026-12-02 they were drawings; the owner asked for plain type. A figure
+   keeps the box the drawing had: --nu is a seventh of its height, in cells,
+   and Archivo's digits are 0.7 of their size tall, so at ten units of type on
+   a line of seven the digits fill the line from head to foot and the block
+   is still a whole number of cells. The digits are all one width. */
 
 .num {
-  width: auto;
-  height: calc(7 * var(--nu, 0.5) * var(--u));
-  overflow: hidden;
+  display: block;
   flex: none;
+  font-size: calc(10 * var(--nu, 0.5) * var(--u));
+  font-weight: 800;
+  line-height: 0.7;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
 }
-.num path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  stroke-linejoin: miter;
-  stroke-linecap: butt;
-}
-.num .num__solid { fill: currentColor; stroke: none; }
 
 /* ------------------------------------------------------------------ top */
 /* On a phone: the menu, then the mark with the name beside it, and under them where the firm is and who you meet there. */
@@ -462,8 +464,8 @@ img { max-width: 100%; height: auto; }
 /* ------------------------------------------------------------------ lot */
 /* The list opens on a sentence of the business's own; under it, in a line of
    type, how many cars there are and between which prices. Then the first car
-   on its plane, what it costs drawn large. The others follow further down,
-   each an entry with its price drawn (see "rest"). */
+   on its plane, what it costs set large. The others follow further down,
+   each an entry led by its price (see "rest"). */
 
 .lot { padding: var(--u) var(--gut) 0; }
 
@@ -521,9 +523,9 @@ img { max-width: 100%; height: auto; }
 /* The Google score: a stamp pressed on the sheet, turned a few degrees off
    its lines (the owner's word, 2026-12-02: "slightly crooked"); the one thing
    on the page that is. Its box is whole cells; turned about its centre, it
-   stays inside them. A double rule of ink, like a rubber stamp; paper inside,
-   so the ruling does not run through it at an angle. The score is drawn in the
-   house numerals, the comma set in type, as the euro sign is after a price. */
+   stays inside them. A double rule of ink, like a rubber stamp, on yellow (the
+   owner, 2026-12-02: "the review score needs to be yellow"): the one yellow
+   thing on the page. The score is set large, like a price. */
 .score {
   display: flex;
   justify-content: flex-end;
@@ -538,7 +540,7 @@ img { max-width: 100%; height: auto; }
   height: calc(4 * var(--u));
   padding: 0 var(--u);
   border: 2px solid var(--ink);
-  background: var(--paper);
+  background: var(--yellow);
   color: var(--ink);
   text-decoration: none;
   transform: rotate(-3deg);
@@ -551,14 +553,6 @@ img { max-width: 100%; height: auto; }
   pointer-events: none;
 }
 .score__stamp:focus-visible { outline-offset: 4px; }
-.score__mark { display: flex; align-items: flex-end; }
-.score__comma {
-  width: calc(2 * var(--nu) * var(--u));
-  font-size: calc(4.5 * var(--nu) * var(--u));
-  font-weight: 800;
-  line-height: 0.62;
-  text-align: center;
-}
 .score__side { display: flex; flex-direction: column; gap: var(--quarter); }
 .score__stars { display: block; width: calc(5 * var(--u)); height: auto; overflow: visible; }
 .score__stars polygon { stroke: var(--ink); stroke-width: 0.9; stroke-linejoin: miter; }
@@ -751,7 +745,17 @@ img { max-width: 100%; height: auto; }
   font-size: var(--t-small);
   font-weight: 600;
 }
-.lot__more a { display: inline-flex; align-items: center; min-height: var(--ctl); }
+/* The words stand a cell and a half under the car at every width. Where a
+   control is four cells tall (a small phone) the line would otherwise sit half
+   a cell lower, against the ink plane, whose edge now rises two cells only:
+   the words keep their place and the room for the thumb grows downwards. */
+.lot__more a {
+  display: inline-flex;
+  align-items: flex-start;
+  min-height: var(--ctl);
+  padding-top: calc((3 * var(--u) - 1.5 * var(--t-small)) / 2);
+  line-height: 1.5;
+}
 .lot__more :focus-visible { outline-color: var(--paper); }
 .lot__more ::selection { background: var(--ink); color: var(--paper); }
 .lot__more[hidden] { display: none; }
@@ -775,7 +779,7 @@ img { max-width: 100%; height: auto; }
 .lot > .cars:not(.cars--first) { margin-top: calc(3 * var(--u)); }
 
 /* An entry: what it is, with its own number set small at the right; what it
-   costs, drawn; then the photograph in a rectangle of whole cells, the four
+   costs, large; then the photograph in a rectangle of whole cells, the four
    facts, two cells to act. */
 .car {
   position: relative;
@@ -827,8 +831,8 @@ img { max-width: 100%; height: auto; }
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* What the car costs, in the house numerals: a quarter of a cell to the
-   unit, so the figure and the quarter cell above it make two cells. The euro
+/* What the car costs, set large: a quarter of a cell to the unit, so the
+   figure and the quarter cell above it make two cells. The euro
    sign is set after the figure and stands on the same line as its foot (it
    takes no height of its own, so the block stays whole cells). */
 .car__price {
@@ -1066,7 +1070,8 @@ img { max-width: 100%; height: auto; }
   .cars { grid-template-columns: repeat(2, calc(22 * var(--u))); column-gap: calc(2 * var(--u)); }
   .cars--first .car {
     grid-column: 1 / -1;
-    grid-template-columns: calc(26 * var(--u)) minmax(0, 1fr);
+    /* 24 cells of photograph, 20 of words: a price of five figures set large is 18 cells and a half with its euro sign. */
+    grid-template-columns: calc(24 * var(--u)) minmax(0, 1fr);
     grid-template-areas:
       "photo text"
       "actions actions";
@@ -1402,7 +1407,7 @@ img { max-width: 100%; height: auto; }
 }
 
 /* ---------------------------------------------------------------- visit */
-/* Orari e indirizzo, and at the foot of the page the number to call, drawn. */
+/* Orari e indirizzo, and at the foot of the page the number to call, set large. */
 
 .visit {
   display: grid;
@@ -1461,7 +1466,7 @@ img { max-width: 100%; height: auto; }
 .visit__town { display: block; color: var(--ink-2); line-height: var(--lh-body); }
 .visit__where p { margin-top: var(--u); }
 
-/* The second plane: the number to call, in the house numerals. Its groups
+/* The second plane: the number to call, set large. Its groups
    of digits break onto a second line where the sheet is narrow. */
 .call {
   position: relative;
@@ -1561,7 +1566,7 @@ body > .page { min-height: calc(100vh - var(--bar-h)); min-height: calc(100dvh -
 .prose h2:first-child { margin-top: 0; }
 .prose p { max-width: 68ch; margin-top: var(--half); line-height: var(--lh-body); }
 
-/* Not found: the number of the error, in the house numerals. */
+/* Not found: the number of the error, set large. */
 .lost { margin-bottom: calc(2 * var(--u)); }
 .num--lost { --nu: 1; }
 .doc--lost .intro + p { margin-top: calc(2 * var(--u)); }
@@ -1591,7 +1596,7 @@ body > .page { min-height: calc(100vh - var(--bar-h)); min-height: calc(100dvh -
   .cars--first .car::before, .feed::before, .terms::before, .call::before { display: none; }
   .feed .intro, .post__date, .terms .intro, .promises p, .terms__fine { color: var(--ink); }
   .promises li, .promises li:last-child { border-color: var(--ink); }
-  .foot { background: none; }
+  .foot, .score__stamp { background: none; }
   .foot__legal li:first-child, .foot__missing, .foot__links { color: var(--ink); }
   .cars { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
   .car, .post { break-inside: avoid; }

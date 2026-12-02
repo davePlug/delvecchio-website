@@ -85,19 +85,16 @@ test('the car list is in the HTML, each car with its number, link and WhatsApp m
   assert.ok(markup.includes('Aggiornato il 22/11 alle 20:33'), 'time is shown in Italian time');
 });
 
-test('what a car costs is drawn in the house numerals, and written out beside the drawing', () => {
+test('what a car costs is set large in type, and written out beside it for screen readers', () => {
   const markup = renderHome({ site: sentinelSite(), listings, checkedAt: '2026-11-22T19:33:00.000Z' });
   // The dearer of two cars of the same age stands first.
-  assert.match(markup, /data-order="0"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 11\.900<\/span><svg class="num num--price" viewBox="0 0 [\d.]+ 7" [^>]*data-digits="5" aria-hidden="true" focusable="false">[\s\S]*?<\/svg><span class="car__euro" aria-hidden="true">€<\/span><\/p>/);
-  assert.match(markup, /data-order="1"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 8\.900<\/span><svg class="num num--price" viewBox="0 0 [\d.]+ 7" [^>]*data-digits="4" aria-hidden="true" focusable="false">/);
-  assert.ok(!/num--(lead|arrive)|--len:|data-build/.test(markup), 'no price is built: every number is drawn whole');
-  // The digits stand in groups of three, as the price is read: 11 900 is two digits, a wider gap, three digits.
-  const drawing = /data-order="0"[\s\S]*?<svg class="num num--price"[^>]*>([\s\S]*?)<\/svg>/.exec(markup)[1];
-  const starts = [...drawing.matchAll(/<g transform="translate\(([\d.]+) 0\)"/g)].map((match) => Number(match[1]));
-  assert.equal(starts.length, 5);
-  assert.ok(starts[2] - starts[1] > starts[1] - starts[0], 'the gap after the thousands is the wide one');
-  // No car's own number is drawn any more: the drawings on a car are prices.
-  assert.equal(count(markup, /<svg class="num"[ >]/g), 0);
+  assert.match(markup, /data-order="0"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 11\.900<\/span><span class="num num--price" data-digits="5" aria-hidden="true">11 900<\/span><span class="car__euro" aria-hidden="true">€<\/span><\/p>/);
+  assert.match(markup, /data-order="1"[\s\S]*?<p class="car__price" data-snap><span class="sr">Prezzo € 8\.900<\/span><span class="num num--price" data-digits="4" aria-hidden="true">8 900<\/span>/);
+  assert.ok(!/num--(lead|arrive)|--len:|data-build/.test(markup), 'no price is built: every number stands whole');
+  // The digits stand in groups of three, as the price is read: a space after the thousands (asserted above: "11 900", "8 900").
+  // No number on the page is a drawing any more (the owner, 2026-12-02), and no car's own number is set large: the large figures on a car are prices.
+  assert.equal(count(markup, /<svg class="num/g), 0);
+  assert.equal(count(markup, /class="num"[ >]/g), 0);
   // A car's words are held together, between its photograph and its two cells:
   // beside the photograph of the first car they are one column.
   assert.equal(count(markup, /<\/a>\s*<div class="car__text">\s*<div class="car__head" data-snap>[\s\S]*?<\/div>\s*<p class="car__actions">/g), 2);
@@ -111,7 +108,7 @@ test('what a car costs is drawn in the house numerals, and written out beside th
   const wordy = renderHome({ site: sentinelSite(), listings: [plain, textOnly], checkedAt: '2026-11-22T19:33:00.000Z' });
   assert.ok(wordy.includes('<p class="car__price car__price--words" data-snap>Prezzo su richiesta</p>'));
   assert.ok(wordy.includes('<p class="car__price car__price--words" data-snap><span class="sr">Prezzo </span>€ 9.500</p>'));
-  assert.ok(!wordy.includes('num--price'), 'and nothing is drawn for them');
+  assert.ok(!wordy.includes('num--price'), 'and no figure is set large for them');
   assert.match(wordy, /<h2 class="lot__total lot__total--lead" id="elenco-titolo">2 auto in vendita<\/h2>/, 'with no prices to read, the line that counts names none');
   assert.deepEqual(checkPages({ 'index.html': wordy }), []);
 });
@@ -290,19 +287,19 @@ test('car photos name their car, and the first one is fetched first', () => {
   assert.match(photos[0], /fetchpriority="high"/);
 });
 
-test('the number to call is drawn in groups a narrow sheet can break between, and written out', () => {
+test('the number to call is set large in groups a narrow sheet can break between, and written out', () => {
   const site = sentinelSite();
   const markup = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
   const link = /<p class="call__number" data-snap><a href="tel:\+393990001122">([\s\S]*?)<\/a><\/p>/.exec(markup);
-  assert.ok(link, 'the drawn number is one link to the phone');
+  assert.ok(link, 'the large number is one link to the phone');
   assert.ok(link[1].startsWith('<span class="sr">Chiama il 399 000 1122</span>'));
-  assert.deepEqual([...link[1].matchAll(/<svg class="num num--call" [^>]*data-digits="(\d)"/g)].map((match) => match[1]), ['3', '3', '4']);
+  assert.deepEqual([...link[1].matchAll(/<span class="num num--call" data-digits="(\d)" aria-hidden="true">(\d+)<\/span>/g)].map((match) => match[2]), ['399', '000', '1122']);
 
-  // A number that is not a mobile is one long run: it is cut in fours, never left as one drawing too wide for a phone.
+  // A number that is not a mobile is one long run: it is cut in fours, never left as one figure too wide for a phone.
   site.contact.phone = '+390961123456';
   site.contact.whatsapp = '+393990001122';
   const landline = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
-  const groups = [...landline.matchAll(/<svg class="num num--call" [^>]*data-digits="(\d)"/g)].map((match) => Number(match[1]));
+  const groups = [...landline.matchAll(/<span class="num num--call" data-digits="(\d)" aria-hidden="true">\d+<\/span>/g)].map((match) => Number(match[1]));
   assert.ok(groups.length > 1 && groups.every((digits) => digits <= 4));
   assert.equal(groups.reduce((sum, digits) => sum + digits, 0), 10);
 });
@@ -425,9 +422,9 @@ test('one car and the posts: the car, its small print, then the posts', () => {
   assert.ok(!markup.includes('lot__more') && !markup.includes('rest__state'), 'and there are no others to lead to');
 });
 
-test('the page that is not found draws its number and leads back to the cars', () => {
+test('the page that is not found sets its number large and leads back to the cars', () => {
   const markup = renderNotFound({ site: sentinelSite(), basePath: '/sito/' });
-  assert.match(markup, /<p class="lost"><svg class="num num--lost" viewBox="0 0 17 7" [^>]*data-digits="3" aria-hidden="true"/);
+  assert.ok(markup.includes('<p class="lost"><span class="num num--lost" data-digits="3" aria-hidden="true">404</span></p>'));
   assert.ok(markup.includes('<h1>Pagina non trovata</h1>'));
   assert.ok(markup.includes('<a class="btn btn--ink" href="/sito/#elenco">Vai alle auto in vendita</a>'));
   assert.ok(markup.includes('<meta name="robots" content="noindex">'));
@@ -472,7 +469,7 @@ test('the structured data says between which prices the cars on sale run, read f
   assert.ok(!('priceRange' in read(renderHome({ site, listings: [], checkedAt: '2026-11-22T19:33:00.000Z' }))), 'no cars, no range');
 });
 
-test('the Google score is a stamp above the sentence: drawn, written out, a link to Google; with no score, no stamp', () => {
+test('the Google score is a stamp above the sentence: set large, written out, a link to Google; with no score, no stamp', () => {
   const reviews = { rating: 4.7, count: 49, url: 'https://www.google.com/search?q=Officina+Prova', checked: '2026-12-02' };
   const site = makeSite({ reviews, texts: { ...makeSite().texts, lotTitle: 'Frase di apertura.' } });
   const markup = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
@@ -481,8 +478,7 @@ test('the Google score is a stamp above the sentence: drawn, written out, a link
   assert.ok(markup.includes('href="https://www.google.com/search?q=Officina+Prova" target="_blank" rel="noopener"'));
   assert.ok(markup.includes('<span class="sr">4,7 su 5 su Google, 49 recensioni</span>'), 'the score in words for a screen reader');
   assert.ok(markup.includes('49 recensioni su Google'));
-  assert.equal(count(markup, /class="num num--score"/g), 2, 'the whole and the tenth, drawn; the comma set in type');
-  assert.ok(markup.includes('<span class="score__comma">,</span>'));
+  assert.equal(count(markup, /<span class="num num--score" aria-hidden="true">4,7<\/span>/g), 1, 'the score set large, once, hidden from screen readers');
   assert.ok(/<rect x="-0.5" y="-0.5" width="57.50"/.test(markup), 'four stars and seven tenths of the fifth are filled');
 
   const five = renderHome({ site: makeSite({ reviews: { ...reviews, rating: 5, count: 1 } }), listings, checkedAt: '2026-11-22T19:33:00.000Z' });

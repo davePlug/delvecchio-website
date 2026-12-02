@@ -171,3 +171,26 @@ What it cost: on a phone the stamp is five cells above the sentence, so the firs
 Checked in Chrome at 320, 390, 768, 1024, 1280 and 1440 wide. `npm run verify` passed (76 tests). Not checked: Firefox, WebKit, an iPhone; no reviewer verdict.
 
 Same day, the owner: "shrink it on small phones". Re-measured first: at 320 by 568 the first car's price was 93px short of the bar, and only 60px of that was the stamp (without it the price was still cut). So under 360px three things change together: the stamp folds into one line two cells tall (`--nu: 0.16`, turned -2°), the sentence steps down to the subhead step, and the first car's name to 1.125rem (the step the bar's large line already takes there). Measured in Chrome: the price is whole above the bar at 320 by 568 (15px spare), 340 by 600 (53px) and 359 by 640 (93px); nothing is wider than the screen; from 360px nothing moved. With a first car whose name takes two lines even at 1.125rem, the spare at 320 is 24px less. Not checked: Firefox, WebKit, a real small phone.
+
+## 2026-12-02, later: yellow stamp, digits in type, planes closer
+
+The owner, through `/impeccable`: "The review score needs to be yellow. The phones that you're using look weird; maybe you're kind of drawing them on the fly. Also, the spacing between these sections, the white and blue, and the blue and black, is too much, so reduce it." Three things were asked by buttons before anything was built:
+
+- "Phones" could be the drawn digits (a dictated "fonts") or the handset in the Call cell. Of stamp digits only, all drawn digits, or the handset, he chose **all drawn digits**.
+- How much yellow: of whole stamp, stars only, or the stamp laid over the azure on a desk, he chose **the whole stamp** (the recommendation).
+- How much closer: of halve, tightest, or a little less, he chose **halve** (the recommendation).
+
+Built:
+
+- The house numerals are gone. `numerals()` now returns a line of type (`<span class="num …" data-digits aria-hidden>`), and `.num` sets it in Archivo 800, tracking -0.02em, tabular: ten units of type on a line of seven. Archivo's digits are 0.70 of their size tall (measured in the page), so a figure fills exactly the box its drawing had and every `--nu` step and `data-digits` rule stayed as it was. Prices, the phone number, the 404 and the score ("4,7" as one figure; the comma no longer needs a rule of its own). This ends the THESIS's "numbers are built, not set" and the SIGNATURE's last trace: the numbers are set. What is left of the world: the squared paper, the planes on one diagonal, the logo's azure, the size of the figures.
+- The stamp is yellow (`--yellow: #ffd60a`, ink on it about 14 to 1): the one yellow thing on the page. Paper in print.
+- `--cut` 4/5/8 became 2/3/4. Opening lines to first car: 90 to 60px at 390, 190 to 114px at 1440. Car's two cells to the posts' heading: 120 to 90px and 228 to 152px. The ink plane of "Prima di comprare" and the azure plane of the phone number flattened with them: one diagonal.
+
+Found on the way and fixed:
+
+- On a small phone (cell under 13.4px) a control is four cells tall, so "Vedi tutte le 20 auto" sat half a cell lower and came within 5px of the flatter ink edge. Its words now keep their place a cell and a half under the car at every width; the room for the thumb grows downwards. Clear of the ink by 11px at 320, 13px at 360, 18px at 390 (line box to edge).
+- On a tablet a price of five figures set in type is half a cell wider than its drawing was and touched the edge of its column (2px to spare at 768, 3px over at 640). The photograph is 24 cells wide there, not 26; the words have 20. Spare now 21px at 640, 32px at 768, 49px at 1023.
+
+Measured in Chrome at 320, 360, 375, 390, 640, 768, 1023, 1024, 1280 and 1440 wide: every figure a whole number of quarter cells tall as before, every `data-snap` block on whole cells, no page wider than its screen; prices of six and seven figures tried in the first place and in the list at 320, 390, 640, 768, 1024 and 1440 (they step down where they did). First-screen measures retaken and written in DESIGN.md. `npm run verify` passed (75 tests: the numerals' six tests became five, since there are no strokes left to check).
+
+Not checked: Firefox, WebKit, an iPhone; no reviewer verdict. Not touched: the handset and the balloon of the bar. Seen and left: at 320 wide "Semiautomatico" is cut with an ellipsis in the first car's facts, which the rules forbid; it was so before this change.

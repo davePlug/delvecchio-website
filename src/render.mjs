@@ -10,8 +10,8 @@
 //  - The car list is rendered here, once. The browser script only sorts and
 //    hides these cars, and puts the first of them in the first place; it
 //    never builds them.
-//  - A number drawn large (`numerals`) is a picture of a number: the same
-//    number always stands beside it as text.
+//  - A number set large (`numerals`) is hidden from screen readers: the same
+//    number always stands beside it as text, with the words it needs.
 
 import { html, jsonForScript, trusted } from './lib/html.mjs';
 import { numerals } from './lib/numerals.mjs';
@@ -52,17 +52,17 @@ function unbroken(name) {
   return name.split(' ').map((word, index) => html`${index > 0 ? ' ' : ''}${word.includes('-') ? html`<span class="nb">${word}</span>` : word}`);
 }
 
-/** The digits of a phone number in groups a drawn number can break between: "334 597 3246" stays, a long run is cut in fours. */
+/** The digits of a phone number in groups a large number can break between: "334 597 3246" stays, a long run is cut in fours. */
 function digitGroups(phone) {
   return formatPhone(phone).split(/\s+/).flatMap((group) => group.replace(/\D/g, '').match(/\d{1,4}/g) ?? []);
 }
 
-/** A price a drawing can show: a whole number of euro above zero. */
+/** A price a large figure can show: a whole number of euro above zero. */
 function hasPrice(listing) {
   return Number.isInteger(listing.price) && listing.price > 0;
 }
 
-/** The digits of a price as they are drawn, in groups of three: 36900 -> "36 900". */
+/** The digits of a price as they are set large, in groups of three: 36900 -> "36 900". */
 function priceDigits(price) {
   return groupThousands(price).replace(/\./g, ' ');
 }
@@ -227,9 +227,9 @@ function car(site, listing, order, { lead = order === 0, eager = order < 2, anch
         width="480" height="360" alt="${photoAlt}" decoding="async" referrerpolicy="no-referrer"
         loading="${eager ? 'eager' : 'lazy'}"${first ? html` fetchpriority="high"` : ''} data-fallback="assets/foto-in-arrivo.svg">`
     : html`<img src="assets/foto-in-arrivo.svg" width="480" height="360" alt="">`;
-  // What a car costs is the number drawn on it, the euro sign set after it;
-  // the same price stands beside the drawing as text. A car with no price
-  // says so in words.
+  // What a car costs is the number set large on it, the euro sign after it;
+  // the same price stands beside it as text for screen readers. A car with
+  // no price says so in words.
   const cost = hasPrice(listing)
     ? html`<p class="car__price" data-snap><span class="sr">Prezzo ${price}</span>${numerals(priceDigits(listing.price), { className: 'num num--price' })}<span class="car__euro" aria-hidden="true">€</span></p>`
     : html`<p class="car__price car__price--words" data-snap>${listing.priceText ? html`<span class="sr">Prezzo </span>` : ''}${price}</p>`;
@@ -328,7 +328,7 @@ function stars(rating) {
 
 /**
  * The Google score, as a stamp pressed on the sheet a little crooked: the
- * score drawn in the house numerals, five stars and how many reviews. It is a
+ * score set large, five stars and how many reviews. It is a
  * link to the reviews on Google. Copied by hand into `reviews` in the content
  * file; with no score there is no stamp.
  */
@@ -341,7 +341,7 @@ function score(site) {
   return html`<p class="score" data-snap>
         <a class="score__stamp" href="${reviews.url}" ${NEW_TAB}>
           <span class="sr">${said} su 5 su Google, ${howMany}</span>
-          <span class="score__mark" aria-hidden="true">${numerals(whole, { className: 'num num--score' })}<span class="score__comma">,</span>${numerals(tenth, { className: 'num num--score' })}</span>
+          <span class="num num--score" aria-hidden="true">${said}</span>
           <span class="score__side" aria-hidden="true">${stars(reviews.rating)}<span class="score__count">${howMany} su Google</span></span>${NEW_TAB_NOTE}
         </a>
       </p>`;

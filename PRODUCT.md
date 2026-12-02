@@ -64,7 +64,7 @@ Open, to be supplied or confirmed by the business:
 - Logo: two linked loops with a blue triangle between them, the mark on the dealer's Instagram graphics. The owner supplied it as an image on 2026-11-27; it was redrawn as a vector from that image (`content/images/logo.svg`, proportions measured on the dealer's own graphics, blue `#0071bc`) and the site uses it. The original vector file has not been supplied.
 - Tone of the look, in the owner's words (2026-11-25): "elegant and classy". Wrong would be too luxury, too plain, or still sporty. The first thing a visitor should believe: "people I can trust".
 - On 2026-11-27 the owner asked to "redesign the whole website to be more creative and artistic", said that nothing of the previous look had to survive and that no look was ruled out "as long as people still trust the dealer". Trust stays the first belief; the limits of 2026-11-25 on luxury and sport no longer bind.
-- On 2026-11-27, seeing that redesign built, the owner asked to "tone down the header with the number of cars available that shouldn't be so prominent" and to "focus more on communicating the price worthiness of the business". The site answers with prices and with what the dealer has promised, not with adjectives: each price is the number drawn on its car, the list is headed by the lowest and the highest price, and the opening sentence (`texts.lotTitle`) invites the buyer to have the car checked by their own mechanic. The business has given no claim that its prices are low, fair or the best, and the site makes none.
+- On 2026-11-27, seeing that redesign built, the owner asked to "tone down the header with the number of cars available that shouldn't be so prominent" and to "focus more on communicating the price worthiness of the business". The site answers with prices and with what the dealer has promised, not with adjectives: each price is the number set large on its car, the list is headed by the lowest and the highest price, and the opening sentence (`texts.lotTitle`) invites the buyer to have the car checked by their own mechanic. The business has given no claim that its prices are low, fair or the best, and the site makes none.
 
 ## Evidence on Hand
 
@@ -78,7 +78,7 @@ Absent, never to be fabricated: years in business, customer reviews or ratings, 
 
 ## Product Principles
 
-1. The lot is the proof: real cars at real prices come before any claim about the business. The home page opens on one sentence that restates a promise of the dealer's own, and on the first car with what it costs drawn large; how many cars there are is a line of type. The dealer's latest Instagram posts follow that car, and the other cars follow the posts (the owner's choices of 2026-11-27).
+1. The lot is the proof: real cars at real prices come before any claim about the business. The home page opens on one sentence that restates a promise of the dealer's own, and on the first car with what it costs set large; how many cars there are is a line of type. The dealer's latest Instagram posts follow that car, and the other cars follow the posts (the owner's choices of 2026-11-27).
 2. One number, one tap: every route ends at a call or a WhatsApp message to the dealer.
 3. Say only what the business has said itself; mark what still needs their confirmation.
 4. One file to change: an update must never require touching a template.

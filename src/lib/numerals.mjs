@@ -1,65 +1,32 @@
-// HOUSE NUMERALS — the ten digits, drawn for this site and nothing else.
+// LARGE FIGURES — the numbers the page sets large: what a car costs, the
+// number to call, the number of the page that is not found.
 //
-// They are built from the two elements of the firm's own mark: the pill (two
-// straight bars closed by a half circle) and the diagonal. One stroke weight,
-// a seventh of the height, like the mark's. Each digit lives in a box 5 wide
-// and 7 tall; a path is the centre line of a stroke 1 thick, and anything that
-// runs past the box is cut flat by its edge, the way the mark cuts its own
-// diagonals. The diagonal falls 2 for every 1 it moves across. The 1 alone is
-// narrower (2.5 wide): with a full box it would stand apart from its
-// neighbours and stop short of the line a number ends on.
+// They are set in the site's own typeface (Archivo, heavy), like everything
+// else written on the page. Until 2026-12-02 they were drawings, built from
+// the two elements of the firm's mark; the owner found them odd ("the fonts
+// look weird, drawn on the fly") and asked for plain type. The stylesheet
+// gives a figure the box the drawing had (`.num` in site.css), so it still
+// stands on the lines of the grid.
 //
-// No business facts here: these are shapes. They show numbers that already
-// exist as text in the page (a count, a car's number, a phone number); the
-// text stays in the page for screen readers, search and copy.
+// No business facts here. A figure shows a number that already stands in the
+// page as text for screen readers (a price with its euro sign, a phone number
+// with "Chiama il"); the figure itself is hidden from them, so the number is
+// not read twice.
 
-import { html, trusted } from './html.mjs';
-
-const BOX = { width: 5, height: 7, gap: 1 };
-
-/** Centre lines, stroked 1 thick. */
-const STROKES = Object.freeze({
-  0: 'M.5 2.5a2 2 0 0 1 4 0v2a2 2 0 0 1-4 0v-2z',
-  1: 'M2 0v7',
-  2: 'M0 .5h3a1.5 1.5 0 0 1 0 3H.5v3H5',
-  3: 'M0 .5h3a1.5 1.5 0 0 1 0 3H1.5M3 3.5a1.5 1.5 0 0 1 0 3H0',
-  4: 'M3.75 0v7M0 4.75h5M3.19-.5L.56 4.75',
-  5: 'M5 .5H.5v3H3a1.5 1.5 0 0 1 0 3H0',
-  6: 'M5 .5H2A1.5 1.5 0 0 0 .5 2v3A1.5 1.5 0 0 0 2 6.5h1a1.5 1.5 0 0 0 0-3H2A1.5 1.5 0 0 0 .5 5',
-  7: 'M0 .5h4.5M4.69-.5l-4 8',
-  8: 'M2 .5h1a1.5 1.5 0 0 1 0 3H2a1.5 1.5 0 0 1 0-3zM2 3.5h1a1.5 1.5 0 0 1 0 3H2a1.5 1.5 0 0 1 0-3z',
-  9: 'M0 6.5h3A1.5 1.5 0 0 0 4.5 5V2A1.5 1.5 0 0 0 3 .5H2a1.5 1.5 0 0 0 0 3h1A1.5 1.5 0 0 0 4.5 2',
-});
-
-/** How wide a digit's box is, where it is not the 5 of the others. The first and last ink of a number touch the edges of its drawing. */
-const WIDTHS = Object.freeze({ 1: 2.5 });
-
-/** Solid pieces: the flag of the 1 is cut level at its foot, which a stroke cannot do. */
-const FILLS = Object.freeze({
-  1: 'M1.38 0h1.12L1.2 2.6H.08z',
-});
+import { html } from './html.mjs';
 
 /**
- * A number drawn in the house numerals, as one inline SVG.
+ * A number set large, as one line of type.
  *
- * `text` may hold digits and spaces; a space is a wider gap between groups
- * (a phone number). Anything else is refused: this is not a typeface.
- * The SVG is hidden from screen readers: print the same number as text beside it.
+ * `text` may hold digits and spaces; a space parts groups of digits (the
+ * thousands of a price). Anything else is refused: a sign, a comma or a word
+ * beside a figure is written by the caller, where it can be seen.
+ * `data-digits` says how many digits there are, so the stylesheet can step a
+ * long number down to fit its sheet.
  */
 export function numerals(text, { className = 'num' } = {}) {
-  const value = String(text).trim();
-  if (!/^\d[\d ]*$/.test(value)) throw new Error(`I numeri disegnati accettano solo cifre e spazi: "${value}".`);
-  const glyphs = [];
-  let x = 0;
-  let index = 0;
-  for (const char of value) {
-    if (char === ' ') { x += BOX.gap * 2; continue; }
-    const fill = FILLS[char] ? `<path class="num__solid" d="${FILLS[char]}"/>` : '';
-    glyphs.push(`<g transform="translate(${x} 0)">${fill}<path d="${STROKES[char]}"/></g>`);
-    x += (WIDTHS[char] ?? BOX.width) + BOX.gap;
-    index += 1;
-  }
-  const width = x - BOX.gap;
-  // Each digit is cut by its own box: the outer <svg> cuts top and bottom, and no stroke leaves its box sideways.
-  return html`<svg class="${className}" viewBox="0 0 ${width} ${BOX.height}" width="${width}" height="${BOX.height}" data-digits="${index}" aria-hidden="true" focusable="false">${trusted(glyphs.join(''))}</svg>`;
+  const value = String(text).trim().replace(/ +/g, ' ');
+  if (!/^\d[\d ]*$/.test(value)) throw new Error(`I numeri grandi accettano solo cifre e spazi: "${value}".`);
+  const digits = value.replace(/ /g, '').length;
+  return html`<span class="${className}" data-digits="${digits}" aria-hidden="true">${value}</span>`;
 }
