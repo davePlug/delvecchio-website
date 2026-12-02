@@ -574,6 +574,26 @@ img { max-width: 100%; height: auto; }
 }
 .score__stamp:hover .score__count { text-decoration-color: currentColor; }
 
+/* Under 360px the first car's price must still stand on the first screen
+   (the Price First Rule; measured at 320 by 568). The stamp folds into one
+   line two cells tall, the sentence steps down to the subhead step and the
+   first car's name to 1.125rem, as the bar's large line does at this width.
+   Together they give back the 93px the price was short. */
+@media (max-width: 359px) {
+  .score__stamp {
+    --nu: 0.16;
+    gap: var(--half);
+    height: calc(2 * var(--u));
+    padding: 0 var(--half);
+    transform: rotate(-2deg);
+  }
+  .score__stamp::before { inset: 2px; }
+  .score__side { flex-direction: row; align-items: center; gap: var(--half); }
+  .score__stars { width: calc(4.5 * var(--u)); }
+  .lot__say { font-size: var(--t-sub); letter-spacing: -0.018em; }
+  .cars--first .car__name { font-size: 1.125rem; }
+}
+
 /* On a wide desk, with the sentence across the measure, the stamp stands in
    the field it leaves at the right, larger, out of the flow: the sentence still
    decides the height of the opening lines. Under 1280px that field is too
