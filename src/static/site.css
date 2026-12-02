@@ -730,32 +730,19 @@ img { max-width: 100%; height: auto; }
 }
 
 /* The way to all the cars, under the first one, when the posts stand
-   between. A line as tall as a control, so a thumb finds it. No paper parts
-   the two planes (the owner, 2026-11-28): the ink plane of the posts is laid
-   over the foot of the azure one, so the line stands on the azure, in paper,
-   at the left, where the azure runs deepest under the car. It is held out of
-   the flow, and the ink plane starts where the azure plane used to end. */
-.lot--split { position: relative; }
-.lot__more {
-  position: absolute;
-  z-index: 1;
-  top: calc(100% - 2 * var(--u)); /* straight under the car: the plane's two cells under it are where the ink begins */
-  left: var(--gut);
-  color: var(--paper);
-  font-size: var(--t-small);
-  font-weight: 600;
-}
-/* The words stand a cell and a half under the car at every width. Where a
-   control is four cells tall (a small phone) the line would otherwise sit half
-   a cell lower, against the ink plane, whose edge now rises two cells only:
-   the words keep their place and the room for the thumb grows downwards. */
-.lot__more a {
-  display: inline-flex;
-  align-items: flex-start;
-  min-height: var(--ctl);
-  padding-top: calc((3 * var(--u) - 1.5 * var(--t-small)) / 2);
-  line-height: 1.5;
-}
+   between: the list is about two screens down, so the way to it is a control
+   and not a line of small type (the critique of 2026-12-02: a visitor who
+   missed the line met one car, three posts and a table before a second car).
+   A cell of paper on the azure, a cell under the car: the whole measure on a
+   phone, as wide as its words from 640px, at the left, where the azure runs
+   deepest. No paper parts the two planes (the owner, 2026-11-28): the ink
+   plane of the posts is laid over the foot of the azure one and begins two
+   cells under this cell at the right edge of the screen. On a phone and a
+   tablet the cell is in the flow, above the plane the first car paints under
+   itself; on a desk it is held out of it (see there). */
+.lot--split { position: relative; padding-bottom: calc(2 * var(--u)); }
+.lot__more { position: relative; z-index: 1; }
+.lot__more .btn { display: flex; }
 .lot__more :focus-visible { outline-color: var(--paper); }
 .lot__more ::selection { background: var(--ink); color: var(--paper); }
 .lot__more[hidden] { display: none; }
@@ -1001,7 +988,9 @@ img { max-width: 100%; height: auto; }
    What shows of the azure ends on that diagonal, two cells under the car at
    the right edge of the screen. */
 .cars--first[data-fixed] { clip-path: none; }
-.cars--first[data-fixed] .car::before { bottom: calc(-1 * (var(--cut) + 4) * var(--u)); }
+/* Under the car: a cell, the cell that leads to the list, two cells, then the cut of the ink plane and two cells to spare. */
+.cars--first[data-fixed] .car { margin-bottom: var(--u); }
+.cars--first[data-fixed] .car::before { bottom: calc(-1 * ((var(--cut) + 5) * var(--u) + var(--ctl))); }
 .cars--first .car ::selection { background: var(--ink); color: var(--paper); }
 .cars--first .car :focus-visible { outline-color: var(--paper); }
 .cars--first .car .car__facts,
@@ -1051,7 +1040,7 @@ img { max-width: 100%; height: auto; }
   /* The line about the numbers, the table and the line that counts a class are cells of the head itself. */
   .tools--head { display: contents; }
   .tools--under { display: none; }
-  .lot__more { margin-top: var(--u); }
+  .lot__more .btn { display: inline-flex; padding-inline: calc(2 * var(--u)); }
   .lot__intro { grid-area: 1 / 25 / 2 / -1; padding-bottom: var(--u); font-size: var(--t-small); }
 
   /* The table of classes and order stands beside the opening lines. */
@@ -1108,6 +1097,16 @@ img { max-width: 100%; height: auto; }
   .lot__title { grid-column: 1 / span 24; }
   .lot__intro, .controls, .lot__head .lot__count { grid-column: 27 / -1; }
   .controls { grid-template-columns: repeat(4, calc(11 * var(--u))); }
+
+  /* On a desk the cell that leads to the list needs no room of its own: it
+     stands under the photograph, at the left, where the azure runs four cells
+     deeper than at the right before the ink plane takes over. Out of the
+     flow, a cell under the car, so the planes stay as close as they were. */
+  .lot--split { padding-bottom: 0; }
+  /* Two cells under the car where a control is three cells tall, three where it is four (a desk under 1070px): the cell keeps a cell of azure under it before the ink. */
+  .lot__more { position: absolute; top: calc(100% - var(--ctl) + 2 * var(--u)); left: var(--gut); }
+  .cars--first[data-fixed] .car { margin-bottom: calc(var(--ctl) - var(--u)); }
+  .cars--first[data-fixed] .car::before { bottom: calc(-1 * ((var(--cut) + 1) * var(--u) + var(--ctl))); }
 
   /* Three entries across; the first across all three, its two cells at the foot of its words. */
   .cars { grid-template-columns: repeat(3, calc(22 * var(--u))); }
@@ -1180,14 +1179,12 @@ img { max-width: 100%; height: auto; }
   width: calc(12 * var(--u));
   scroll-snap-align: start;
 }
-.post:first-child { width: calc(16 * var(--u)); }
 .post__photo {
   display: block;
   height: calc(15 * var(--u));
   overflow: hidden;
   background: var(--tint);
 }
-.post:first-child .post__photo { height: calc(20 * var(--u)); }
 .post__photo img { width: 100%; height: 100%; object-fit: cover; }
 /* Inside the photograph, so the ring is not cut by the sliding row. */
 .post__photo:focus-visible { outline-offset: -4px; outline-color: var(--ink); box-shadow: inset 0 0 0 2px var(--paper); }
@@ -1228,7 +1225,9 @@ img { max-width: 100%; height: auto; }
     padding: 0;
     overflow: visible;
   }
-  .post, .post:first-child { width: auto; }
+  .post { width: auto; }
+  /* Side by side the newest is the largest. In the sliding row of a phone the three are one size, which brings the list of cars five cells nearer. */
+  .post:first-child .post__photo { height: calc(20 * var(--u)); }
   .feed__follow { display: inline-flex; width: auto; min-height: calc(3 * var(--u)); padding-inline: calc(2 * var(--u)); }
 }
 

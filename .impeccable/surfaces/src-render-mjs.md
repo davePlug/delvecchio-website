@@ -194,3 +194,15 @@ Found on the way and fixed:
 Measured in Chrome at 320, 360, 375, 390, 640, 768, 1023, 1024, 1280 and 1440 wide: every figure a whole number of quarter cells tall as before, every `data-snap` block on whole cells, no page wider than its screen; prices of six and seven figures tried in the first place and in the list at 320, 390, 640, 768, 1024 and 1440 (they step down where they did). First-screen measures retaken and written in DESIGN.md. `npm run verify` passed (75 tests: the numerals' six tests became five, since there are no strokes left to check).
 
 Not checked: Firefox, WebKit, an iPhone; no reviewer verdict. Not touched: the handset and the balloon of the bar. Seen and left: at 320 wide "Semiautomatico" is cut with an ellipsis in the first car's facts, which the rules forbid; it was so before this change.
+
+## 2026-12-02, after the critique: the road to the list
+
+A two-agent critique of the build above (25 of 36; saved in `.impeccable/critique/`) put first that the list of cars is far down and reached by a line of small type. Asked by buttons, the owner chose that point alone ("Road to the car list", "Just the first pick") and to keep both of his choices of 2026-11-28 (the top car repeated in the list, the posts between). Built:
+
+- "Vedi tutte le 20 auto" is a cell of paper on the azure, a cell under the car: the whole measure on a phone, as wide as its words from 640px. In the flow on a phone and a tablet; out of it on a desk, under the photograph, so the planes there are as close as before (152px from the car to the posts' heading at 1440).
+- "20 auto in vendita" in the opening lines is a link to the same heading (only with the posts between; otherwise the list is right there).
+- On a phone the three posts are one size (12 by 15 cells); the first was 16 by 20.
+
+What it cost and what it did not buy: on a 390px phone the list's heading stands at 1725px, 15px higher than before (the cell took 60px, the smaller post gave back 75px); from the car's two cells to the posts' heading is 150px, where the halving had left 90px, now with a control in it and not bare azure. On a tablet the cell adds 60px and nothing gives it back (the heading of the list at 1650px, was 1590px). The list is no nearer in any way that matters: it is easier to reach. The repeat of the top car, which costs a screen, stays by the owner's choice.
+
+Measured in Chrome at 320, 390, 640, 768, 1024, 1280 and 1440: the cell is three cells tall (four where a control is), clear of the ink edge by 26px or more on phones and tablets, 14px at 1024 and 25px at 1440; nothing off the grid, no page wider than its screen. Clicked at 1440: lands with the list's heading under the row that stays. `npm run verify` passed (75 tests). Not checked: Firefox, WebKit, an iPhone; the other four points of the critique are open.

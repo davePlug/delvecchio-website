@@ -324,7 +324,7 @@ test('the Instagram posts stand after the first car and before the others, shown
 
   // The count and the first car start the page; the posts come straight after them;
   // the whole list opens again under a heading of its own, the top car with it, before the terms.
-  assert.match(markup, /<main>\s*<section class="lot lot--split" id="elenco"[^>]*>\s*<div class="lot__head lot__head--wide" data-snap>\s*<div class="lot__title" data-snap>[\s\S]*?<\/div>\s*<\/div>\s*<ol class="cars cars--first" data-fixed>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__more" data-more><a href="#altre-auto-titolo">Vedi tutte le 2 auto<\/a><\/p>\s*<\/section>\s*<section class="feed" id="instagram" aria-labelledby="instagram-titolo">[\s\S]*?<\/section>\s*<section class="rest" aria-labelledby="altre-auto-titolo">\s*<div class="rest__head" data-snap>\s*<h2 id="altre-auto-titolo" data-rest-title>Tutte le 2 auto<\/h2>\s*<\/div>\s*<div class="tools tools--rest">[\s\S]*?<\/div>\s*<p class="intro rest__state" data-rest-state data-snap hidden><span data-rest-words><\/span><\/p>\s*<ol class="cars" data-cars>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__none" data-none data-snap hidden>[\s\S]*?<div class="lot__foot" data-snap>[\s\S]*?<\/section>\s*<section class="terms" id="acquisto"/);
+  assert.match(markup, /<main>\s*<section class="lot lot--split" id="elenco"[^>]*>\s*<div class="lot__head lot__head--wide" data-snap>\s*<div class="lot__title" data-snap>[\s\S]*?<\/div>\s*<\/div>\s*<ol class="cars cars--first" data-fixed>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__more" data-more><a class="btn btn--paper" href="#altre-auto-titolo">Vedi tutte le 2 auto<\/a><\/p>\s*<\/section>\s*<section class="feed" id="instagram" aria-labelledby="instagram-titolo">[\s\S]*?<\/section>\s*<section class="rest" aria-labelledby="altre-auto-titolo">\s*<div class="rest__head" data-snap>\s*<h2 id="altre-auto-titolo" data-rest-title>Tutte le 2 auto<\/h2>\s*<\/div>\s*<div class="tools tools--rest">[\s\S]*?<\/div>\s*<p class="intro rest__state" data-rest-state data-snap hidden><span data-rest-words><\/span><\/p>\s*<ol class="cars" data-cars>\s*<li class="car"[\s\S]*?<\/ol>\s*<p class="lot__none" data-none data-snap hidden>[\s\S]*?<div class="lot__foot" data-snap>[\s\S]*?<\/section>\s*<section class="terms" id="acquisto"/);
   // With the posts in the page the order and the classes stand once, over the cars they govern, and nowhere above the posts.
   assert.equal(count(markup, /<select data-sort>/g), 1);
   assert.equal(count(markup, /class="tools tools--(head|under)"/g), 0);
@@ -339,9 +339,12 @@ test('the Instagram posts stand after the first car and before the others, shown
   for (const listing of listings) assert.equal(count(markup, new RegExp(`id="auto-${listing.number}"`, 'g')), 1);
   assert.ok(!/<ol class="cars" data-cars>[\s\S]*?fetchpriority/.test(markup), 'the list fetches no photo first');
   const three = renderHome({ site, listings: assignNumbers([mapListing(makeRawListing()), mapListing(makeRawListing()), mapListing(makeRawListing())]), checkedAt: '2026-11-22T19:33:00.000Z', posts });
-  // A link under the top car leads to the whole list and says how many cars it holds; its heading says the same.
-  assert.ok(three.includes('<p class="lot__more" data-more><a href="#altre-auto-titolo">Vedi tutte le 3 auto</a></p>'));
+  // A button under the top car leads to the whole list and says how many cars it holds; its heading says the same.
+  assert.ok(three.includes('<p class="lot__more" data-more><a class="btn btn--paper" href="#altre-auto-titolo">Vedi tutte le 3 auto</a></p>'));
   assert.ok(three.includes('<h2 id="altre-auto-titolo" data-rest-title>Tutte le 3 auto</h2>'));
+  // The list is far down, so the count in the opening lines leads to it too; with no posts between, the list is right there and the count is plain words.
+  assert.match(three, /<h2 class="lot__total[^"]*" id="elenco-titolo"><a href="#altre-auto-titolo">3 auto in vendita<\/a>/);
+  assert.ok(!renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' }).includes('<a href="#altre-auto-titolo">'), 'no posts: nothing to jump over');
   // The line that speaks when a class leaves no other car is the script's to show.
   assert.equal(count(three, /data-rest-state data-snap hidden/g), 1);
   assert.deepEqual(checkPages({ 'index.html': three }), []);

@@ -379,7 +379,15 @@ function lot(site, listings, checkedAt, between = '') {
   const range = prices.length > 1 && low < high
     ? html`, <a href="#auto-${cheapest.number}" data-cheapest>da € ${groupThousands(low)}</a> a € ${groupThousands(high)}`
     : '';
-  const total = ordered.length === 0 ? 'Auto in vendita' : html`${ordered.length} auto in vendita${range}`;
+  // With the posts between the first car and the others, the order and the
+  // classes stand once, with the others they govern (the owner, 2026-11-27):
+  // the opening lines then have the whole width to themselves.
+  const split = Boolean(between) && others.length > 0;
+  // The list is then about two screens down: the count itself leads to it.
+  const counted = `${ordered.length} auto in vendita`;
+  const total = ordered.length === 0
+    ? 'Auto in vendita'
+    : html`${split ? html`<a href="#altre-auto-titolo">${counted}</a>` : counted}${range}`;
   // The sentence speaks of cars and their prices: an empty list does not open on it.
   const say = ordered.length === 0 ? '' : site.texts.lotTitle;
   const title = html`${score(site)}
@@ -405,10 +413,6 @@ function lot(site, listings, checkedAt, between = '') {
 ${between}`;
   }
 
-  // With the posts between the first car and the others, the order and the
-  // classes stand once, with the others they govern (the owner, 2026-11-27):
-  // the opening lines then have the whole width to themselves.
-  const split = Boolean(between) && others.length > 0;
   const opening = html`<div class="lot__head${split ? ' lot__head--wide' : ''}" data-snap>
     <div class="lot__title" data-snap>
       ${title}
@@ -446,14 +450,14 @@ ${between}`;
 
   // The posts stand between the top car and the list. The top car stays put:
   // it is the newest, whatever the list below is sorted or filtered by. Under
-  // it a link leads to the whole list and says how many cars it holds; the
+  // it a button leads to the whole list and says how many cars it holds; the
   // list opens under a heading that says the same, with the order and the
   // classes straight under it.
   const howMany = `Tutte le ${ordered.length} auto`;
   const goThere = `Vedi tutte le ${ordered.length} auto`;
   return html`<section class="lot lot--split" id="elenco" aria-labelledby="elenco-titolo">
   ${opening}
-  <p class="lot__more" data-more><a href="#altre-auto-titolo">${goThere}</a></p>
+  <p class="lot__more" data-more><a class="btn btn--paper" href="#altre-auto-titolo">${goThere}</a></p>
 </section>
 ${between}
 <section class="rest" aria-labelledby="altre-auto-titolo">
