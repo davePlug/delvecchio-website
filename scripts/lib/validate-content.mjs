@@ -19,6 +19,8 @@ const IMAGE_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp)$/;
 const SHARE_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png)$/; // link previews do not all read WebP
 const LOGO_FILE_RE =/^[a-z0-9][a-z0-9-]*\.(svg|png|webp)$/;
 const FOCUS_RE = /^(100|\d{1,2})% (100|\d{1,2})%$/;
+const REVIEWS_URL_RE = /^https:\/\/((www\.)?google\.[a-z.]{2,6}\/|maps\.app\.goo\.gl\/|g\.page\/)[^\s"'<>]*$/;
+const REVIEWS_STALE_DAYS = 90;
 
 function isText(value) {
   return typeof value === 'string' && value.trim() !== '';
@@ -63,8 +65,9 @@ function walkStrings(node, path, visit) {
  * @param {object} site       parsed content/site.json
  * @param {object} [options]
  * @param {(file: string) => boolean} [options.imageExists] exact-case check for content/images/<file>
+ * @param {Date} [options.now] today, for dates that go stale (the Google score)
  */
-export function validateContent(site, { imageExists } = {}) {
+export function validateContent(site, { imageExists, now = new Date() } = {}) {
   const errors = [];
   const warnings = [];
   const need = (condition, message) => { if (!condition) errors.push(message); };
@@ -116,6 +119,23 @@ export function validateContent(site, { imageExists } = {}) {
     if (value !== undefined && value !== '') need(/^https:\/\/[^\s"'<>]+$/.test(value), `"contact.${key}" deve essere un indirizzo che inizia con https://, oppure vuoto.`);
   }
   if (site.contact.email) need(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(site.contact.email), '"contact.email" non sembra un indirizzo email.');
+
+  // The Google score, copied by hand from Google: optional. With no score the stamp is not shown.
+  const reviews = site.reviews;
+  if (reviews !== undefined && reviews !== null && reviews.rating !== undefined && reviews.rating !== '' && reviews.rating !== null) {
+    const { rating, count, url, checked } = reviews;
+    need(typeof rating === 'number' && rating >= 1 && rating <= 5 && Math.abs(rating * 10 - Math.round(rating * 10)) < 1e-9,
+      '"reviews.rating" è il punteggio di Google, un numero da 1 a 5 con al massimo un decimale, scritto con il punto: 4.7. Oppure lascialo vuoto ("").');
+    need(Number.isInteger(count) && count >= 1, '"reviews.count" è il numero di recensioni su Google, un numero intero senza virgolette: 49.');
+    need(REVIEWS_URL_RE.test(url ?? ''), '"reviews.url" deve essere un indirizzo di Google che inizia con https:// (la ricerca del nome o la scheda su Google Maps).');
+    const read = DATE_RE.test(checked ?? '') ? Date.parse(checked) : NaN;
+    need(!Number.isNaN(read), '"reviews.checked" è il giorno in cui hai letto punteggio e recensioni su Google, scritto così: "2026-12-02".');
+    if (!Number.isNaN(read)) {
+      const days = (now.getTime() - read) / 86400000;
+      if (days < -1) errors.push('"reviews.checked" è una data nel futuro: scrivi il giorno in cui hai letto il punteggio.');
+      else if (days > REVIEWS_STALE_DAYS) warnings.push(`Il punteggio Google ("reviews") è stato letto il ${checked}: ricontrollalo su Google e aggiorna punteggio, numero di recensioni e data.`);
+    }
+  }
 
   // Address
   for (const key of ['street', 'postalCode', 'city', 'province']) need(isText(site.address[key]), `"address.${key}" è obbligatorio.`);

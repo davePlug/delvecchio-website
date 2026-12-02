@@ -45,6 +45,12 @@
     "instagramUrl": "https://www.instagram.com/_scuderiadelvecchio_/",
     "facebookUrl": ""
   },
+  "reviews": {
+    "rating": 4.7,
+    "count": 49,
+    "url": "https://www.google.com/search?q=Scuderia+Del+Vecchio",
+    "checked": "2026-12-02"
+  },
   "address": {
     "street": "Viale De Filippis",
     "postalCode": "88100",

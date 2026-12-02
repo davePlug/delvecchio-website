@@ -164,3 +164,33 @@ test('the two lines of the Instagram section are optional, short plain text', ()
   site.texts.instagramIntro = '<b>Le ultime consegne</b>';
   assert.ok(hasError(validateContent(site), 'texts.instagramIntro'));
 });
+
+test('the Google score is optional; when there is one, every part of it is checked', () => {
+  const now = new Date('2026-12-02T12:00:00Z');
+  const site = makeSite();
+  assert.deepEqual(validateContent(site, { now }).errors, [], 'absent is fine');
+  site.reviews = { rating: '', count: '', url: '', checked: '' };
+  assert.deepEqual(validateContent(site, { now }).errors, [], 'an empty score is fine: no stamp');
+  site.reviews = { rating: 4.7, count: 49, url: 'https://www.google.com/search?q=Scuderia+Del+Vecchio', checked: '2026-12-02' };
+  const fresh = validateContent(site, { now });
+  assert.deepEqual(fresh.errors, []);
+  assert.ok(!fresh.warnings.some((message) => message.includes('reviews')), 'a score read today raises nothing');
+  for (const rating of [0, 5.5, 4.75, '4,7', '4.7']) {
+    assert.ok(hasError(validateContent({ ...site, reviews: { ...site.reviews, rating } }, { now }), 'reviews.rating'), `refuses ${JSON.stringify(rating)}`);
+  }
+  assert.deepEqual(validateContent({ ...site, reviews: { ...site.reviews, rating: 1.1 } }, { now }).errors, [], 'one decimal, whatever its floating point');
+  for (const count of [0, 4.5, '49']) {
+    assert.ok(hasError(validateContent({ ...site, reviews: { ...site.reviews, count } }, { now }), 'reviews.count'), `refuses ${JSON.stringify(count)}`);
+  }
+  for (const url of ['', 'http://www.google.com/search?q=x', 'https://www.recensioni-finte.it/', 'https://www.google.com/search?q="x"']) {
+    assert.ok(hasError(validateContent({ ...site, reviews: { ...site.reviews, url } }, { now }), 'reviews.url'), `refuses ${url}`);
+  }
+  for (const url of ['https://www.google.it/maps/place/x', 'https://maps.app.goo.gl/AbC123', 'https://g.page/r/abc/review']) {
+    assert.deepEqual(validateContent({ ...site, reviews: { ...site.reviews, url } }, { now }).errors, [], `accepts ${url}`);
+  }
+  assert.ok(hasError(validateContent({ ...site, reviews: { ...site.reviews, checked: '' } }, { now }), 'reviews.checked'), 'says when it was read');
+  assert.ok(hasError(validateContent({ ...site, reviews: { ...site.reviews, checked: '2027-01-10' } }, { now }), 'reviews.checked'), 'not in the future');
+  const stale = validateContent({ ...site, reviews: { ...site.reviews, checked: '2026-08-01' } }, { now });
+  assert.deepEqual(stale.errors, []);
+  assert.ok(stale.warnings.some((message) => message.includes('ricontrollalo')), 'an old score asks to be read again');
+});

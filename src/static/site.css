@@ -517,6 +517,85 @@ img { max-width: 100%; height: auto; }
   line-height: var(--lh-snug);
 }
 .lot__total--lead + .lot__status { padding-top: var(--half); }
+
+/* The Google score: a stamp pressed on the sheet, turned a few degrees off
+   its lines (the owner's word, 2026-12-02: "slightly crooked"); the one thing
+   on the page that is. Its box is whole cells; turned about its centre, it
+   stays inside them. A double rule of ink, like a rubber stamp; paper inside,
+   so the ruling does not run through it at an angle. The score is drawn in the
+   house numerals, the comma set in type, as the euro sign is after a price. */
+.score {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 var(--u);
+}
+.score__stamp {
+  --nu: 0.35;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--u);
+  height: calc(4 * var(--u));
+  padding: 0 var(--u);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  transform: rotate(-3deg);
+}
+.score__stamp::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--ink);
+  pointer-events: none;
+}
+.score__stamp:focus-visible { outline-offset: 4px; }
+.score__mark { display: flex; align-items: flex-end; }
+.score__comma {
+  width: calc(2 * var(--nu) * var(--u));
+  font-size: calc(4.5 * var(--nu) * var(--u));
+  font-weight: 800;
+  line-height: 0.62;
+  text-align: center;
+}
+.score__side { display: flex; flex-direction: column; gap: var(--quarter); }
+.score__stars { display: block; width: calc(5 * var(--u)); height: auto; overflow: visible; }
+.score__stars polygon { stroke: var(--ink); stroke-width: 0.9; stroke-linejoin: miter; }
+.score__empty polygon { fill: none; }
+.score__full polygon { fill: var(--ink); }
+.score__count {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  white-space: nowrap;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.2em;
+}
+.score__stamp:hover .score__count { text-decoration-color: currentColor; }
+
+/* On a wide desk, with the sentence across the measure, the stamp stands in
+   the field it leaves at the right, larger, out of the flow: the sentence still
+   decides the height of the opening lines. Under 1280px that field is too
+   narrow for it, and it stays above the sentence. */
+@media (min-width: 1280px) {
+  .lot__head--wide .lot__title { position: relative; }
+  .lot__head--wide .score {
+    position: absolute;
+    top: calc(2 * var(--u));
+    right: var(--u);
+    margin: 0;
+  }
+  .lot__head--wide .score__stamp {
+    --nu: 0.5;
+    gap: calc(1.5 * var(--u));
+    height: calc(6 * var(--u));
+    padding: 0 calc(1.5 * var(--u));
+    transform: rotate(-4deg);
+  }
+  .lot__head--wide .score__stars { width: calc(9 * var(--u)); }
+  .lot__head--wide .score__count { font-size: var(--t-small); }
+}
 /* The lowest price leads to the cheapest car. */
 .lot__total a { text-decoration-thickness: 1px; }
 .lot__total a:hover { text-decoration-thickness: 2px; }

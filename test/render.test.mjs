@@ -471,3 +471,24 @@ test('the structured data says between which prices the cars on sale run, read f
   assert.equal(read(renderHome({ site, listings: listings.slice(0, 1), checkedAt: '2026-11-22T19:33:00.000Z' })).priceRange, '€ 11.900', 'one price is a range of one');
   assert.ok(!('priceRange' in read(renderHome({ site, listings: [], checkedAt: '2026-11-22T19:33:00.000Z' }))), 'no cars, no range');
 });
+
+test('the Google score is a stamp above the sentence: drawn, written out, a link to Google; with no score, no stamp', () => {
+  const reviews = { rating: 4.7, count: 49, url: 'https://www.google.com/search?q=Officina+Prova', checked: '2026-12-02' };
+  const site = makeSite({ reviews, texts: { ...makeSite().texts, lotTitle: 'Frase di apertura.' } });
+  const markup = renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  assert.equal(count(markup, /class="score"/g), 1);
+  assert.ok(markup.indexOf('class="score"') < markup.indexOf('class="lot__say"'), 'before the sentence');
+  assert.ok(markup.includes('href="https://www.google.com/search?q=Officina+Prova" target="_blank" rel="noopener"'));
+  assert.ok(markup.includes('<span class="sr">4,7 su 5 su Google, 49 recensioni</span>'), 'the score in words for a screen reader');
+  assert.ok(markup.includes('49 recensioni su Google'));
+  assert.equal(count(markup, /class="num num--score"/g), 2, 'the whole and the tenth, drawn; the comma set in type');
+  assert.ok(markup.includes('<span class="score__comma">,</span>'));
+  assert.ok(/<rect x="-0.5" y="-0.5" width="57.50"/.test(markup), 'four stars and seven tenths of the fifth are filled');
+
+  const five = renderHome({ site: makeSite({ reviews: { ...reviews, rating: 5, count: 1 } }), listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  assert.ok(five.includes('5,0 su 5 su Google, 1 recensione<'), 'a round score keeps its tenth; one review is one');
+
+  for (const without of [makeSite(), makeSite({ reviews: { rating: '', count: '', url: '', checked: '' } })]) {
+    assert.ok(!renderHome({ site: without, listings, checkedAt: '2026-11-22T19:33:00.000Z' }).includes('class="score'), 'no score, no stamp');
+  }
+});

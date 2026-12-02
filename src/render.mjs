@@ -294,6 +294,59 @@ function tools(site, chips, total, place) {
   </div>`;
 }
 
+// One five-pointed star, 10 units wide, its top point on the top edge: the
+// points of its outline, worked out once. Square corners, like everything here.
+const STAR = (() => {
+  const outer = 10 / (2 * Math.sin((72 * Math.PI) / 180));
+  const inner = outer * 0.42;
+  const points = [];
+  for (let i = 0; i < 10; i += 1) {
+    const radius = i % 2 === 0 ? outer : inner;
+    const angle = ((-90 + i * 36) * Math.PI) / 180;
+    points.push(`${(5 + radius * Math.cos(angle)).toFixed(2)} ${(outer + radius * Math.sin(angle)).toFixed(2)}`);
+  }
+  return { height: outer * (1 + Math.cos((36 * Math.PI) / 180)), points: points.join(' ') };
+})();
+const STAR_STEP = 12.5; // a star and the gap after it
+
+/**
+ * Five stars, filled as far as the score goes (4.7: four whole, the fifth to
+ * 7 tenths of its width). A picture: the score stands beside it as text.
+ */
+function stars(rating) {
+  const whole = Math.floor(rating);
+  const filled = whole * STAR_STEP + (rating - whole) * 10;
+  const width = 4 * STAR_STEP + 10;
+  const height = Number(STAR.height.toFixed(2));
+  const shapes = [0, 1, 2, 3, 4].map((i) => html`<polygon transform="translate(${i * STAR_STEP} 0)" points="${STAR.points}"/>`);
+  return html`<svg class="score__stars" viewBox="-0.5 -0.5 ${width + 1} ${height + 1}" aria-hidden="true" focusable="false">
+      <clipPath id="score-filled"><rect x="-0.5" y="-0.5" width="${(filled + 0.5).toFixed(2)}" height="${height + 1}"/></clipPath>
+      <g class="score__empty">${shapes}</g>
+      <g class="score__full" clip-path="url(#score-filled)">${shapes}</g>
+    </svg>`;
+}
+
+/**
+ * The Google score, as a stamp pressed on the sheet a little crooked: the
+ * score drawn in the house numerals, five stars and how many reviews. It is a
+ * link to the reviews on Google. Copied by hand into `reviews` in the content
+ * file; with no score there is no stamp.
+ */
+function score(site) {
+  const reviews = site.reviews;
+  if (!reviews || typeof reviews.rating !== 'number') return '';
+  const [whole, tenth] = reviews.rating.toFixed(1).split('.');
+  const said = `${whole},${tenth}`;
+  const howMany = reviews.count === 1 ? '1 recensione' : `${reviews.count} recensioni`;
+  return html`<p class="score" data-snap>
+        <a class="score__stamp" href="${reviews.url}" ${NEW_TAB}>
+          <span class="sr">${said} su 5 su Google, ${howMany}</span>
+          <span class="score__mark" aria-hidden="true">${numerals(whole, { className: 'num num--score' })}<span class="score__comma">,</span>${numerals(tenth, { className: 'num num--score' })}</span>
+          <span class="score__side" aria-hidden="true">${stars(reviews.rating)}<span class="score__count">${howMany} su Google</span></span>${NEW_TAB_NOTE}
+        </a>
+      </p>`;
+}
+
 /**
  * The cars. The list opens on a sentence of the business's own
  * (`texts.lotTitle`), then on how many cars there are and between which
@@ -329,7 +382,8 @@ function lot(site, listings, checkedAt, between = '') {
   const total = ordered.length === 0 ? 'Auto in vendita' : html`${ordered.length} auto in vendita${range}`;
   // The sentence speaks of cars and their prices: an empty list does not open on it.
   const say = ordered.length === 0 ? '' : site.texts.lotTitle;
-  const title = html`${say ? html`<p class="lot__say">${say}</p>` : ''}
+  const title = html`${score(site)}
+      ${say ? html`<p class="lot__say">${say}</p>` : ''}
       <h2 class="lot__total${say ? '' : ' lot__total--lead'}" id="elenco-titolo">${total}</h2>
       <p class="lot__status">
         ${checkedAt ? html`<span class="lot__checked">Aggiornato il ${formatCheckedAt(checkedAt)}</span>` : ''}
