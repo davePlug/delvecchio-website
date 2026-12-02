@@ -132,7 +132,13 @@ export async function loadContent(root = ROOT) {
       ]);
     }
     const size = imageSize(await readFile(source));
-    photos.push({ ...photo, ...(size ?? {}) });
+    // The light copy a shared link shows has measures of its own, stated with it.
+    const shareSize = photo.share ? imageSize(await readFile(join(imagesDir, photo.share))) : null;
+    photos.push({
+      ...photo,
+      ...(size ?? {}),
+      ...(shareSize ? { shareWidth: shareSize.width, shareHeight: shareSize.height } : {}),
+    });
   }
   // The first photo is the one a shared link shows. WhatsApp leaves the
   // picture out of the preview when the file is over about 300 kB.

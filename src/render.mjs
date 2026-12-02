@@ -69,7 +69,7 @@ function priceDigits(price) {
 
 /* ------------------------------------------------------------------ shell */
 
-function shell({ site, title, description, body, assets, canonical, ogImage, structuredData, noindex }) {
+function shell({ site, title, description, body, assets, canonical, ogImage, ogImageMeta, structuredData, noindex }) {
   const { base, version } = assets;
   return html`<!doctype html>
 <html lang="it">
@@ -89,7 +89,11 @@ ${canonical ? html`<link rel="canonical" href="${canonical}">` : ''}
 <meta property="og:description" content="${description}">
 ${canonical ? html`<meta property="og:url" content="${canonical}">` : ''}
 ${ogImage ? html`<meta property="og:image" content="${ogImage}">` : ''}
+${ogImage && ogImageMeta?.width && ogImageMeta?.height ? html`<meta property="og:image:width" content="${ogImageMeta.width}">
+<meta property="og:image:height" content="${ogImageMeta.height}">` : ''}
+${ogImage && ogImageMeta?.alt ? html`<meta property="og:image:alt" content="${ogImageMeta.alt}">` : ''}
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
 <link rel="preload" href="${base}fonts/archivo-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}site.css?v=${version}">
 <script src="${base}app.js?v=${version}" defer></script>
@@ -623,6 +627,7 @@ function structuredData(site, { siteUrl, ogImage, listings = [] }) {
   if (Number.isFinite(address.lat) && Number.isFinite(address.lng)) {
     data.geo = { '@type': 'GeoCoordinates', latitude: address.lat, longitude: address.lng };
   }
+  if (address.mapsUrl) data.hasMap = address.mapsUrl;
   if (siteUrl) data.url = `${siteUrl}/`;
   if (ogImage) data.image = ogImage;
   if (siteUrl && site.logo) data.logo = `${siteUrl}/images/${site.logo.file}`;
@@ -648,6 +653,10 @@ export function renderHome({ site, listings, checkedAt, posts = [], siteUrl = ''
   const photo = site.photos[0];
   // A shared link shows the photo's light copy when there is one.
   const ogImage = siteUrl && photo ? `${siteUrl}/images/${photo.share || photo.file}` : '';
+  // Its measures, read from the file the link shows, and what it shows.
+  const ogImageMeta = photo
+    ? { width: photo.share ? photo.shareWidth : photo.width, height: photo.share ? photo.shareHeight : photo.height, alt: photo.alt }
+    : null;
   const menu = html`<a href="#elenco">Auto</a>
     <a href="#acquisto">Acquisto</a>
     <a href="#assistenza">Assistenza</a>
@@ -672,6 +681,7 @@ ${footer(site, { homeHref: '#elenco', privacyHref: 'privacy.html' })}`)}
     assets: { base: 'assets/', version: assetVersion },
     canonical: siteUrl ? `${siteUrl}/` : '',
     ogImage,
+    ogImageMeta,
     structuredData: structuredData(site, { siteUrl, ogImage, listings }),
   });
 }

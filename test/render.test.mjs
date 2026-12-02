@@ -502,3 +502,42 @@ test('each car states its year and fuel only: no mileage, no gearbox, no sort by
     assert.ok(!markup.includes(word), `the page still holds ${word}`);
   }
 });
+
+test('a shared link states the photo\'s measures and what it shows', () => {
+  const site = sentinelSite();
+  const at = { listings, checkedAt: '2026-11-22T19:33:00.000Z', siteUrl: 'https://esempio.test/sito' };
+  site.photos = [{ file: 'sede.jpg', alt: 'La sede', width: 1600, height: 1000, share: 'sede-condivisione.jpg', shareWidth: 1200, shareHeight: 758 }];
+  const light = renderHome({ site, ...at });
+  assert.ok(light.includes('<meta property="og:image:width" content="1200">'), 'the measures are the light copy\'s');
+  assert.ok(light.includes('<meta property="og:image:height" content="758">'));
+  assert.ok(light.includes('<meta property="og:image:alt" content="La sede">'));
+  site.photos = [{ file: 'sede.jpg', alt: 'La sede', width: 1600, height: 1000 }];
+  const full = renderHome({ site, ...at });
+  assert.ok(full.includes('<meta property="og:image:width" content="1600">'));
+  assert.ok(full.includes('<meta property="og:image:height" content="1000">'));
+  site.photos = [{ file: 'sede.jpg', alt: 'La sede' }];
+  const unmeasured = renderHome({ site, ...at });
+  assert.ok(!unmeasured.includes('og:image:width'), 'no measures are written that were not read');
+  assert.ok(unmeasured.includes('<meta property="og:image:alt" content="La sede">'));
+  const local = renderHome({ site, listings, checkedAt: at.checkedAt });
+  assert.ok(!local.includes('og:image'), 'without the site address there is no shared picture at all');
+});
+
+test('the business data points to its map', () => {
+  const markup = renderHome({ site: sentinelSite(), listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  assert.ok(markup.includes('"hasMap":"https://www.google.com/maps/search/?api=1&query=zz"'));
+  const site = sentinelSite();
+  site.address.mapsUrl = '';
+  assert.ok(!renderHome({ site, listings, checkedAt: '2026-11-22T19:33:00.000Z' }).includes('hasMap'));
+});
+
+test('every page offers an icon for the home screen of an iPhone', () => {
+  const pages = {
+    'index.html': renderHome({ site: sentinelSite(), listings, checkedAt: '2026-11-22T19:33:00.000Z' }),
+    'privacy.html': renderPrivacy({ site: sentinelSite() }),
+    '404.html': renderNotFound({ site: sentinelSite() }),
+  };
+  for (const [name, markup] of Object.entries(pages)) {
+    assert.match(markup, /<link rel="apple-touch-icon" href="[^"]*assets\/apple-touch-icon\.png">/, name);
+  }
+});

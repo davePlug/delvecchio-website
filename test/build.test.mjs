@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build } from '../scripts/build.mjs';
+import { build, imageSize } from '../scripts/build.mjs';
 
 const quiet = () => {};
 
@@ -35,6 +35,23 @@ test('without the site address, no sitemap is written (its addresses must be abs
     await assert.rejects(stat(join(outDir, 'sitemap.xml')), { code: 'ENOENT' });
     const robots = await readFile(join(outDir, 'robots.txt'), 'utf8');
     assert.ok(!robots.includes('Sitemap:'));
+  } finally {
+    await rm(outDir, { recursive: true, force: true });
+  }
+});
+
+test('the built page states the measures of the picture a shared link shows, and the iPhone icon is a square PNG of 180', async () => {
+  const outDir = await mkdtemp(join(tmpdir(), 'sito-'));
+  try {
+    await build({ outDir, siteUrl: 'https://esempio.github.io/sito', log: quiet });
+    const home = await readFile(join(outDir, 'index.html'), 'utf8');
+    const shared = home.match(/<meta property="og:image" content="[^"]*\/images\/([^"]+)">/)[1];
+    const size = imageSize(await readFile(join(outDir, 'images', shared)));
+    assert.ok(home.includes(`<meta property="og:image:width" content="${size.width}">`));
+    assert.ok(home.includes(`<meta property="og:image:height" content="${size.height}">`));
+    const icon = await readFile(join(outDir, 'assets', 'apple-touch-icon.png'));
+    assert.deepEqual(imageSize(icon), { width: 180, height: 180 });
+    assert.ok(icon.length < 20_000, 'the icon stays light');
   } finally {
     await rm(outDir, { recursive: true, force: true });
   }
