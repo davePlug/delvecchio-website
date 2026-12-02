@@ -40,7 +40,7 @@ From the dealer's own public ads (to be confirmed by the business):
 ## Capabilities and Constraints
 
 - Language: Italian only.
-- Stock grid: cover photo, make, model, version, price, year, km, fuel, gearbox; sort and light filtering; WhatsApp link pre-filled with the car.
+- Stock grid: cover photo, make, model, version, price, year, fuel; sort and light filtering; WhatsApp link pre-filled with the car.
 - Every business fact lives in `content/site.json`. Templates hold no business facts.
 - No third-party embeds (fonts, maps, analytics, social widgets), so no cookie banner is needed.
 - No official AutoScout24 API is used; the sync reads the public dealer page. It may stop working from GitHub's servers or when AutoScout24 changes its page.
