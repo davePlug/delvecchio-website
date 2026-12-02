@@ -84,10 +84,6 @@ export function formatPrice(listing) {
   return 'Prezzo su richiesta';
 }
 
-export function formatKm(km) {
-  return km ? `${groupThousands(km)} km` : 'km non indicati';
-}
-
 export function formatYear(listing) {
   if (listing.registered) return listing.registered.slice(0, 4);
   return listing.offerType === 'Nuovo' ? 'Nuova' : 'Anno non indicato';

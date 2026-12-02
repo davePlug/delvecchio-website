@@ -17,7 +17,7 @@ import { html, jsonForScript, trusted } from './lib/html.mjs';
 import { numerals } from './lib/numerals.mjs';
 import { imageUrl } from '../scripts/lib/parse-listings.mjs';
 import {
-  DAYS, DAY_NAMES, SCHEMA_DAYS, bodyLabel, capitalize, carName, formatCheckedAt, formatDate, formatKm,
+  DAYS, DAY_NAMES, SCHEMA_DAYS, bodyLabel, capitalize, carName, formatCheckedAt, formatDate,
   formatPhone, formatPrice, formatRange, formatYear, groupThousands, hoursSummary, sortNewestFirst, whatsappDigits,
 } from './lib/format.mjs';
 
@@ -234,7 +234,7 @@ function car(site, listing, order, { lead = order === 0, eager = order < 2, anch
     ? html`<p class="car__price" data-snap><span class="sr">Prezzo ${price}</span>${numerals(priceDigits(listing.price), { className: 'num num--price' })}<span class="car__euro" aria-hidden="true">€</span></p>`
     : html`<p class="car__price car__price--words" data-snap>${listing.priceText ? html`<span class="sr">Prezzo </span>` : ''}${price}</p>`;
   return html`<li class="car"${anchor ? html` id="auto-${listing.number}"` : ''} data-number="${listing.number}" data-order="${order}"
-      data-price="${listing.price ?? ''}" data-km="${listing.km ?? ''}" data-class="${slug(bodyLabel(listing.body))}">
+      data-price="${listing.price ?? ''}" data-class="${slug(bodyLabel(listing.body))}">
     <a class="car__photo" href="${listing.url}" ${NEW_TAB} tabindex="-1" aria-hidden="true">${photo}</a>
     <div class="car__text">
       <div class="car__head" data-snap>
@@ -244,9 +244,7 @@ function car(site, listing, order, { lead = order === 0, eager = order < 2, anch
       ${cost}
       <dl class="car__facts" data-snap>
         <div><dt>Anno</dt><dd>${formatYear(listing)}</dd></div>
-        <div><dt>Chilometri</dt><dd>${formatKm(listing.km)}</dd></div>
         <div><dt>Alimentazione</dt><dd>${listing.fuel ?? 'alimentazione non indicata'}</dd></div>
-        <div><dt>Cambio</dt><dd>${listing.gearbox ?? 'cambio non indicato'}</dd></div>
       </dl>
       ${listing.version ? html`<p class="car__version" data-snap>${listing.version}</p>` : ''}
     </div>
@@ -276,7 +274,6 @@ function tools(site, chips, total, place) {
           <option value="recenti">Più recenti</option>
           <option value="prezzo-su">Prezzo più basso</option>
           <option value="prezzo-giu">Prezzo più alto</option>
-          <option value="km">Meno chilometri</option>
           <option value="numero">Numero</option>
         </select>
       </label>`;

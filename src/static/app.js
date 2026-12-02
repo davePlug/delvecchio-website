@@ -232,7 +232,6 @@
     recenti: byOrder,
     'prezzo-su': (a, b) => number(a, 'price', Infinity) - number(b, 'price', Infinity) || byOrder(a, b),
     'prezzo-giu': (a, b) => number(b, 'price', -Infinity) - number(a, 'price', -Infinity) || byOrder(a, b),
-    km: (a, b) => number(a, 'km', Infinity) - number(b, 'km', Infinity) || byOrder(a, b),
     numero: (a, b) => Number(a.dataset.number) - Number(b.dataset.number),
   };
 

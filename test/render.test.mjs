@@ -491,3 +491,14 @@ test('the Google score is a stamp above the sentence: set large, written out, a 
     assert.ok(!renderHome({ site: without, listings, checkedAt: '2026-11-22T19:33:00.000Z' }).includes('class="score'), 'no score, no stamp');
   }
 });
+
+test('each car states its year and fuel only: no mileage, no gearbox, no sort by mileage', () => {
+  const markup = renderHome({ site: sentinelSite(), listings, checkedAt: '2026-11-22T19:33:00.000Z' });
+  const cars = count(markup, /<li class="car"/g);
+  assert.equal(count(markup, /<dt>Anno<\/dt>/g), cars);
+  assert.equal(count(markup, /<dt>Alimentazione<\/dt>/g), cars);
+  assert.equal(count(markup, /<dl class="car__facts"[^>]*>(?:(?!<\/dl>)[\s\S])*<\/dl>/g), cars);
+  for (const word of ['<dt>Chilometri</dt>', '<dt>Cambio</dt>', 'km non indicati', 'cambio non indicato', 'value="km"', 'Meno chilometri', 'data-km=', '54.000 km', 'Manuale']) {
+    assert.ok(!markup.includes(word), `the page still holds ${word}`);
+  }
+});

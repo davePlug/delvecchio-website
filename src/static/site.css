@@ -859,16 +859,16 @@ img { max-width: 100%; height: auto; }
   font-size: var(--t-small);
   line-height: var(--lh-snug);
 }
-/* The four facts are four boxes, two by two: what it is called in small grey,
+/* The two facts are two boxes side by side: what it is called in small grey,
    what it is in bold beneath. One ink line parts them (the ground of the
    list shows through a 1px gap), and the paper inside hides the ruling, so a
-   box reads as a box. Six cells in all, with the lines. */
+   box reads as a box. Three cells in all, with the lines. */
 .car__facts {
   grid-area: facts;
   display: grid;
-  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
   gap: 1px;
-  height: calc(6 * var(--u));
+  height: calc(3 * var(--u));
   margin-top: var(--u);
   padding: 1px;
   background: var(--ink);
@@ -927,13 +927,13 @@ img { max-width: 100%; height: auto; }
 /* In the list of the others each car is one box: an ink outline, paper
    inside (the ruling of the sheet stops at its edge), so where one car ends
    and the next begins is never in doubt. Name, number and price stand a cell
-   in from the edge; the four facts are a ruled table whose lines run to the
+   in from the edge; the two facts are a ruled table whose lines run to the
    outline (no box inside the box); the photograph fills the width; the two
    cells to act are the foot of the box, at the same height along a row. */
 .cars:not(.cars--first) { row-gap: calc(2 * var(--u)); }
 .cars:not(.cars--first) .car {
   /* The owner's order (2026-11-27): the name, what version it is, the
-     photograph, the four facts, then what it costs, which closes the box
+     photograph, the two facts, then what it costs, which closes the box
      above its two cells. The spare height of a row goes under the version,
      so photographs, facts, prices and cells stand level from box to box. */
   grid-template-areas:
@@ -1054,7 +1054,7 @@ img { max-width: 100%; height: auto; }
 
   /* Two entries across. The first takes both: its photograph at the left;
      at the right, in one column, its name with its number, its price, and
-     the four facts as a table with their labels, rows two cells tall ruled
+     the two facts as a table with their labels, rows two cells tall ruled
      in paper. Its two cells run under both, across the full measure. */
   .cars { grid-template-columns: repeat(2, calc(22 * var(--u))); column-gap: calc(2 * var(--u)); }
   .cars--first .car {
@@ -1080,8 +1080,6 @@ img { max-width: 100%; height: auto; }
     border-bottom: 1px solid var(--paper);
   }
   .cars--first .car .car__facts div:first-child { border-top: 1px solid var(--paper); }
-  /* In the table every label is plain and every value heavy, the first two rows like the others. */
-  .cars--first .car .car__facts div:nth-child(-n + 2) { font-weight: inherit; }
   .cars--first .car .car__facts dt { font-size: inherit; line-height: inherit; }
   .cars--first .car .car__facts dd { font-size: inherit; font-weight: 600; line-height: inherit; }
   .cars--first .car .car__version { padding-top: var(--half); font-size: var(--t-body); }
