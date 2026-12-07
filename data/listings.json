@@ -1,9 +1,9 @@
 {
   "_readme": "GENERATO da scripts/sync-listings.mjs leggendo AutoScout24. Non modificare a mano: le modifiche vengono sovrascritte.",
   "source": "https://www.autoscout24.it/concessionari/scuderia-del-vecchio",
-  "checkedAt": "2026-12-06T14:29:40.114Z",
-  "changedAt": "2026-12-04T18:06:31.480Z",
-  "count": 19,
+  "checkedAt": "2026-12-07T17:11:27.874Z",
+  "changedAt": "2026-12-07T17:11:27.874Z",
+  "count": 20,
   "listings": [
     {
       "number": 4,
@@ -365,6 +365,25 @@
       "body": "SUV/Fuoristrada/Pick-up",
       "offerType": "Usato",
       "image": "https://prod.pictures.autoscout24.net/listing-images/f8279df1-a25a-4cc7-92bd-191ea8312cc1_9d151a76-7572-4aa1-8b7b-3cf53afd19e1.jpg"
+    },
+    {
+      "number": 9,
+      "id": "fb9f72d5-abee-4ceb-90e6-493f04389cae",
+      "url": "https://www.autoscout24.it/annunci/fiat-500x-500x-1-3-multijet-95-cv-pop-star-diesel-bianco-cat_ma28mo20628-fb9f72d5-abee-4ceb-90e6-493f04389cae",
+      "make": "Fiat",
+      "model": "500X",
+      "version": "500X 1.3 MultiJet 95 CV Pop Star",
+      "price": 9900,
+      "priceText": "€ 9.900",
+      "km": 105000,
+      "registered": "2017-05",
+      "powerHp": 95,
+      "powerKw": 70,
+      "fuel": "Diesel",
+      "gearbox": "Manuale",
+      "body": "SUV/Fuoristrada/Pick-up",
+      "offerType": "Usato",
+      "image": "https://prod.pictures.autoscout24.net/listing-images/fb9f72d5-abee-4ceb-90e6-493f04389cae_118ffea7-1886-4b0e-bd3c-cac613a9bf1a.jpg"
     }
   ]
 }
