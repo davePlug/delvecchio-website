@@ -1,9 +1,9 @@
 {
   "_readme": "GENERATO da scripts/sync-listings.mjs leggendo AutoScout24. Non modificare a mano: le modifiche vengono sovrascritte.",
   "source": "https://www.autoscout24.it/concessionari/scuderia-del-vecchio",
-  "checkedAt": "2026-12-21T13:09:44.024Z",
-  "changedAt": "2026-12-18T11:26:10.691Z",
-  "count": 24,
+  "checkedAt": "2026-12-21T21:43:03.429Z",
+  "changedAt": "2026-12-21T21:43:03.429Z",
+  "count": 22,
   "listings": [
     {
       "number": 1,
@@ -23,25 +23,6 @@
       "body": "Station wagon",
       "offerType": "Usato",
       "image": "https://prod.pictures.autoscout24.net/listing-images/04f87773-2aa2-4447-a63b-f8a7649531b6_0af2061c-c2f5-420c-88bf-1cb81feda085.jpg"
-    },
-    {
-      "number": 2,
-      "id": "0a4eb601-e29a-49bc-9e08-94fb1c4948c8",
-      "url": "https://www.autoscout24.it/annunci/volkswagen-lt-46-35-2-5-tdi-109-cv-pm-ta-rg-furgone-diesel-bianco-cat_ma74mo15767-0a4eb601-e29a-49bc-9e08-94fb1c4948c8",
-      "make": "Volkswagen",
-      "model": "LT",
-      "version": "46/35 2.5 TDI (109 CV) PM-TA-RG Furgone",
-      "price": 6500,
-      "priceText": "€ 6.500",
-      "km": 211000,
-      "registered": "2001-04",
-      "powerHp": 109,
-      "powerKw": 80,
-      "fuel": "Diesel",
-      "gearbox": "Manuale",
-      "body": "Altro",
-      "offerType": "Usato",
-      "image": "https://prod.pictures.autoscout24.net/listing-images/0a4eb601-e29a-49bc-9e08-94fb1c4948c8_1c0feb41-71e5-40b6-a605-d1be683ff67b.jpg"
     },
     {
       "number": 3,
@@ -384,25 +365,6 @@
       "body": "SUV/Fuoristrada/Pick-up",
       "offerType": "Usato",
       "image": "https://prod.pictures.autoscout24.net/listing-images/f1d32c41-9a5b-46dc-b406-651b388cfc30_868991ec-5ee8-430e-a8ae-957ca6b2efd7.jpg"
-    },
-    {
-      "number": 21,
-      "id": "f5d00886-74ac-45b0-a92d-52989337c6d0",
-      "url": "https://www.autoscout24.it/annunci/ford-ranger-ranger-2-0-ecoblue-dc-xlt-5-posti-diesel-grigio-cat_ma29mo15862-f5d00886-74ac-45b0-a92d-52989337c6d0",
-      "make": "Ford",
-      "model": "Ranger",
-      "version": "Ranger 2.0 ECOBLUE DC XLT 5 posti",
-      "price": 26900,
-      "priceText": "€ 26.900",
-      "km": 59000,
-      "registered": "2021-12",
-      "powerHp": 170,
-      "powerKw": 125,
-      "fuel": "Diesel",
-      "gearbox": "Automatico",
-      "body": "SUV/Fuoristrada/Pick-up",
-      "offerType": "Usato",
-      "image": "https://prod.pictures.autoscout24.net/listing-images/f5d00886-74ac-45b0-a92d-52989337c6d0_828c9299-d358-4d5a-9fb1-144f2f2ce1bc.jpg"
     },
     {
       "number": 22,
