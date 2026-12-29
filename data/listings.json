@@ -1,9 +1,9 @@
 {
   "_readme": "GENERATO da scripts/sync-listings.mjs leggendo AutoScout24. Non modificare a mano: le modifiche vengono sovrascritte.",
   "source": "https://www.autoscout24.it/concessionari/scuderia-del-vecchio",
-  "checkedAt": "2026-12-29T01:09:03.071Z",
-  "changedAt": "2026-12-21T21:43:03.429Z",
-  "count": 22,
+  "checkedAt": "2026-12-29T22:44:01.306Z",
+  "changedAt": "2026-12-29T22:44:01.306Z",
+  "count": 24,
   "listings": [
     {
       "number": 1,
@@ -42,6 +42,25 @@
       "body": "Berlina",
       "offerType": "Usato",
       "image": "https://prod.pictures.autoscout24.net/listing-images/0d0cfaf5-e2df-495b-958d-862423e7cf80_5a0cff54-1465-48ab-a6f5-0b2689e60639.jpg"
+    },
+    {
+      "number": 2,
+      "id": "1ed01030-e0ca-4fcb-9f55-ee5e2ec9b628",
+      "url": "https://www.autoscout24.it/annunci/audi-q5-q5-2-0-tdi-190-cv-quattro-s-tronic-s-line-plus-diesel-bianco-cat_ma9mo19155-1ed01030-e0ca-4fcb-9f55-ee5e2ec9b628",
+      "make": "Audi",
+      "model": "Q5",
+      "version": "Q5 2.0 TDI 190 CV quattro S tronic S line plus",
+      "price": 18500,
+      "priceText": "€ 18.500",
+      "km": 171000,
+      "registered": "2018-01",
+      "powerHp": 190,
+      "powerKw": 140,
+      "fuel": "Diesel",
+      "gearbox": "Automatico",
+      "body": "SUV/Fuoristrada/Pick-up",
+      "offerType": "Usato",
+      "image": "https://prod.pictures.autoscout24.net/listing-images/1ed01030-e0ca-4fcb-9f55-ee5e2ec9b628_141bcaf7-1f6b-45cf-beb7-82f070f0961a.jpg"
     },
     {
       "number": 15,
@@ -327,6 +346,25 @@
       "body": "Berlina",
       "offerType": "Usato",
       "image": "https://prod.pictures.autoscout24.net/listing-images/b8cba785-6b40-411b-b89f-b1bf17c20804_12ff32cc-4d96-4bb0-86eb-c250e78c3057.jpg"
+    },
+    {
+      "number": 21,
+      "id": "bcd02ca0-8c60-4b17-9bb9-e44918123cc1",
+      "url": "https://www.autoscout24.it/annunci/volkswagen-maggiolino-maggiolino-1-6-tdi-design-diesel-grigio-cat_ma74mo15864-bcd02ca0-8c60-4b17-9bb9-e44918123cc1",
+      "make": "Volkswagen",
+      "model": "Maggiolino",
+      "version": "Maggiolino 1.6 TDI Design",
+      "price": 6700,
+      "priceText": "€ 6.700",
+      "km": 186000,
+      "registered": "2013-12",
+      "powerHp": 105,
+      "powerKw": 77,
+      "fuel": "Diesel",
+      "gearbox": "Manuale",
+      "body": "Berlina",
+      "offerType": "Usato",
+      "image": "https://prod.pictures.autoscout24.net/listing-images/bcd02ca0-8c60-4b17-9bb9-e44918123cc1_a1ac3d28-5591-4767-93b7-02d58c8f9421.jpg"
     },
     {
       "number": 19,
