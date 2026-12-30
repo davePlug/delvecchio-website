@@ -1,9 +1,9 @@
 {
   "_readme": "GENERATO da scripts/sync-listings.mjs leggendo AutoScout24. Non modificare a mano: le modifiche vengono sovrascritte.",
   "source": "https://www.autoscout24.it/concessionari/scuderia-del-vecchio",
-  "checkedAt": "2026-12-29T22:44:01.306Z",
-  "changedAt": "2026-12-29T22:44:01.306Z",
-  "count": 24,
+  "checkedAt": "2026-12-30T12:55:40.828Z",
+  "changedAt": "2026-12-30T12:55:40.828Z",
+  "count": 22,
   "listings": [
     {
       "number": 1,
@@ -80,25 +80,6 @@
       "body": "SUV/Fuoristrada/Pick-up",
       "offerType": "Usato",
       "image": "https://prod.pictures.autoscout24.net/listing-images/3ec333ca-7301-4ffe-b29b-b1c24eb9696c_7cda314d-0af9-44e4-a88e-dc3251091f5d.jpg"
-    },
-    {
-      "number": 5,
-      "id": "62cab7c8-88d0-4643-ae3b-7a89bb4efbe1",
-      "url": "https://www.autoscout24.it/annunci/peugeot-2008-puretech-82-ss-signature-benzina-grigio-cat_ma55mo20237-62cab7c8-88d0-4643-ae3b-7a89bb4efbe1",
-      "make": "Peugeot",
-      "model": "2008",
-      "version": "PureTech 82 S&S Signature",
-      "price": 7900,
-      "priceText": "€ 7.900",
-      "km": 127000,
-      "registered": "2019-06",
-      "powerHp": 82,
-      "powerKw": 60,
-      "fuel": "Benzina",
-      "gearbox": "Manuale",
-      "body": "Station wagon",
-      "offerType": "Usato",
-      "image": "https://prod.pictures.autoscout24.net/listing-images/62cab7c8-88d0-4643-ae3b-7a89bb4efbe1_53f32333-dbeb-4617-a2e9-195b98af74a6.jpg"
     },
     {
       "number": 6,
@@ -422,25 +403,6 @@
       "body": "SUV/Fuoristrada/Pick-up",
       "offerType": "Usato",
       "image": "https://prod.pictures.autoscout24.net/listing-images/f7c80f2e-b55f-48c5-8345-29e9eaba53a7_91eae059-7b62-42f6-8149-fd32455bf374.jpg"
-    },
-    {
-      "number": 23,
-      "id": "f8279df1-a25a-4cc7-92bd-191ea8312cc1",
-      "url": "https://www.autoscout24.it/annunci/mercedes-benz-glc-300-glc-300-d-4matic-premium-plus-diesel-nero-cat_ma47mo74551-f8279df1-a25a-4cc7-92bd-191ea8312cc1",
-      "make": "Mercedes-Benz",
-      "model": "GLC 300",
-      "version": "GLC 300 d 4Matic Premium Plus",
-      "price": 29900,
-      "priceText": "€ 29.900",
-      "km": 95000,
-      "registered": "2019-08",
-      "powerHp": 245,
-      "powerKw": 180,
-      "fuel": "Diesel",
-      "gearbox": "Automatico",
-      "body": "SUV/Fuoristrada/Pick-up",
-      "offerType": "Usato",
-      "image": "https://prod.pictures.autoscout24.net/listing-images/f8279df1-a25a-4cc7-92bd-191ea8312cc1_9d151a76-7572-4aa1-8b7b-3cf53afd19e1.jpg"
     },
     {
       "number": 9,
