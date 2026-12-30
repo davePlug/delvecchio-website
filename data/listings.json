@@ -1,9 +1,9 @@
 {
   "_readme": "GENERATO da scripts/sync-listings.mjs leggendo AutoScout24. Non modificare a mano: le modifiche vengono sovrascritte.",
   "source": "https://www.autoscout24.it/concessionari/scuderia-del-vecchio",
-  "checkedAt": "2026-12-30T12:55:40.828Z",
-  "changedAt": "2026-12-30T12:55:40.828Z",
-  "count": 22,
+  "checkedAt": "2026-12-30T20:18:08.784Z",
+  "changedAt": "2026-12-30T20:18:08.784Z",
+  "count": 21,
   "listings": [
     {
       "number": 1,
@@ -80,25 +80,6 @@
       "body": "SUV/Fuoristrada/Pick-up",
       "offerType": "Usato",
       "image": "https://prod.pictures.autoscout24.net/listing-images/3ec333ca-7301-4ffe-b29b-b1c24eb9696c_7cda314d-0af9-44e4-a88e-dc3251091f5d.jpg"
-    },
-    {
-      "number": 6,
-      "id": "64d36df7-0556-4c11-b9e7-0f67ca4db0aa",
-      "url": "https://www.autoscout24.it/annunci/mini-cooper-sd-countryman-mini-cooper-sd-countryman-all4-diesel-rosso-cat_ma16338mo20010-64d36df7-0556-4c11-b9e7-0f67ca4db0aa",
-      "make": "MINI",
-      "model": "Cooper SD Countryman",
-      "version": "MINI Cooper SD Countryman ALL4",
-      "price": 6900,
-      "priceText": "€ 6.900",
-      "km": 191000,
-      "registered": "2013-12",
-      "powerHp": 143,
-      "powerKw": 105,
-      "fuel": "Diesel",
-      "gearbox": "Automatico",
-      "body": "SUV/Fuoristrada/Pick-up",
-      "offerType": "Usato",
-      "image": "https://prod.pictures.autoscout24.net/listing-images/64d36df7-0556-4c11-b9e7-0f67ca4db0aa_ff02098b-34a5-4088-859b-96774dc350ea.jpg"
     },
     {
       "number": 7,
